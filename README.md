@@ -201,7 +201,10 @@ test:publish on every PR and on `main`.
   top of the terminal, the palette glow.
 - **Typography**: Fraunces for display and serif text, Geist for UI and body,
   Geist Mono for terminal chrome and metadata. All self-hosted as woff2 in
-  `public/css/fonts/` (`fonts.css`).
+  `public/css/fonts/` (`fonts.css`). `public/_headers` serves `/css/fonts/*` with
+  `Cache-Control: public, max-age=31536000, immutable`: browsers keep a font file for a year
+  without asking again, so a changed font gets a new file name (and `fonts.css` the new URL),
+  never a replacement under the old one.
 - **Base** is a cool-tinted near-black (`#09090d`). All hairline borders at
   `#1b1b24`.
 - **Ambient glow** is a large soft radial at the top-right (`effects.css`).
