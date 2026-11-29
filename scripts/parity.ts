@@ -67,7 +67,8 @@ type Essay = {
   title: string;
   tag: string;
   href: string;
-  excerpt: string;
+  // Only the baseline's #postlist template read it; the generated data.js no longer emits it.
+  excerpt: string | undefined;
 };
 type Project = {
   slug: string;
@@ -173,7 +174,10 @@ const loadData = (source: string, where: string): SiteData => {
       title: text(e, "title", `essays[${i}]`),
       tag: text(e, "tag", `essays[${i}]`),
       href: text(e, "href", `essays[${i}]`),
-      excerpt: text(e, "excerpt", `essays[${i}]`),
+      excerpt:
+        e["excerpt"] === undefined
+          ? undefined
+          : text(e, "excerpt", `essays[${i}]`),
     })),
     projects: records("projects").map((p, i) => ({
       slug: text(p, "slug", `projects[${i}]`),
