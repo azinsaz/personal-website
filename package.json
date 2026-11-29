@@ -6,6 +6,7 @@
     "build": "astro check && astro build && node scripts/check-dist.ts",
     "preview": "wrangler dev",
     "probe:local": "node scripts/probe-local.ts",
+    "parity": "node scripts/parity.ts",
     "validate": "astro sync && astro check"
   },
   "dependencies": {
