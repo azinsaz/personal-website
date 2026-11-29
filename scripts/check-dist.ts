@@ -1,7 +1,8 @@
 // Post-build checks on dist/ (run by `npm run build`). Exits non-zero listing every failure.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, sep } from "node:path";
-import { XMLParser, XMLValidator } from "fast-xml-parser";
+import { XMLParser } from "fast-xml-parser";
+import { SyntaxValidator } from "fast-xml-validator";
 import { parse, type HTMLElement } from "node-html-parser";
 
 const DIST = "dist";
@@ -219,11 +220,18 @@ const xmlParser = new XMLParser({
   parseTagValue: false,
   isArray: (name) => name === "url" || name === "item",
 });
+// XMLParser accepts malformed input, so well-formedness comes from the validator, which throws on the first error.
+// Its typings declare a ValidationError class that the package does not export at runtime, hence no instanceof.
 const readXml = (where: string, xml: string): unknown => {
-  const valid = XMLValidator.validate(xml);
-  if (valid === true) return xmlParser.parse(xml);
-  fail(`${where}: malformed XML at line ${valid.err.line}: ${valid.err.msg}`);
-  return undefined;
+  try {
+    SyntaxValidator.validate(xml, { multipleRoots: false });
+  } catch (error) {
+    if (!(error instanceof Error)) throw error;
+    const line = "line" in error ? ` at line ${String(error.line)}` : "";
+    fail(`${where}: malformed XML${line}: ${error.message}`);
+    return undefined;
+  }
+  return xmlParser.parse(xml);
 };
 type SitemapEntry = { loc: string; lastmod: string | undefined };
 const sitemapEntries = (where: string, xml: string): SitemapEntry[] => {
