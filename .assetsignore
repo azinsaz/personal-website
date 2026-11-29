@@ -16,3 +16,7 @@ README.md
 CLAUDE.md
 wrangler.jsonc
 wrangler.toml
+docs
+.superpowers
+scripts
+package*.json
