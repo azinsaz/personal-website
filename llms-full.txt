@@ -10,10 +10,11 @@
 
 ## About
 
-Ali Zinsaz is a physics-and-engineering builder based in Montreal, Canada.
+Ali Zinsaz is a physics-and-engineering builder based in Vancouver, Canada.
+Senior AI Engineer at Rescale (digital engineering platform for HPC, modeling and simulation).
 Co-founder & CTO of ProPilot (AI operating system for property management).
 Founder of Eigen FinTech (algorithmic quantitative trading platform).
-Software developer at Autodesk.
+Previously software developer at Autodesk (2024–2026) and Spark Microsystems (2021–2024).
 
 Trained in physics and engineering, working at the intersection of AI systems,
 quantitative modelling, and the philosophical questions that come with both.

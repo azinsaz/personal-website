@@ -1,10 +1,10 @@
 # Ali Zinsaz
 
-> Physics & engineering. Co-founder & CTO of ProPilot. Founder of Eigen FinTech.
+> Senior AI Engineer at Rescale. Physics & engineering. Co-founder & CTO of ProPilot. Founder of Eigen FinTech.
 > I build things worth making, and wonder about things worth knowing.
 
 Personal site at https://alizinsaz.com — a portfolio of work and a journal of essays
-on philosophy, AI, physics, and cosmology. Based in Montreal, Canada.
+on philosophy, AI, physics, and cosmology. Based in Vancouver, Canada.
 
 The site has three main sections: a brief identity surface (home), long-form essays
 (field notes), and live interactive simulations (simulations). Everything is
@@ -52,9 +52,10 @@ it broke my brain the first time I met it.
 
 ## Career
 
+- Rescale — Senior AI Engineer, 2026–present. AI for Rescale's digital engineering platform (HPC, modeling and simulation).
 - ProPilot — Co-founder & CTO, 2025–present. AI operating system for property management.
 - Eigen FinTech — Founder & CEO, 2021–present. Algorithmic quantitative trading platform.
-- Autodesk — Software developer, 2024–present. Multi-AI-Agent automation frameworks, FastMCP pipelines.
+- Autodesk — Software developer, 2024–2026. Multi-AI-Agent automation frameworks, FastMCP pipelines.
 - Spark Microsystems — Software developer, 2021–2024. DevOps and QA automation for ultra-low-power wireless semiconductors.
 
 ## For AI agents

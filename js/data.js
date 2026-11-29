@@ -6,7 +6,7 @@ const DATA = {
   /* ── Identity ── */
   name: "Ali Zinsaz",
   observing_since: 1993,
-  location: "Montreal, Canada",
+  location: "Vancouver, Canada",
 
   /* ── Contact ── */
   contact: {
@@ -22,6 +22,7 @@ const DATA = {
   /* ── whoami command output ── */
   whoami: [
     { k: "name", v: "Ali Zinsaz", acc: true },
+    { k: "role", v: "senior AI engineer @ rescale", acc: true },
     {
       k: "training",
       v: "physics & engineering — kept both, regretted neither",
@@ -40,13 +41,22 @@ const DATA = {
     },
     {
       k: "home",
-      v: "Montreal (for now) · Earth (temporarily) · universe (permanently)",
+      v: "Vancouver (for now) · Earth (temporarily) · universe (permanently)",
       acc: true,
     },
   ],
 
   /* ── Projects ── */
   projects: [
+    {
+      slug: "rescale",
+      year: "2026—",
+      role: "senior AI engineer",
+      blurb:
+        "AI for Rescale's digital engineering platform: HPC, modeling and simulation, built for the AI era.",
+      href: "https://rescale.com",
+      external: true,
+    },
     {
       slug: "propilot",
       year: "2025—",
@@ -67,7 +77,7 @@ const DATA = {
     },
     {
       slug: "autodesk",
-      year: "2024—",
+      year: "2024–2026",
       role: "software developer",
       blurb:
         "Multi-AI-Agent automation frameworks. FastMCP pipelines, agentic CI/CD, LLM observability.",
@@ -200,7 +210,7 @@ const DATA = {
     { t: "[    0.004412]   (see: bugs section of man curious)", c: "mute" },
     { t: "[    0.005914] mounting ~/ventures (readonly)", c: "" },
     { t: "[    0.006388] starting d(a)emon: curiosity ... ok", c: "ok" },
-    { t: "[    0.006902] network: 45.5° N / 13.8 Gyr from bang", c: "" },
+    { t: "[    0.006902] network: 49.3° N / 13.8 Gyr from bang", c: "" },
     { t: "[    0.007021] ready.", c: "ok" },
     { t: "", c: "" },
     { t: "last login: 13.8 Gyr ago, on tty/milky-way", c: "mute" },
@@ -247,7 +257,7 @@ const DATA = {
     "curiosityd: still wondering",
     "gc: freed 0.03 MB of outdated beliefs",
     'cron: essay scheduled — due "when ready"',
-    "net: 45.5°N · still receiving signal from the early universe",
+    "net: 49.3°N · still receiving signal from the early universe",
     "propilot.ko: 47 tenants screened overnight",
     "eigen.ko: signal generated · position held",
     "cosmology.ko: dark matter still missing",
@@ -260,7 +270,7 @@ const DATA = {
 
   /* ── Scroll-tied kernel messages ── */
   sectionMessages: {
-    projects: { t: "scandir ~/career — 4 entries", c: "fg" },
+    projects: { t: "scandir ~/career — 5 entries", c: "fg" },
     writing: { t: "tail ~/field-notes — 7 recent", c: "fg" },
     experiments: { t: "loaded physics.ko — 5 equations live", c: "ok" },
     beliefs: { t: "cat ~/.priors · calibrated, revisable", c: "fg" },
