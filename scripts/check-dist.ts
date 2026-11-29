@@ -175,13 +175,21 @@ for (const [file, root] of pages) {
     const ogUrls = root
       .querySelectorAll('meta[property="og:url"]')
       .map((el) => el.getAttribute("content"));
+    // The page's own URL, or an https URL on another site for a post first published elsewhere (frontmatter `canonical`).
+    const canonical = canonicals[0] ?? "";
+    const offSite =
+      URL.canParse(canonical) &&
+      new URL(canonical).protocol === "https:" &&
+      new URL(canonical).origin !== ORIGIN;
     if (canonicals.length !== 1)
       fail(`${file}: expected exactly 1 canonical, found ${canonicals.length}`);
-    else if (canonicals[0] !== pageUrl)
-      fail(`${file}: canonical "${canonicals[0]}" should be "${pageUrl}"`);
-    if (ogUrls.length !== 1 || ogUrls[0] !== pageUrl) {
+    else if (canonical !== pageUrl && !offSite)
       fail(
-        `${file}: og:url ${JSON.stringify(ogUrls)} should be exactly ["${pageUrl}"] (equal to canonical)`,
+        `${file}: canonical "${canonical}" should be "${pageUrl}" (or an https URL on another site)`,
+      );
+    if (ogUrls.length !== 1 || ogUrls[0] !== canonical) {
+      fail(
+        `${file}: og:url ${JSON.stringify(ogUrls)} should be exactly ["${canonical}"] (equal to canonical)`,
       );
     }
   }
