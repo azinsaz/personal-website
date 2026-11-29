@@ -143,7 +143,14 @@ Body rules (raw HTML, future dates, employer clearance, related slugs and count)
 Cloudflare Workers static assets from `dist/` (`wrangler.jsonc`), built by Workers Builds:
 
 - **Build command:** `npm ci && npm run build`
-- **Deploy command:** `npx wrangler deploy`
+- **Deploy command:** `npx wrangler deploy && node scripts/indexnow.ts`
+
+`scripts/indexnow.ts` reads `dist/sitemap.xml` and POSTs the URLs with `lastmod` in the last 7 days to
+IndexNow (Bing and others). Flags: `--days N`, `--all` (every URL), `--dry-run` (print the payload,
+no request). The key is public by design: `KEY` in the script must equal `public/<key>.txt`.
+A rejected ping (non-2xx other than 202) exits non-zero, which fails the deploy step after the
+deploy already succeeded. Use `... && (node scripts/indexnow.ts || true)` to ignore ping failures,
+at the cost of not noticing them.
 
 A failing build blocks the deploy. CI (`.github/workflows/ci.yml`) runs build and probe:local
 on every PR and on `main`.
@@ -173,3 +180,24 @@ Manual Cloudflare steps (not in code):
   reported to challenge Googlebot; turn it off if search crawlers are blocked.
 - **Probe after every deploy:** `node scripts/probe.ts https://alizinsaz.com`
   (locally: `npm run build && npm run probe:local`).
+
+## Launch checklist
+
+Manual, one-time (code side is done):
+
+- [ ] Search Console: add a **Domain** property for `alizinsaz.com`, verify with the DNS TXT record
+  (Cloudflare > DNS), then Sitemaps > submit `sitemap.xml`.
+- [ ] Bing Webmaster Tools: Import from Google Search Console (keeps the sitemap).
+- [ ] Cloudflare Web Analytics: Workers & Pages > the worker > Metrics > enable Web Analytics
+  (no script is added to the site).
+- [ ] GitHub profile: set Website `https://alizinsaz.com`, bio, location (Vancouver); create the
+  `azinsaz/azinsaz` repo with a profile `README.md` linking the site.
+- [ ] LinkedIn and X: bio and website field link to `https://alizinsaz.com`.
+- [ ] Founder links: add `alizinsaz.com` to the founder/about pages of propilot.tech and
+  eigenfintech.com.
+- [ ] www: DNS record plus 301 redirect (see Operations).
+- [ ] Bot Fight Mode / AI Crawl Control: Security > Bots; confirm Googlebot, Bingbot and AI crawlers
+  you want are not challenged (see Operations).
+- [ ] Discord: `src/data/site.ts` uses `https://discord.com/users/azinsaz`; Discord user URLs
+  normally need the numeric user ID (Developer Mode > Copy User ID). Verify the link opens your
+  profile, or replace it with `https://discord.com/users/<id>`.
