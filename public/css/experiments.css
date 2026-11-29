@@ -269,6 +269,9 @@
   padding: 6px 12px;
   margin: 8px 0 18px !important;
   border-left: 2px solid var(--accent-d);
+  /* A long equation scrolls inside its own box instead of widening the page. */
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .ex-foot {
