@@ -21,6 +21,7 @@ const TOP_LEVEL = new Set([
   "about.html",
   "_headers",
   "_redirects",
+  "a93f3236a0b597f895029fe9771fa69f.txt", // IndexNow key file; must match KEY in scripts/indexnow.ts
   "apple-touch-icon.png",
   "css",
   "favicon-144.png",

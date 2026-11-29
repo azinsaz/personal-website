@@ -83,6 +83,12 @@ for (const [path, type] of assets) {
   );
 }
 
+// IndexNow key file: public by design; its body must be exactly the key (the file name).
+const KEY = "a93f3236a0b597f895029fe9771fa69f";
+const keyRes = await get(`/${KEY}.txt`);
+check(keyRes.status === 200, `/${KEY}.txt: expected 200, got ${keyRes.status}`);
+check((await keyRes.text()).trim() === KEY, `/${KEY}.txt: body is not the key`);
+
 for (const [from, to] of [
   ["/field-notes/rocks-that-think.html", "/field-notes/rocks-that-think"],
 ] as const) {
