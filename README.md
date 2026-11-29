@@ -102,5 +102,5 @@ Manual Cloudflare steps (not in code):
   `X-Robots-Tag: noindex` on it. Confirm in Workers & Pages > Settings > Domains & Routes.
 - **Bot Fight Mode:** review in Security > Bots. Free-plan Bot Fight Mode has been
   reported to challenge Googlebot; turn it off if search crawlers are blocked.
-- **Probe after every deploy:** `node scripts/probe.mjs https://alizinsaz.com`
-  (locally: `npx wrangler dev --port 8799`, then `node scripts/probe.mjs http://localhost:8799`).
+- **Probe after every deploy:** `node scripts/probe.ts https://alizinsaz.com`
+  (locally: `npm run build && npm run probe:local`).

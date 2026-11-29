@@ -5,6 +5,7 @@
   "scripts": {
     "build": "astro check && astro build",
     "preview": "wrangler dev",
+    "probe:local": "node scripts/probe-local.ts",
     "validate": "astro sync && astro check"
   },
   "dependencies": {

@@ -1,15 +1,16 @@
-// Post-deploy probe. Usage: node scripts/probe.mjs <baseUrl>
+// Post-deploy probe. Usage: node scripts/probe.ts <baseUrl>
 const base = process.argv[2]?.replace(/\/$/, "");
 if (!base) {
-  console.error("usage: node scripts/probe.mjs <baseUrl>");
+  console.error("usage: node scripts/probe.ts <baseUrl>");
   process.exit(2);
 }
 
-const failures = [];
-const check = (ok, msg) => {
+const failures: string[] = [];
+const check = (ok: boolean, msg: string): void => {
   if (!ok) failures.push(msg);
 };
-const get = (path) => fetch(base + path, { redirect: "manual" });
+const get = (path: string): Promise<Response> =>
+  fetch(base + path, { redirect: "manual" });
 
 const privatePaths = [
   "/.git/HEAD",
@@ -19,9 +20,14 @@ const privatePaths = [
   "/.gitignore",
   "/.assetsignore",
   "/wrangler.jsonc",
+  "/package.json",
+  "/astro.config.mjs",
   "/docs/prd/01-hosting-security.md",
   "/CLAUDE.md",
-  "/scripts/probe.mjs",
+  "/scripts/probe.ts",
+  "/.superpowers/x",
+  "/node_modules/x",
+  "/_headers",
   "/this-path-does-not-exist",
 ];
 for (const path of privatePaths) {
@@ -32,19 +38,32 @@ for (const path of privatePaths) {
 }
 
 const sitemapRes = await get("/sitemap.xml");
-check(sitemapRes.status === 200, `/sitemap.xml: expected 200, got ${sitemapRes.status}`);
-const sitemapPaths = [...(await sitemapRes.text()).matchAll(/<loc>https:\/\/alizinsaz\.com([^<]*)<\/loc>/g)].map((m) => m[1]);
+check(
+  sitemapRes.status === 200,
+  `/sitemap.xml: expected 200, got ${sitemapRes.status}`,
+);
+const sitemapPaths = [
+  ...(await sitemapRes.text()).matchAll(
+    /<loc>https:\/\/alizinsaz\.com([^<]*)<\/loc>/g,
+  ),
+].map((m) => m[1] ?? "");
 check(sitemapPaths.length > 0, "sitemap.xml: no URLs found");
-for (const path of new Set(["/", "/field-notes/", "/simulations/", ...sitemapPaths])) {
+const pages = new Set(["/", "/field-notes/", "/simulations/", ...sitemapPaths]);
+for (const path of pages) {
   const res = await get(path);
   check(res.status === 200, `${path}: expected 200, got ${res.status}`);
 }
 
-for (const [from, to] of [["/field-notes/rocks-that-think.html", "/field-notes/rocks-that-think"]]) {
+for (const [from, to] of [
+  ["/field-notes/rocks-that-think.html", "/field-notes/rocks-that-think"],
+] as const) {
   const res = await get(from);
   const location = res.headers.get("location") ?? "";
   check(res.status === 307, `${from}: expected 307, got ${res.status}`);
-  check(new URL(location, base).pathname === to, `${from}: expected redirect to ${to}, got "${location}"`);
+  check(
+    new URL(location, base).pathname === to,
+    `${from}: expected redirect to ${to}, got "${location}"`,
+  );
 }
 
 const home = await get("/");
@@ -55,11 +74,19 @@ const expectedHeaders = {
   "permissions-policy": "camera=(), microphone=(), geolocation=()",
 };
 for (const [name, value] of Object.entries(expectedHeaders)) {
-  check(home.headers.get(name) === value, `/ header ${name}: expected "${value}", got "${home.headers.get(name)}"`);
+  check(
+    home.headers.get(name) === value,
+    `/ header ${name}: expected "${value}", got "${home.headers.get(name)}"`,
+  );
 }
 
 if (failures.length) {
-  console.error(`probe FAILED (${failures.length}):\n` + failures.map((f) => `  - ${f}`).join("\n"));
+  console.error(
+    `probe FAILED (${failures.length}):\n` +
+      failures.map((f) => `  - ${f}`).join("\n"),
+  );
   process.exit(1);
 }
-console.log(`probe OK: ${privatePaths.length} 404s, ${new Set(["/", "/field-notes/", "/simulations/", ...sitemapPaths]).size} pages, redirect, headers`);
+console.log(
+  `probe OK: ${privatePaths.length} 404s, ${pages.size} pages, redirect, headers`,
+);
