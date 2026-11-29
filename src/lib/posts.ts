@@ -1,0 +1,85 @@
+// Field notes as the site sees them: every entry checked against the body rules the schema cannot express,
+// drafts dropped from production builds, newest first.
+import { getCollection, type CollectionEntry } from "astro:content";
+import { SLUG } from "../content.config";
+
+export type Post = CollectionEntry<"field-notes">;
+
+// An HTML tag or comment; markdown autolinks (<https://…>, <a@b.c>) do not match.
+const RAW_HTML = /<\/?[A-Za-z][A-Za-z0-9-]*(?:\s[^>]*)?\/?>|<!--/;
+// Code is the one place markup is legitimate text.
+const CODE = /```[\s\S]*?```|`[^`\n]*`/g;
+
+export const postHref = (post: Post): string => `/field-notes/${post.id}`;
+
+export async function getPosts(): Promise<Post[]> {
+  const all = await getCollection("field-notes");
+  const byId = new Map(all.map((post) => [post.id, post]));
+  const now = Date.now();
+  const errors: string[] = [];
+
+  for (const post of all) {
+    const { data } = post;
+    const where = `src/content/field-notes/${post.id}.md`;
+    const published = data.status === "published";
+    if (post.body === undefined)
+      throw new Error(`${where}: body was not retained`);
+
+    if (!SLUG.test(post.id)) {
+      errors.push(
+        `${where}: slug "${post.id}" must be kebab-case (rename the file)`,
+      );
+    }
+    if (RAW_HTML.test(post.body.replace(CODE, ""))) {
+      errors.push(`${where}: body contains raw HTML; use Markdown only`);
+    }
+    const prose = [
+      data.title,
+      data.description,
+      data.summary,
+      data.lede,
+      post.body,
+    ].join("\n");
+    if (/\bRescale\b/i.test(prose) && !data.employer_cleared) {
+      errors.push(
+        `${where}: employer_cleared must be true when the post mentions Rescale`,
+      );
+    }
+    if (published) {
+      for (const field of ["date", "updated"] as const) {
+        const value = data[field];
+        if (value !== undefined && Date.parse(value) > now) {
+          errors.push(
+            `${where}: ${field} "${value}" is in the future; a published post cannot be`,
+          );
+        }
+      }
+    }
+    for (const slug of data.related) {
+      const target = byId.get(slug);
+      if (target === undefined) {
+        errors.push(`${where}: related "${slug}" is not a field note`);
+      } else if (published && target.data.status !== "published") {
+        errors.push(
+          `${where}: related "${slug}" is a draft; a published post can only relate to published posts`,
+        );
+      }
+    }
+  }
+  if (errors.length > 0) {
+    throw new Error(
+      `field notes failed validation:\n${errors.map((e) => `  - ${e}`).join("\n")}`,
+    );
+  }
+
+  const visible = import.meta.env.PROD
+    ? all.filter((post) => post.data.status === "published")
+    : all;
+  return visible.toSorted(
+    (a, b) => Date.parse(b.data.date) - Date.parse(a.data.date),
+  );
+}
+
+// "2026-04-01" or "2026-04-01T09:00:00-08:00" → "2026.04", the author's local year and month.
+export const monthLabel = (date: string): string =>
+  date.slice(0, 7).replace("-", ".");
