@@ -91,17 +91,17 @@ export async function getPosts(): Promise<Post[]> {
   // PRD-02 rate limit: at most 2 published posts in any rolling 7 days, by `date`. Each run of 3 or more posts that
   // fit in 7 days is reported once, by its longest stretch.
   const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
-  const published = all
+  const byDate = all
     .filter((post) => post.data.status === "published")
     .toSorted((a, b) => Date.parse(a.data.date) - Date.parse(b.data.date));
   let reportedUntil = -1;
-  for (const [i, first] of published.entries()) {
+  for (const [i, first] of byDate.entries()) {
     const start = Date.parse(first.data.date);
-    const end = published.findLastIndex(
+    const end = byDate.findLastIndex(
       (post) => Date.parse(post.data.date) - start < WEEK_MS,
     );
     if (end - i + 1 > 2 && end > reportedUntil) {
-      const names = published
+      const names = byDate
         .slice(i, end + 1)
         .map((post) => `src/content/field-notes/${post.id}.md (${post.data.date})`);
       errors.push(
