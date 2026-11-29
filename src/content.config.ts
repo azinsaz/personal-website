@@ -42,7 +42,12 @@ const fieldNotes = defineCollection({
       updated: isoDate.optional(),
       status: z.enum(["draft", "published"]),
       // The first tag is the primary one, shown where a list has room for a single tag.
-      tags: z.tuple([z.enum(TAGS)], z.enum(TAGS)),
+      tags: z
+        .tuple([z.enum(TAGS)], z.enum(TAGS))
+        .refine(
+          (tags) => new Set(tags).size === tags.length,
+          "tags must be unique",
+        ),
       // Humans only, never an AI byline.
       author: z.literal("Ali Zinsaz"),
       reviewed_by: z.string().min(1).optional(),
@@ -68,7 +73,9 @@ const fieldNotes = defineCollection({
         .regex(/^\/\S+$/, "must be a site-absolute path")
         .optional(),
       // Only if the post was first published elsewhere: the https URL of the original.
-      canonical: z.url({ protocol: /^https$/, error: "must be an https URL" }).optional(),
+      canonical: z
+        .url({ protocol: /^https$/, error: "must be an https URL" })
+        .optional(),
     })
     .superRefine((data, ctx) => {
       if (
@@ -79,6 +86,17 @@ const fieldNotes = defineCollection({
           code: "custom",
           path: ["updated"],
           message: `updated (${data.updated}) is before date (${data.date})`,
+        });
+      }
+      // Calendar days: reviewed_at is a date; `date` may carry a time and offset, and its first 10 chars are the author's local day.
+      if (
+        data.reviewed_at !== undefined &&
+        data.reviewed_at < data.date.slice(0, 10)
+      ) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["reviewed_at"],
+          message: `reviewed_at (${data.reviewed_at}) is before date (${data.date})`,
         });
       }
       if (data.status === "published") {

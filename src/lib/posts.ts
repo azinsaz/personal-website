@@ -46,7 +46,7 @@ export async function getPosts(): Promise<Post[]> {
       );
     }
     if (published) {
-      for (const field of ["date", "updated"] as const) {
+      for (const field of ["date", "updated", "reviewed_at"] as const) {
         const value = data[field];
         if (value !== undefined && Date.parse(value) > now) {
           errors.push(
