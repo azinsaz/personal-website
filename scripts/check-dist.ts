@@ -403,11 +403,25 @@ for (const [file, root] of pages) {
 }
 
 // ── Absolute alizinsaz.com URLs in every text file (JSON-LD, meta, feed, llms, robots, manifest) ──
+// HTML and XML escape quotes and brackets in text and attribute values (feed.xml's content:encoded is escaped HTML), so
+// those files are swept decoded, where `"`, `<` and `>` end a URL again. One pass decodes one level, as a parser does
+// (`&amp;quot;` becomes `&quot;`). `&` also ends a URL: decoded content:encoded HTML may still hold its own `&amp;`.
+const ENTITIES = { quot: '"', apos: "'", lt: "<", gt: ">", amp: "&" } as const;
+const decodeEntities = (text: string): string =>
+  text.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|quot|apos|lt|gt|amp);/g, (_, entity: string) =>
+    entity.startsWith("#x")
+      ? String.fromCodePoint(Number.parseInt(entity.slice(2), 16))
+      : entity.startsWith("#")
+        ? String.fromCodePoint(Number(entity.slice(1)))
+        : ENTITIES[entity as keyof typeof ENTITIES],
+  );
 for (const file of [...files].filter((path) =>
   TEXT_EXTENSIONS.has(extname(path)),
 )) {
-  for (const [match] of readFileSync(join(DIST, file), "utf8").matchAll(
-    /https:\/\/alizinsaz\.com[^\s"'<>()[\]\\`]*/g,
+  const raw = readFileSync(join(DIST, file), "utf8");
+  const text = [".html", ".xml"].includes(extname(file)) ? decodeEntities(raw) : raw;
+  for (const [match] of text.matchAll(
+    /https:\/\/alizinsaz\.com[^\s"'<>()[\]\\`&]*/g,
   )) {
     checkReference(file, ORIGIN, match.replace(/[.,;:!?]+$/, ""), false);
   }
