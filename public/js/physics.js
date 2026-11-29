@@ -605,6 +605,30 @@
 
   /* ── Shared helpers exposed for page consumers ───── */
   window.PhysicsCanvas = {
+    // Drives step() once per animation frame. Under prefers-reduced-motion it runs STILL_TICKS steps once instead,
+    // so the canvas shows one settled static frame and no rAF loop stays alive. Reacts when the preference changes.
+    // Returns { restart }: call it after re-initialising demo state (tab switch, resize) to repaint or resume.
+    run(step) {
+      const STILL_TICKS = 240;
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let raf = 0;
+      const loop = () => {
+        raf = requestAnimationFrame(loop);
+        step();
+      };
+      const restart = () => {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        if (reduceMotion.matches) {
+          for (let i = 0; i < STILL_TICKS; i++) step();
+        } else {
+          raf = requestAnimationFrame(loop);
+        }
+      };
+      reduceMotion.addEventListener("change", restart);
+      restart();
+      return { restart };
+    },
     setup(canvas) {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const r = canvas.getBoundingClientRect();
@@ -670,7 +694,8 @@
     const metaEl = document.getElementById("exp-meta");
     const capEl = document.getElementById("exp-cap");
     const moreEl = document.getElementById("exp-more");
-    if (!root || !canvas || !tabsEl) return;
+    const panelEl = document.getElementById("exp-panel");
+    if (!root || !canvas || !tabsEl || !panelEl) return;
 
     // Pre-create all demos so switching tabs preserves param state.
     const demos = Object.fromEntries(order.map((id) => [id, factories[id]()]));
@@ -688,7 +713,10 @@
         btn.className = "exp-tab";
         btn.type = "button";
         btn.setAttribute("role", "tab");
+        btn.id = `exp-tab-${id}`;
         btn.setAttribute("aria-selected", "false");
+        btn.setAttribute("aria-controls", "exp-panel");
+        btn.tabIndex = -1;
         btn.dataset.demo = id;
         btn.textContent = d.name;
         btn.addEventListener("click", () => setDemo(id));
@@ -696,17 +724,35 @@
       });
     }
 
+    // APG tabs pattern, automatic activation: arrows move focus and select; Home/End jump to the ends.
+    tabsEl.addEventListener("keydown", (e) => {
+      const tabs = Array.from(tabsEl.children);
+      const i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      const target = {
+        ArrowRight: tabs[(i + 1) % tabs.length],
+        ArrowLeft: tabs[(i - 1 + tabs.length) % tabs.length],
+        Home: tabs[0],
+        End: tabs[tabs.length - 1],
+      }[e.key];
+      if (!target) return;
+      e.preventDefault();
+      target.focus();
+      setDemo(target.dataset.demo);
+    });
+
     function setDemo(id) {
       const d = demos[id];
       if (!d) return;
       active = d;
       state = {};
-      Array.from(tabsEl.children).forEach((c) =>
-        c.setAttribute(
-          "aria-selected",
-          c.dataset.demo === id ? "true" : "false",
-        ),
-      );
+      Array.from(tabsEl.children).forEach((c) => {
+        const on = c.dataset.demo === id;
+        c.setAttribute("aria-selected", on ? "true" : "false");
+        c.tabIndex = on ? 0 : -1;
+      });
+      panelEl.setAttribute("aria-labelledby", `exp-tab-${id}`);
+      canvas.setAttribute("aria-label", `${d.name}, live simulation. ${d.caption}`);
       nameEl.textContent = d.name;
       capEl.textContent = d.caption;
       moreEl.href = `/simulations/${id}`;
@@ -733,24 +779,23 @@
       d.init(canvasCtx, W, H, state);
       metaEl.textContent = d.meta();
 
-      try {
-        const ts = (8000 + Math.random() * 999).toFixed(3);
-        window.Sidebar &&
-          Sidebar.pushRaw(`[ ${ts}] physics: loaded ${d.name}`, "acc");
-      } catch (_) {}
+      // Sidebar is a top-level const of sidebar.js, so it is a global binding but not a window property.
+      const ts = (8000 + Math.random() * 999).toFixed(3);
+      if (typeof Sidebar !== "undefined")
+        Sidebar.pushRaw(`[ ${ts}] physics: loaded ${d.name}`, "acc");
+      if (anim) anim.restart();
     }
 
-    function loop() {
-      requestAnimationFrame(loop);
-      if (!active || !canvasCtx) return;
-      active.tick(canvasCtx, W, H, state);
-      metaEl.textContent = active.meta();
-    }
+    let anim = null;
 
     function start() {
       buildTabs();
       setDemo("lorenz");
-      requestAnimationFrame(loop);
+      anim = window.PhysicsCanvas.run(() => {
+        if (!active || !canvasCtx) return;
+        active.tick(canvasCtx, W, H, state);
+        metaEl.textContent = active.meta();
+      });
       window.addEventListener("resize", () => {
         if (!active) return;
         const r = window.PhysicsCanvas.setup(canvas);
@@ -759,6 +804,7 @@
         H = r.H;
         state = {};
         active.init(canvasCtx, W, H, state);
+        anim.restart();
       });
     }
     requestAnimationFrame(start);

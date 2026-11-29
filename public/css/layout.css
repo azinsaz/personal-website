@@ -807,6 +807,10 @@
   background: var(--accent-g);
 }
 
+.exp-panel {
+  display: grid;
+  gap: 18px;
+}
 .exp-stage {
   position: relative;
   width: 100%;

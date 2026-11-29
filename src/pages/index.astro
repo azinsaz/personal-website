@@ -153,19 +153,21 @@ const website: WebSite = {
             </div>
 
             <div class="exp">
-              <div class="exp-tabs" role="tablist" id="exp-tabs"></div>
+              <div class="exp-tabs" role="tablist" aria-label="simulations" id="exp-tabs"></div>
 
-              <div class="exp-stage">
-                <div class="exp-readout" id="exp-readout" aria-hidden="true">
-                  <span class="exp-readout-name" id="exp-name">—</span>
-                  <span class="exp-readout-meta" id="exp-meta"></span>
+              <div class="exp-panel" id="exp-panel" role="tabpanel">
+                <div class="exp-stage">
+                  <div class="exp-readout" id="exp-readout" aria-hidden="true">
+                    <span class="exp-readout-name" id="exp-name">—</span>
+                    <span class="exp-readout-meta" id="exp-meta"></span>
+                  </div>
+                  <canvas id="exp-canvas" role="img" aria-label="physics demo"></canvas>
                 </div>
-                <canvas id="exp-canvas" aria-label="physics demo canvas"></canvas>
-              </div>
 
-              <div class="exp-foot">
-                <p class="exp-cap" id="exp-cap"></p>
-                <a class="exp-more" id="exp-more" href="/simulations/lorenz">tune it · read the full story →</a>
+                <div class="exp-foot">
+                  <p class="exp-cap" id="exp-cap"></p>
+                  <a class="exp-more" id="exp-more" href="/simulations/lorenz">tune it · read the full story →</a>
+                </div>
               </div>
             </div>
           </section>

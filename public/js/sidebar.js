@@ -11,6 +11,12 @@ const Sidebar = (() => {
   const logScroller = logEl.parentElement;                   // .kwin-log scroll container
   const statusEl    = document.getElementById("sb-status");
 
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  // Turning the preference on mid-session stops the quip stream; the log stays as it is.
+  reduceMotion.addEventListener("change", () => {
+    if (reduceMotion.matches) clearInterval(streamTimer);
+  });
+
   let bootRunning = false;
   let bootTimer   = null;
   let streamTimer = null;
@@ -49,6 +55,13 @@ const Sidebar = (() => {
     bootRunning = true;
 
     const sequence = buildBootSequence();
+    if (reduceMotion.matches) {
+      // Whole boot log at once, status settled, and no quip stream afterwards.
+      sequence.forEach((line) => appendLine(line.t, line.c));
+      statusEl.textContent = "";
+      bootRunning = false;
+      return;
+    }
     let i = 0;
     (function step() {
       if (!bootRunning) return;

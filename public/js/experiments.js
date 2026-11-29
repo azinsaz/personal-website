@@ -12,6 +12,8 @@
   if (!stages.length) return;
 
   const instances = [];
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let anim = null;
 
   function setup() {
     stages.forEach((stage) => {
@@ -29,6 +31,8 @@
       const nameEl = readout && readout.querySelector(".r-name");
       const metaEl = readout && readout.querySelector(".r-meta");
 
+      canvas.setAttribute("role", "img");
+      canvas.setAttribute("aria-label", `${demo.name}, live simulation`);
       if (nameEl) nameEl.textContent = demo.name;
       if (metaEl) metaEl.textContent = demo.meta();
 
@@ -47,8 +51,11 @@
           ) {
             state = {};
             demo.init(ctx, W, H, state);
+            instances.find((i) => i.demo === demo).state = state;
           }
           if (metaEl) metaEl.textContent = demo.meta();
+          // A still canvas has no loop to pick the new parameter up, so repaint it.
+          if (reduceMotion.matches) anim.restart();
         });
       }
 
@@ -70,16 +77,13 @@
         },
       });
     });
-    requestAnimationFrame(loop);
-  }
-
-  function loop() {
-    requestAnimationFrame(loop);
-    for (const inst of instances) {
-      const { W, H } = inst.getDims();
-      inst.demo.tick(inst.getCtx(), W, H, inst.state);
-      if (inst.metaEl) inst.metaEl.textContent = inst.demo.meta();
-    }
+    anim = window.PhysicsCanvas.run(() => {
+      for (const inst of instances) {
+        const { W, H } = inst.getDims();
+        inst.demo.tick(inst.getCtx(), W, H, inst.state);
+        if (inst.metaEl) inst.metaEl.textContent = inst.demo.meta();
+      }
+    });
   }
 
   // Defer to next frame so flex layout has measured the canvases.
@@ -90,17 +94,21 @@
     cancelAnimationFrame(resizeRaf);
     resizeRaf = requestAnimationFrame(() => {
       instances.forEach((i) => i.resize());
+      if (anim) anim.restart();
     });
   });
 
-  // Smooth scroll for in-page anchors (TOC links)
-  document.querySelectorAll('a[href^="#"]').forEach((a) => {
+  // Smooth scroll for in-page anchors (TOC links). The skip link keeps its native jump so focus lands on <main>.
+  document.querySelectorAll('a[href^="#"]:not(.skip-link)').forEach((a) => {
     a.addEventListener("click", (e) => {
       const id = a.getAttribute("href").slice(1);
       const target = document.getElementById(id);
       if (!target) return;
       e.preventDefault();
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      target.scrollIntoView({
+        behavior: reduceMotion.matches ? "auto" : "smooth",
+        block: "start",
+      });
       history.replaceState(null, "", "#" + id);
     });
   });

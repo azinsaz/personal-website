@@ -63,7 +63,7 @@ const breadcrumbs: BreadcrumbList = {
       {simulations.map((sim) => (
         <>
           <a class="pg-simcard" href={simHref(sim.slug)} data-demo={sim.slug}>
-            <canvas class="pg-simcard-canvas"></canvas>
+            <canvas class="pg-simcard-canvas" aria-hidden="true"></canvas>
             <span class="pg-simcard-eq">{sim.eq}</span>
             <h2 class="pg-simcard-h">{sim.title}</h2>
             <p class="pg-simcard-blurb">{sim.blurb}</p>
@@ -117,11 +117,9 @@ const breadcrumbs: BreadcrumbList = {
           demo.init(r.ctx, r.W, r.H, state);
           instances.push({ demo, canvas, ctx: r.ctx, W: r.W, H: r.H, state });
         });
-        requestAnimationFrame(loop);
-      }
-      function loop() {
-        requestAnimationFrame(loop);
-        for (const inst of instances) inst.demo.tick(inst.ctx, inst.W, inst.H, inst.state);
+        window.PhysicsCanvas.run(() => {
+          for (const inst of instances) inst.demo.tick(inst.ctx, inst.W, inst.H, inst.state);
+        });
       }
       requestAnimationFrame(setup);
     })();
