@@ -749,7 +749,7 @@
 
     function start() {
       buildTabs();
-      setDemo("higgs");
+      setDemo("lorenz");
       requestAnimationFrame(loop);
       window.addEventListener("resize", () => {
         if (!active) return;

@@ -156,7 +156,7 @@
       }
     }
 
-    function setState(state) {
+    function setState(state, persist = true) {
       win.classList.remove("is-min", "is-max", "is-closed");
       reopen.hidden = true;
       backdrop.hidden = true;
@@ -172,7 +172,7 @@
       } else {
         scrollLogBottom();
       }
-      save(state);
+      if (persist) save(state);
     }
     function scrollLogBottom() {
       const log = win.querySelector(".kwin-log");
@@ -201,9 +201,10 @@
         setState("default");
     });
 
-    // Restore prior state. Max never auto-restores. On mobile, default to
-    // closed — the floating window dominates a 375px viewport — but honor an
-    // explicit "min" the user picked.
+    // Restore prior state. Max never auto-restores. With no saved state the
+    // window starts minimized on desktop (the full window overlaps the terminal
+    // at 1280px) and closed on mobile; an explicit "min" is honored on both.
+    // The automatic start is not saved, so only a user's choice sticks.
     const saved = load();
     const isMobile = window.matchMedia("(max-width: 900px)").matches;
     const initial = isMobile
@@ -212,8 +213,8 @@
         : "closed"
       : saved && saved !== "max"
         ? saved
-        : "default";
-    setState(initial);
+        : "min";
+    setState(initial, saved !== null);
   })();
 
   /* ── Init ───────────────────────────────────────── */

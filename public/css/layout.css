@@ -185,6 +185,11 @@
 /* When minimized, dim the status and let the static title carry the bar. */
 .kwin.is-min .kwin-status { display: none; }
 .kwin.is-min .kwin-bar    { cursor: pointer; }
+/* Desktop: the minimized bar narrows to the margin beside the 860px column, so it never covers the terminal
+   (right edge at 50vw + main-w/2 - 36px hero padding; 22px inset + 8px gap). */
+@media (min-width: 901px) {
+  .kwin.is-min { width: clamp(200px, calc(50vw - 424px), 300px); }
+}
 
 /* Body */
 .kwin-body {
