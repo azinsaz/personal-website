@@ -4,7 +4,7 @@ import type { Article, BreadcrumbList } from "schema-dts";
 import PgFooter from "../components/PgFooter.astro";
 import PgNav from "../components/PgNav.astro";
 import { site } from "../data/site";
-import { monthLabel, postHref, type Post } from "../lib/posts";
+import { monthLabel, ogImageOf, postHref, type Post } from "../lib/posts";
 import Base from "./Base.astro";
 
 type Props = { post: Post; prev: Post | undefined; next: Post | undefined };
@@ -13,6 +13,7 @@ const { post, prev, next } = Astro.props;
 const { data } = post;
 const path = postHref(post);
 const url = new URL(path, site.origin).href;
+const ogImage = ogImageOf(post);
 
 const article: Article = {
   "@type": "Article",
@@ -25,7 +26,7 @@ const article: Article = {
     name: site.name,
     url: `${site.origin}/`,
   },
-  image: `${site.origin}${data.og_image ?? site.ogImage}`,
+  image: `${site.origin}${ogImage}`,
   mainEntityOfPage: url,
   keywords: data.tags,
   publisher: { "@type": "Person", name: site.name },
@@ -64,7 +65,7 @@ const breadcrumbs: BreadcrumbList = {
   canonical={data.canonical}
   ogType="article"
   ogTitle={data.title}
-  ogImage={data.og_image}
+  ogImage={ogImage}
   prev={prev && postHref(prev)}
   next={next && postHref(next)}
   article={{ published: data.date, modified: data.updated, tags: data.tags }}

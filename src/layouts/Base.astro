@@ -14,8 +14,8 @@ type Props = {
   canonical?: string | undefined;
   ogType?: "website" | "article";
   ogTitle?: string;
-  // Site-absolute path of a 1200×630 image.
-  ogImage?: string | undefined;
+  // Site-absolute path of a 1200×630 PNG; /og-default.png otherwise.
+  ogImage?: string;
   // Site paths of the neighbouring posts.
   prev?: string | undefined;
   next?: string | undefined;
@@ -73,6 +73,7 @@ const jsonLd =
   <title>{title}</title>
   <meta name="description" content={description} />
   {noindex && <meta name="robots" content="noindex" />}
+  <meta name="robots" content="max-image-preview:large" />
   <meta name="color-scheme" content="dark" />
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />

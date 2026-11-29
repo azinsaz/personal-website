@@ -1,4 +1,4 @@
-// Build-time raster images: the PNG/ICO favicons.
+// Build-time raster images: the per-post 1200×630 Open Graph card and the PNG/ICO favicons.
 // satori lays out an element tree into an SVG (text as paths, so no system fonts are involved),
 // resvg rasterizes it. satori reads woff but not woff2, hence the @fontsource .woff files.
 import { readFileSync } from "node:fs";
@@ -23,9 +23,9 @@ const h = (
 const require = createRequire(import.meta.url);
 // Latin plus Latin Extended for each face, so accented text ("Schrödinger", "Søren") keeps its glyphs.
 const face = (
-  pkg: "geist-mono",
+  pkg: "fraunces" | "geist-mono",
   name: string,
-  weight: 700,
+  weight: 400 | 500 | 700,
 ): Font[] =>
   ["latin", "latin-ext"].map((subset) => ({
     name,
@@ -37,11 +37,20 @@ const face = (
       ),
     ),
   }));
-const fonts: Font[] = [...face("geist-mono", "Geist Mono", 700)];
+const fonts: Font[] = [
+  ...face("fraunces", "Fraunces", 400),
+  ...face("fraunces", "Fraunces", 500),
+  ...face("geist-mono", "Geist Mono", 400),
+  ...face("geist-mono", "Geist Mono", 700),
+];
 
 // Palette from public/css/tokens.css.
 const VOID = "#09090d";
+const PHOTON = "#f2f2ee";
+const MOONLIGHT = "#8d8d93";
+const HORIZON = "#1b1b24";
 const ACCENT = "#ff8a3c";
+const ACCENT_TEXT = "#ffb37a";
 
 // satori lays the tree out at its design size; resvg scales the vector result to `width` pixels.
 const png = async (
@@ -56,6 +65,99 @@ const png = async (
   }).render();
   return new Uint8Array(rendered.asPng());
 };
+
+// A post's share card in the language of public/og-default.png: a terminal path and the host over a rule,
+// the title in Fraunces, then the author over the date and tags in Geist Mono, and an amber dash.
+export const ogCard = (post: {
+  title: string;
+  // Display date, e.g. "2026.04.01".
+  date: string;
+  tags: readonly string[];
+  author: string;
+  host: string;
+  // Terminal path after "ali@localhost ~", e.g. "/field-notes".
+  path: string;
+}): Promise<Uint8Array<ArrayBuffer>> =>
+  png(
+    h(
+      "div",
+      {
+        width: 1200,
+        height: 630,
+        boxSizing: "border-box",
+        display: "flex",
+        flexDirection: "column",
+        padding: "40px 64px 48px",
+        backgroundColor: VOID,
+        backgroundImage:
+          "radial-gradient(circle at 100% 0%, rgba(255, 138, 60, 0.16), rgba(9, 9, 13, 0) 55%)",
+        color: PHOTON,
+        fontFamily: "Fraunces",
+      },
+      h(
+        "div",
+        {
+          display: "flex",
+          justifyContent: "space-between",
+          paddingBottom: 28,
+          borderBottom: `1px solid ${HORIZON}`,
+          fontFamily: "Geist Mono",
+          fontSize: 20,
+          color: MOONLIGHT,
+        },
+        h("span", {}, `ali@localhost ~${post.path}`),
+        h("span", {}, post.host),
+      ),
+      h(
+        "div",
+        {
+          flexGrow: 1,
+          display: "flex",
+          alignItems: "center",
+          fontSize: post.title.length > 40 ? 68 : 84,
+          lineHeight: 1.12,
+          letterSpacing: "-0.01em",
+          textWrap: "balance",
+        },
+        post.title,
+      ),
+      h(
+        "div",
+        {
+          display: "flex",
+          alignItems: "flex-end",
+          justifyContent: "space-between",
+        },
+        h(
+          "div",
+          { display: "flex", flexDirection: "column", gap: 12 },
+          h("span", { fontSize: 32, fontWeight: 500 }, post.author),
+          h(
+            "div",
+            {
+              display: "flex",
+              gap: 18,
+              fontFamily: "Geist Mono",
+              fontSize: 20,
+              color: MOONLIGHT,
+            },
+            h("span", {}, post.date),
+            ...post.tags.map((tag) =>
+              h("span", { color: ACCENT_TEXT }, `#${tag}`),
+            ),
+          ),
+        ),
+        h("div", {
+          width: 64,
+          height: 4,
+          marginBottom: 10,
+          backgroundColor: ACCENT,
+        }),
+      ),
+    ),
+    { width: 1200, height: 630 },
+    1200,
+  );
 
 // public/favicon.svg as a raster: the amber ">_" on a rounded void square, laid out on the SVG's 32-unit grid
 // (font-size 16 at x 3, baseline 23; corner radius 6). Geist Mono bold stands in for the SVG's generic monospace.

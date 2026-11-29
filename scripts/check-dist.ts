@@ -27,6 +27,7 @@ const TOP_LEVEL = new Set([
   "js",
   "llms-full.txt",
   "llms.txt",
+  "og",
   "og-default.png",
   "robots.txt",
   "simulations",
@@ -94,6 +95,9 @@ const files = new Set(
     .map((path) => path.split(sep).join("/")),
 );
 const htmlFiles = [...files].filter((path) => path.endsWith(".html")).sort();
+// A field note's page: field-notes/<slug>.html.
+const isPost = (file: string): boolean =>
+  /^field-notes\/[^/]+\.html$/.test(file) && file !== "field-notes/index.html";
 
 // URL path a page is served at under Cloudflare auto-trailing-slash.
 const urlOf = (file: string): string =>
@@ -143,6 +147,8 @@ const idsOf = new Map(
 );
 
 let references = 0;
+// og:image of each post page, to check that every post has its own card.
+const postImages = new Map<string, string>();
 // Fragments are checked for href/src links only: JSON-LD @id IRIs such as https://alizinsaz.com/#person are identifiers, not anchors.
 const checkReference = (
   where: string,
@@ -223,6 +229,39 @@ for (const [file, root] of pages) {
       );
     }
   }
+
+  // Share image: a PNG in dist whose pixels match og:image:width/height, also the Twitter image. Each post has
+  // its own 1200×630 card.
+  const metaContent = (selector: string): string | undefined =>
+    root.querySelector(selector)?.getAttribute("content");
+  const ogImage = metaContent('meta[property="og:image"]');
+  const declared = `${metaContent('meta[property="og:image:width"]')}x${metaContent('meta[property="og:image:height"]')}`;
+  if (ogImage !== undefined) {
+    const url = new URL(ogImage, pageUrl);
+    const resolved = url.origin === ORIGIN ? resolvePath(url.pathname) : undefined;
+    const raster =
+      resolved !== undefined && "file" in resolved ? rasterSizes(resolved.file) : undefined;
+    const [size] = raster?.type === "png" ? raster.sizes : [];
+    if (size === undefined) fail(`${file}: og:image ${ogImage} is not a PNG in dist`);
+    else if (sizeLabel(size) !== declared)
+      fail(`${file}: og:image ${ogImage} is ${sizeLabel(size)}, og:image:width/height say ${declared}`);
+    if (metaContent('meta[name="twitter:image"]') !== ogImage)
+      fail(`${file}: twitter:image should equal og:image ${ogImage}`);
+  }
+  if (isPost(file)) {
+    const other = ogImage === undefined ? undefined : postImages.get(ogImage);
+    if (ogImage === undefined || declared !== "1200x630")
+      fail(`${file}: a post needs a 1200x630 og:image`);
+    else if (other !== undefined)
+      fail(`${file}: og:image ${ogImage} is also ${other}'s; each post needs its own card`);
+    else postImages.set(ogImage, file);
+  }
+  if (
+    !root
+      .querySelectorAll('meta[name="robots"]')
+      .some((el) => /\bmax-image-preview:large\b/.test(el.getAttribute("content") ?? ""))
+  )
+    fail(`${file}: missing <meta name="robots" content="max-image-preview:large">`);
 
   // Raster icons: `sizes` matches the pixels, and Google Search (which ignores SVG) finds a square PNG or ICO
   // image whose side is a multiple of 48. An unresolvable href is reported by the link check below.

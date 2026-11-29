@@ -84,6 +84,14 @@ export async function getPosts(): Promise<Post[]> {
 export const monthLabel = (date: string): string =>
   date.slice(0, 7).replace("-", ".");
 
+// "2026-04-01" or "2026-04-01T09:00:00-08:00" → "2026.04.01", the author's local day.
+export const dayLabel = (date: string): string =>
+  date.slice(0, 10).replaceAll("-", ".");
+
+// Site path of the post's 1200×630 share card: its og_image, else the card src/pages/og/[slug].png.ts generates.
+export const ogImageOf = (post: Post): string =>
+  post.data.og_image ?? `/og/${post.id}.png`;
+
 // The latest of ISO dates or datetimes, returned as written. An empty list throws, so a page with nothing
 // to date it by fails the build instead of getting a made-up date.
 export const latest = (dates: readonly string[]): string => {
