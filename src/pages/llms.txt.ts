@@ -3,6 +3,7 @@
 import type { APIRoute } from "astro";
 import { site } from "../data/site";
 import { simHref, simulations } from "../data/simulations";
+import { bio } from "../lib/entity";
 import { getPosts, postHref } from "../lib/posts";
 
 const cap = (text: string): string =>
@@ -29,6 +30,7 @@ built from Markdown with Astro; the terminal and the simulations are hand-writte
 ## About
 
 - [Home](${site.origin}/): identity, career, and a kernel-style terminal you can type into
+- [About](${site.origin}/about): ${bio[0]}
 - [Contact](mailto:${site.contacts.email})
 - [GitHub](${site.profiles.github})
 - [LinkedIn](${site.profiles.linkedin})
@@ -38,7 +40,7 @@ built from Markdown with Astro; the terminal and the simulations are hand-writte
 Long-form writing on philosophy, AI, physics, and cosmology. Each essay is a
 working draft of an idea I'm still figuring out — not a finished position.
 
-${posts.map((post) => `- [${post.data.title}](${site.origin}${postHref(post)}): ${post.data.summary} (${post.data.date.slice(0, 7)}, ${post.data.tags.join(", ")})`).join("\n")}
+${posts.map((post) => `- [${post.data.title}](${site.origin}${postHref(post)}): ${post.data.summary} (${post.data.date.slice(0, 7)}, ${post.data.tags.join(", ")}) · [markdown](${site.origin}${postHref(post)}.md)`).join("\n")}
 
 ## Simulations
 

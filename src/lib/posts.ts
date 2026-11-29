@@ -141,3 +141,20 @@ export const blogPostingOf = (post: Post) => {
     image: `${site.origin}${ogImageOf(post)}`,
   } as const satisfies BlogPosting;
 };
+
+// The post as Markdown for LLM ingestion: heading, one metadata line, the lede as a blockquote, then the body.
+// The per-post /field-notes/<slug>.md and each entry of /llms-full.txt are this text.
+export const markdownOf = (post: Post): string => {
+  const { data } = post;
+  if (post.body === undefined)
+    throw new Error(`${post.id}: body was not retained`);
+  const tags = data.tags.map((tag) => `#${tag}`).join(" ");
+  return `# ${data.shortTitle ?? data.title}
+
+**Author:** ${data.author} · **Published:** ${monthLabel(data.date)} · **${data.tags.length === 1 ? "Tag" : "Tags"}:** ${tags} · **URL:** ${site.origin}${postHref(post)}
+
+> ${data.lede}
+
+${post.body.trim()}
+`;
+};

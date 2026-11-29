@@ -26,6 +26,8 @@ type Props = {
   };
   // llms.txt and llms-full.txt alternates. Every page links the RSS feed.
   alternates?: boolean;
+  // Site path of this page's Markdown alternate (a post's .md).
+  markdown?: string;
   relMe?: boolean;
   experimentsCss?: boolean;
   noindex?: boolean;
@@ -44,6 +46,7 @@ const {
   next,
   article,
   alternates = false,
+  markdown,
   relMe = false,
   experimentsCss = false,
   noindex = false,
@@ -92,6 +95,7 @@ const jsonLd =
       <link rel="alternate" type="text/markdown" title="LLM-friendly full content" href="/llms-full.txt" />
     </>
   )}
+  {markdown !== undefined && <link rel="alternate" type="text/markdown" title="This page as Markdown" href={markdown} />}
   {relMe && (
     <>
       <link rel="me" href={site.profiles.github} />
