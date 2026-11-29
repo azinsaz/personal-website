@@ -24,7 +24,7 @@ type Props = {
     modified: string | undefined;
     tags: readonly string[];
   };
-  // llms.txt, llms-full.txt and RSS alternates.
+  // llms.txt and llms-full.txt alternates. Every page links the RSS feed.
   alternates?: boolean;
   relMe?: boolean;
   experimentsCss?: boolean;
@@ -85,11 +85,11 @@ const jsonLd =
   {prev !== undefined && <link rel="prev" href={absolute(prev)} />}
   {next !== undefined && <link rel="next" href={absolute(next)} />}
   {pageUrl !== undefined && <link rel="canonical" href={pageUrl} />}
+  <link rel="alternate" type="application/rss+xml" title={`${site.name} — Field Notes (RSS)`} href="/feed.xml" />
   {alternates && (
     <>
       <link rel="alternate" type="text/markdown" title="LLM-friendly site index" href="/llms.txt" />
       <link rel="alternate" type="text/markdown" title="LLM-friendly full content" href="/llms-full.txt" />
-      <link rel="alternate" type="application/rss+xml" title={`${site.name} — Field Notes (RSS)`} href="/feed.xml" />
     </>
   )}
   {relMe && (

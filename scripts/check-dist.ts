@@ -299,6 +299,14 @@ for (const [file, root] of pages) {
       fail(`${file}: expected 1 Blog with "@id": "${BLOG_ID}"`);
   }
 
+  // RSS autodiscovery on every page.
+  if (
+    !root
+      .querySelectorAll('link[rel="alternate"][type="application/rss+xml"]')
+      .some((el) => new URL(el.getAttribute("href") ?? "", pageUrl).href === `${ORIGIN}/feed.xml`)
+  )
+    fail(`${file}: missing <link rel="alternate" type="application/rss+xml" href="/feed.xml">`);
+
   // Raster icons: `sizes` matches the pixels, and Google Search (which ignores SVG) finds a square PNG or ICO
   // image whose side is a multiple of 48. An unresolvable href is reported by the link check below.
   let searchIcon = false;
@@ -349,7 +357,8 @@ for (const file of [...files].filter((path) =>
 // ── XML: well-formed sitemap and feed; sitemap locs equal the HTML pages ──
 const xmlParser = new XMLParser({
   parseTagValue: false,
-  isArray: (name) => name === "url" || name === "item",
+  isArray: (_name, jpath) =>
+    jpath === "urlset.url" || jpath === "rss.channel.item",
 });
 // XMLParser accepts malformed input, so well-formedness comes from the validator, which throws on the first error.
 // Its typings declare a ValidationError class that the package does not export at runtime, hence no instanceof.
@@ -415,11 +424,45 @@ if (!isRecord(channel)) fail("feed.xml: no <rss><channel>");
 else {
   if (typeof channel["lastBuildDate"] === "string")
     checkDate("feed.xml lastBuildDate", channel["lastBuildDate"]);
-  const items = channel["item"];
-  for (const item of Array.isArray(items) ? items : []) {
+  if (channel["link"] !== `${ORIGIN}/field-notes/`)
+    fail(`feed.xml: channel <link> ${String(channel["link"])} should be ${ORIGIN}/field-notes/`);
+
+  // RSS 2.0 caps the channel image at 144 wide and 400 high; it must be a PNG in dist of the declared size.
+  const image = channel["image"];
+  const imageUrl = isRecord(image) ? image["url"] : undefined;
+  const declared = isRecord(image) ? `${String(image["width"])}x${String(image["height"])}` : "";
+  const resolved =
+    typeof imageUrl === "string" && new URL(imageUrl).origin === ORIGIN
+      ? resolvePath(new URL(imageUrl).pathname)
+      : undefined;
+  const raster =
+    resolved !== undefined && "file" in resolved ? rasterSizes(resolved.file) : undefined;
+  const [size] = raster?.type === "png" ? raster.sizes : [];
+  if (size === undefined) fail(`feed.xml: channel <image> ${String(imageUrl)} is not a PNG in dist`);
+  else if (sizeLabel(size) !== declared)
+    fail(`feed.xml: channel <image> is ${sizeLabel(size)}, its <width>/<height> say ${declared}`);
+  else if (size.width > 144 || size.height > 400)
+    fail(`feed.xml: channel <image> is ${sizeLabel(size)}; RSS allows at most 144x400`);
+
+  // One item per post page, each with its permalink as guid and the full post as content:encoded.
+  const items = Array.isArray(channel["item"]) ? channel["item"] : [];
+  const postCount = htmlFiles.filter(isPost).length;
+  if (items.length !== postCount)
+    fail(`feed.xml: ${items.length} items, but ${postCount} post pages`);
+  for (const item of items) {
+    const where = `feed.xml ${isRecord(item) ? String(item["link"]) : "<item>"}`;
     if (isRecord(item) && typeof item["pubDate"] === "string") {
-      checkDate(`feed.xml ${String(item["link"])} pubDate`, item["pubDate"]);
-    } else fail("feed.xml: <item> without <pubDate>");
+      checkDate(`${where} pubDate`, item["pubDate"]);
+    } else fail(`${where}: no <pubDate>`);
+    if (!isRecord(item)) continue;
+    const link = item["link"];
+    const page = typeof link === "string" ? resolvePath(new URL(link).pathname) : undefined;
+    if (page === undefined || !("file" in page) || !isPost(page.file))
+      fail(`${where}: <link> is not a post page`);
+    if (item["guid"] !== link) fail(`${where}: <guid> should be the permalink`);
+    const content = item["content:encoded"];
+    if (typeof content !== "string" || content.trim() === "")
+      fail(`${where}: no content:encoded`);
   }
 }
 
