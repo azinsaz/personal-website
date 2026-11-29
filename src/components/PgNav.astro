@@ -1,61 +1,62 @@
 ---
-// Top nav of the inner pages, in today's two variants (unified in Task 5):
-// - a leaf page (post, simulation): breadcrumb links back to its section; no search button.
-// - a top-level page (index, 404): `path` ends the breadcrumb, `active` marks its world, plus the ⌘K search button.
+// The one site nav: the same five links, labels and active state on every page.
+// - variant "top" is the home page's sticky full-width topbar (brand + links + ⌘K search).
+// - variant "page" (default) is the in-column nav of the inner pages. A leaf page (post, simulation) shows its
+//   breadcrumb back to the section and no search; a top-level page (index, 404, about) shows `path` and the ⌘K
+//   search button.
 import { site } from "../data/site";
 
 type Section = "field-notes" | "simulations";
+type Active = Section | "about" | "home";
 type Props =
+  | { variant: "top" }
   | { section: Section; slug: string }
-  | { path: string; active?: Section | "about" };
+  | { path: string; active?: Active };
 
 const props = Astro.props;
-const active = "active" in props ? props.active : undefined;
-const activeClass = (section: Section | "about"): string | undefined =>
-  section === active ? "active" : undefined;
-const mail = `mailto:${site.contacts.email}`;
+const isTop = "variant" in props;
+const isLeaf = "slug" in props;
+const active = "active" in props ? props.active : isTop ? "home" : undefined;
+const activeClass = (link: Active): string | undefined => (link === active ? "active" : undefined);
+const Root = isTop ? "header" : "div";
 ---
 
-<nav class="pg-nav" aria-label="site navigation">
-  {"slug" in props ? (
-    <>
-      <div class="pg-breadcrumb">
-        <a href="/" class="pg-back" aria-label="home">←</a>
-        <span class="pb-host">ali</span><span class="pb-sep">@localhost</span>
+<Root class={isTop ? "topbar" : "pg-nav"}>
+  <div class="pg-breadcrumb">
+    {!isTop && <a href="/" class="pg-back" aria-label="home">←</a>}
+    <span class="pb-host">ali</span><span class="pb-sep">@localhost</span>
+    {isTop ? (
+      <span class="pb-sep">~/</span>
+    ) : (
+      <>
         <span class="pb-sep">~</span><span class="pb-sep">/</span>
-        <a href={`/${props.section}/`} style="color: var(--fg-3); text-decoration: none;">{props.section}</a>
-        <span class="pb-sep">/</span>
-        <span class="pb-path">{props.slug}</span>
-      </div>
-      <div class="pg-worlds" role="list">
-        <a href="/" role="listitem">~/home</a>
-        <a href="/field-notes/" role="listitem">~/field-notes</a>
-        <a href="/simulations/" role="listitem">~/simulations</a>
-        <a href="/about" role="listitem">~/about</a>
-        <a href={mail} role="listitem" class="pg-worlds-contact">~/contact</a>
-      </div>
-    </>
-  ) : (
-    <>
-      <div class="pg-breadcrumb">
-        <a href="/" class="pg-back" aria-label="home">←</a>
-        <span class="pb-host">ali</span><span class="pb-sep">@localhost</span>
-        <span class="pb-sep">~</span><span class="pb-sep">/</span><span class="pb-path">{props.path}</span>
-      </div>
-      <div class="pg-nav-right">
-        <div class="pg-worlds" role="list">
-          <a href="/" role="listitem">~/home</a>
-          <a href="/field-notes/" class={activeClass("field-notes")} role="listitem">~/field-notes</a>
-          <a href="/simulations/" class={activeClass("simulations")} role="listitem">~/simulations</a>
-          <a href="/about" class={activeClass("about")} role="listitem">~/about</a>
-          <a href={mail} role="listitem" class="pg-worlds-contact">~/contact</a>
-        </div>
-        <button class="topbar-search" id="top-search" aria-label="open search (⌘K)">
-          <span class="ts-glyph" aria-hidden="true">⌕</span>
-          <span class="ts-label">search everything…</span>
-          <span class="ts-key"><kbd aria-hidden="true">⌘</kbd><kbd aria-hidden="true">K</kbd></span>
-        </button>
-      </div>
-    </>
-  )}
-</nav>
+        {isLeaf ? (
+          <>
+            <a href={`/${props.section}/`} class="pb-section">{props.section}</a>
+            <span class="pb-sep">/</span>
+            <span class="pb-path">{props.slug}</span>
+          </>
+        ) : (
+          <span class="pb-path">{"path" in props ? props.path : ""}</span>
+        )}
+      </>
+    )}
+  </div>
+  {isTop && <span class="topbar-spacer"></span>}
+  <div class="pg-nav-right">
+    <nav class="pg-worlds" aria-label="site sections">
+      <a href="/" class={activeClass("home")}>~/home</a>
+      <a href="/field-notes/" class={activeClass("field-notes")}>~/field-notes</a>
+      <a href="/simulations/" class={activeClass("simulations")}>~/simulations</a>
+      <a href="/about" class={activeClass("about")}>~/about</a>
+      <a href={`mailto:${site.contacts.email}`} class="pg-worlds-contact">~/contact</a>
+    </nav>
+    {!isLeaf && (
+      <button class="topbar-search" id="top-search" aria-label="open search (⌘K)">
+        <span class="ts-glyph" aria-hidden="true">⌕</span>
+        <span class="ts-label">search everything…</span>
+        <span class="ts-key"><kbd aria-hidden="true">⌘</kbd><kbd aria-hidden="true">K</kbd></span>
+      </button>
+    )}
+  </div>
+</Root>

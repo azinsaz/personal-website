@@ -29,8 +29,10 @@
   align-items: center;
   gap: 0.3em;
 }
-/* A leaf page's breadcrumb keeps one line; its world links wrap instead (the About link made them five). */
-.pg-nav > .pg-breadcrumb { white-space: nowrap; flex-shrink: 0; }
+/* The breadcrumb keeps one line and the five world links never wrap: a long slug is what truncates. */
+.pg-nav > .pg-breadcrumb { white-space: nowrap; min-width: 0; overflow: hidden; }
+.pg-breadcrumb .pb-path { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pg-breadcrumb .pb-section { color: var(--fg-3); text-decoration: none; }
 .pg-breadcrumb .pb-host { color: var(--ok-text); }
 .pg-breadcrumb .pb-sep  { color: var(--fg-4); }
 .pg-breadcrumb .pb-path { color: var(--accent-text); }
@@ -72,6 +74,16 @@
   flex-shrink: 0;
 }
 .pg-nav-right .pg-worlds { flex-wrap: nowrap; }
+/* Desktop: tighter links and an icon-only search keep breadcrumb + five links + search inside the 860px column on one row. */
+@media (min-width: 901px) {
+  .pg-nav-right, .pg-nav .pg-worlds { gap: var(--gap-s); }
+  .pg-nav .pg-worlds a { padding: 3px 5px; }
+  .pg-nav > .pg-breadcrumb, .pg-nav .pg-back { font-size: 0.72rem; }
+  .pg-nav .ts-label { display: none; }
+  .pg-nav .topbar-search { padding: 5px 8px; }
+}
+/* On the home topbar the links and search sit directly in the bar. */
+.topbar .pg-nav-right { display: contents; }
 .pg-nav-right .topbar-search { min-width: 0; width: auto; }
 
 /* ══ Hero ════════════════════════════════════════════════ */
@@ -544,7 +556,8 @@
 }
 .pg-footer a { color: var(--fg-3); text-decoration: none; }
 .pg-footer a:hover { color: var(--fg); }
-.pg-footer-links { display: flex; gap: var(--gap-m); }
+.pg-footer-links { display: flex; align-items: center; gap: var(--gap-m); }
+.pg-footer-links a { display: inline-flex; align-items: center; }
 
 /* Contact link in worlds nav — subtle accent variant */
 .pg-worlds-contact {
@@ -581,16 +594,8 @@
 
 /* ══ Responsive ══════════════════════════════════════════ */
 @media (max-width: 900px) {
-  /* Breadcrumb: keep on one line, scroll horizontally if too long.
-     This prevents path slugs like "rocks-that-think" from breaking
-     across multiple lines awkwardly. */
-  .pg-breadcrumb {
-    white-space: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    max-width: 100%;
-  }
-  .pg-breadcrumb::-webkit-scrollbar { display: none; }
+  /* Breadcrumb: one line; the path truncates with an ellipsis (see .pb-path). */
+  .pg-breadcrumb { white-space: nowrap; max-width: 100%; }
 
   /* On the field-notes / simulations index pages the nav is breadcrumb +
      pg-nav-right (worlds + search). At <900px stack vertically and let
@@ -625,6 +630,7 @@
     padding: 11px 14px;
     min-height: 44px;
   }
+  .pg-footer-links a { min-width: 44px; min-height: 44px; justify-content: center; }
   .pg-postcard-arrow,
   .pg-article-nav a {
     min-height: 44px;
