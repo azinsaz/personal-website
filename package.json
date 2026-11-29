@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "astro check && astro build",
+    "build": "astro check && astro build && node scripts/check-dist.ts",
     "preview": "wrangler dev",
     "probe:local": "node scripts/probe-local.ts",
     "validate": "astro sync && astro check"

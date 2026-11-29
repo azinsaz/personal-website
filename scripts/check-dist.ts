@@ -1,0 +1,324 @@
+// Post-build checks on dist/ (run by `npm run build`). Exits non-zero listing every failure.
+import { execFileSync } from "node:child_process";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { extname, join, sep } from "node:path";
+import { XMLParser, XMLValidator } from "fast-xml-parser";
+import { parse, type HTMLElement } from "node-html-parser";
+
+const DIST = "dist";
+const ORIGIN = "https://alizinsaz.com";
+// Last pre-migration commit: every URL in its sitemap must keep existing.
+const SLUG_BASELINE = "c508b62";
+// Top-level dist/ entries we deploy. Anything else (notably _astro/, i.e. bundled JS/CSS) fails.
+const TOP_LEVEL = new Set([
+  "404.html",
+  "_headers",
+  "apple-touch-icon.png",
+  "css",
+  "favicon.svg",
+  "feed.xml",
+  "field-notes",
+  "index.html",
+  "js",
+  "llms-full.txt",
+  "llms.txt",
+  "og-default.png",
+  "robots.txt",
+  "simulations",
+  "site.webmanifest",
+  "sitemap.xml",
+]);
+const TEXT_EXTENSIONS = new Set([".html", ".xml", ".txt", ".webmanifest"]);
+
+const failures = new Set<string>();
+const fail = (msg: string): void => {
+  failures.add(msg);
+};
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+const now = Date.now();
+const checkDate = (where: string, value: string): void => {
+  const time = Date.parse(value);
+  if (Number.isNaN(time)) fail(`${where}: unparseable date "${value}"`);
+  else if (time > now) fail(`${where}: date "${value}" is in the future`);
+};
+
+// ── Allow-list ──
+for (const entry of readdirSync(DIST)) {
+  if (entry === "_astro") {
+    fail(
+      "dist/_astro: Astro bundled a script or style; serve public/js and public/css via <script is:inline src> / plain <link>",
+    );
+  } else if (!TOP_LEVEL.has(entry)) {
+    fail(
+      `dist/${entry}: not on the top-level allow-list in scripts/check-dist.ts`,
+    );
+  }
+}
+
+const files = new Set(
+  readdirSync(DIST, { recursive: true, encoding: "utf8" })
+    .filter((path) => statSync(join(DIST, path)).isFile())
+    .map((path) => path.split(sep).join("/")),
+);
+const htmlFiles = [...files].filter((path) => path.endsWith(".html")).sort();
+
+// URL path a page is served at under Cloudflare auto-trailing-slash.
+const urlOf = (file: string): string =>
+  file === "index.html"
+    ? "/"
+    : file.endsWith("/index.html")
+      ? `/${file.slice(0, -"index.html".length)}`
+      : `/${file.slice(0, -".html".length)}`;
+
+// File served with a 200 for a URL path under auto-trailing-slash, or an error describing why not.
+const resolvePath = (
+  pathname: string,
+): { file: string } | { error: string } => {
+  const path = decodeURIComponent(pathname).slice(1);
+  if (pathname.endsWith(".html"))
+    return { error: "is an internal .html URL; link the extensionless URL" };
+  if (pathname.endsWith("/")) {
+    if (files.has(`${path}index.html`)) return { file: `${path}index.html` };
+    if (files.has(`${path.slice(0, -1)}.html`))
+      return { error: `redirects to ${pathname.slice(0, -1)}` };
+    return { error: "does not exist" };
+  }
+  if (files.has(path)) return { file: path };
+  if (files.has(`${path}.html`)) return { file: `${path}.html` };
+  if (files.has(`${path}/index.html`))
+    return { error: `redirects to ${pathname}/` };
+  return { error: "does not exist" };
+};
+
+const pages = new Map<string, HTMLElement>(
+  htmlFiles.map((file) => [
+    file,
+    parse(readFileSync(join(DIST, file), "utf8"), {
+      blockTextElements: { script: true, style: true },
+    }),
+  ]),
+);
+const idsOf = new Map(
+  [...pages].map(([file, root]) => [
+    file,
+    new Set(
+      root
+        .querySelectorAll("[id], a[name]")
+        .map((el) => el.getAttribute("id") ?? el.getAttribute("name")),
+    ),
+  ]),
+);
+
+let references = 0;
+// Fragments are checked for href/src links only: JSON-LD @id IRIs such as https://alizinsaz.com/#person are identifiers, not anchors.
+const checkReference = (
+  where: string,
+  base: string,
+  value: string,
+  isLink: boolean,
+): void => {
+  const url = new URL(value, base);
+  if (url.origin !== ORIGIN) return;
+  references++;
+  const resolved = resolvePath(url.pathname);
+  if ("error" in resolved) {
+    fail(`${where}: ${value} ${resolved.error}`);
+    return;
+  }
+  const fragment = decodeURIComponent(url.hash.slice(1));
+  if (isLink && fragment && !idsOf.get(resolved.file)?.has(fragment)) {
+    fail(`${where}: ${value} has no #${fragment} target in ${resolved.file}`);
+  }
+};
+
+// ── Per page: JSON-LD, canonical, internal links, dates ──
+for (const [file, root] of pages) {
+  const pageUrl = ORIGIN + urlOf(file);
+
+  for (const [index, block] of root
+    .querySelectorAll('script[type="application/ld+json"]')
+    .entries()) {
+    const where = `${file} JSON-LD #${index + 1}`;
+    let data: unknown;
+    try {
+      data = JSON.parse(block.rawText);
+    } catch (error) {
+      fail(
+        `${where}: invalid JSON (${error instanceof Error ? error.message : String(error)})`,
+      );
+      continue;
+    }
+    for (const item of Array.isArray(data) ? data : [data]) {
+      if (!isRecord(item) || !("@context" in item))
+        fail(`${where}: missing @context`);
+    }
+    const walk = (node: unknown): void => {
+      if (Array.isArray(node)) node.forEach(walk);
+      else if (isRecord(node)) {
+        for (const [key, value] of Object.entries(node)) {
+          if (/^date[A-Z]|[a-z]Date$/.test(key) && typeof value === "string")
+            checkDate(`${where} ${key}`, value);
+          else walk(value);
+        }
+      }
+    };
+    walk(data);
+  }
+
+  if (file !== "404.html") {
+    const canonicals = root
+      .querySelectorAll('link[rel="canonical"]')
+      .map((el) => el.getAttribute("href"));
+    const ogUrls = root
+      .querySelectorAll('meta[property="og:url"]')
+      .map((el) => el.getAttribute("content"));
+    if (canonicals.length !== 1)
+      fail(`${file}: expected exactly 1 canonical, found ${canonicals.length}`);
+    else if (canonicals[0] !== pageUrl)
+      fail(`${file}: canonical "${canonicals[0]}" should be "${pageUrl}"`);
+    if (ogUrls.length !== 1 || ogUrls[0] !== pageUrl) {
+      fail(
+        `${file}: og:url ${JSON.stringify(ogUrls)} should be exactly ["${pageUrl}"] (equal to canonical)`,
+      );
+    }
+  }
+
+  for (const el of root.querySelectorAll("[href], [src]")) {
+    for (const attr of ["href", "src"]) {
+      const value = el.getAttribute(attr);
+      if (value !== undefined)
+        checkReference(`${file} ${attr}`, pageUrl, value, true);
+    }
+  }
+
+  for (const el of root.querySelectorAll("time[datetime]"))
+    checkDate(`${file} <time>`, el.getAttribute("datetime") ?? "");
+  for (const el of root.querySelectorAll('meta[property$="_time"]')) {
+    checkDate(
+      `${file} ${el.getAttribute("property")}`,
+      el.getAttribute("content") ?? "",
+    );
+  }
+}
+
+// ── Absolute alizinsaz.com URLs in every text file (JSON-LD, meta, feed, llms, robots, manifest) ──
+for (const file of [...files].filter((path) =>
+  TEXT_EXTENSIONS.has(extname(path)),
+)) {
+  for (const [match] of readFileSync(join(DIST, file), "utf8").matchAll(
+    /https:\/\/alizinsaz\.com[^\s"'<>()[\]\\`]*/g,
+  )) {
+    checkReference(file, ORIGIN, match.replace(/[.,;:!?]+$/, ""), false);
+  }
+}
+
+// ── XML: well-formed sitemap and feed; sitemap locs equal the HTML pages ──
+const xmlParser = new XMLParser({
+  parseTagValue: false,
+  isArray: (name) => name === "url" || name === "item",
+});
+const readXml = (where: string, xml: string): unknown => {
+  const valid = XMLValidator.validate(xml);
+  if (valid === true) return xmlParser.parse(xml);
+  fail(`${where}: malformed XML at line ${valid.err.line}: ${valid.err.msg}`);
+  return undefined;
+};
+type SitemapEntry = { loc: string; lastmod: string | undefined };
+const sitemapEntries = (where: string, xml: string): SitemapEntry[] => {
+  const doc = readXml(where, xml);
+  const urlset = isRecord(doc) ? doc["urlset"] : undefined;
+  const urls = isRecord(urlset) ? urlset["url"] : undefined;
+  if (!Array.isArray(urls)) {
+    fail(`${where}: no <urlset><url> entries`);
+    return [];
+  }
+  const entries: SitemapEntry[] = [];
+  for (const url of urls) {
+    const loc = isRecord(url) ? url["loc"] : undefined;
+    const lastmod = isRecord(url) ? url["lastmod"] : undefined;
+    if (typeof loc === "string") {
+      entries.push({
+        loc,
+        lastmod: typeof lastmod === "string" ? lastmod : undefined,
+      });
+    } else fail(`${where}: <url> without <loc>`);
+  }
+  return entries;
+};
+
+const sitemap = sitemapEntries(
+  "sitemap.xml",
+  readFileSync(join(DIST, "sitemap.xml"), "utf8"),
+);
+const locs = new Set(sitemap.map((entry) => entry.loc));
+if (locs.size !== sitemap.length) fail("sitemap.xml: duplicate <loc> entries");
+for (const entry of sitemap) {
+  if (entry.lastmod !== undefined)
+    checkDate(`sitemap.xml ${entry.loc} lastmod`, entry.lastmod);
+}
+const pageUrls = new Set(
+  htmlFiles
+    .filter((file) => file !== "404.html")
+    .map((file) => ORIGIN + urlOf(file)),
+);
+for (const url of pageUrls)
+  if (!locs.has(url)) fail(`sitemap.xml: missing page ${url}`);
+for (const loc of locs)
+  if (!pageUrls.has(loc))
+    fail(`sitemap.xml: ${loc} is not an HTML page in dist`);
+
+const feed = readXml("feed.xml", readFileSync(join(DIST, "feed.xml"), "utf8"));
+const rss = isRecord(feed) ? feed["rss"] : undefined;
+const channel = isRecord(rss) ? rss["channel"] : undefined;
+if (!isRecord(channel)) fail("feed.xml: no <rss><channel>");
+else {
+  if (typeof channel["lastBuildDate"] === "string")
+    checkDate("feed.xml lastBuildDate", channel["lastBuildDate"]);
+  const items = channel["item"];
+  for (const item of Array.isArray(items) ? items : []) {
+    if (isRecord(item) && typeof item["pubDate"] === "string") {
+      checkDate(`feed.xml ${String(item["link"])} pubDate`, item["pubDate"]);
+    } else fail("feed.xml: <item> without <pubDate>");
+  }
+}
+
+// ── Slug guard: every URL published before the migration still exists ──
+let baselineSitemap: string;
+try {
+  baselineSitemap = execFileSync(
+    "git",
+    ["show", `${SLUG_BASELINE}:sitemap.xml`],
+    {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    },
+  );
+} catch (cause) {
+  throw new Error(
+    `slug guard: cannot read sitemap.xml at ${SLUG_BASELINE}; it needs full git history (CI: fetch-depth: 0)`,
+    { cause },
+  );
+}
+const baselineLocs = sitemapEntries(
+  `${SLUG_BASELINE}:sitemap.xml`,
+  baselineSitemap,
+).map((entry) => entry.loc);
+for (const loc of baselineLocs) {
+  const resolved = resolvePath(new URL(loc).pathname);
+  if ("error" in resolved || !resolved.file.endsWith(".html")) {
+    fail(
+      `slug guard: ${loc} (in the ${SLUG_BASELINE} sitemap) no longer resolves to a page`,
+    );
+  }
+}
+
+if (failures.size > 0) {
+  console.error(
+    `check-dist FAILED (${failures.size}):\n${[...failures].map((f) => `  - ${f}`).join("\n")}`,
+  );
+  process.exit(1);
+}
+console.log(
+  `check-dist OK: ${files.size} files, ${pages.size} pages, ${references} internal references, ${baselineLocs.length} baseline URLs`,
+);
