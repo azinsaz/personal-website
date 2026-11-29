@@ -9,12 +9,16 @@ const DIST = "dist";
 const ORIGIN = "https://alizinsaz.com";
 // @id of the Blog node on /field-notes/, which every post's BlogPosting isPartOf.
 const BLOG_ID = `${ORIGIN}/field-notes/#blog`;
+// Identity strings the home page must carry in static HTML (what AI crawlers that do not run JS read).
+const HOME_IDENTITY = ["Ali Zinsaz", "Senior AI Engineer", "Rescale", "Vancouver"];
+const PERSON_ID = `${ORIGIN}/#person`;
 // Slug-immutability contract (committed, so the build needs no git history): every path listed
 // there must stay a page in dist/ or get a 301 in public/_redirects.
 const REGISTRY = "scripts/published-urls.txt";
 // Top-level dist/ entries we deploy. Anything else (notably _astro/, i.e. bundled JS/CSS) fails.
 const TOP_LEVEL = new Set([
   "404.html",
+  "about.html",
   "_headers",
   "_redirects",
   "apple-touch-icon.png",
@@ -305,6 +309,48 @@ for (const [file, root] of pages) {
         fail(`${file}: BlogPosting should be isPartOf {"@id": "${BLOG_ID}"}`);
     }
   }
+  if (isPost(file)) {
+    const mdLinks = root
+      .querySelectorAll('link[rel="alternate"][type="text/markdown"]')
+      .map((el) => new URL(el.getAttribute("href") ?? "", pageUrl).pathname);
+    if (!mdLinks.includes(`${urlOf(file)}.md`))
+      fail(`${file}: missing <link rel="alternate" type="text/markdown" href="${urlOf(file)}.md">`);
+    if (!files.has(file.replace(/\.html$/, ".md")))
+      fail(`${file}: its Markdown alternate ${file.replace(/\.html$/, ".md")} is not in dist`);
+    if (!root.querySelector('.pg-article-meta a[rel="author"][href="/about"]'))
+      fail(`${file}: no byline link <a rel="author" href="/about"> in .pg-article-meta`);
+  }
+  if (file === "index.html") {
+    const text = root.querySelector("body")?.textContent ?? "";
+    for (const word of HOME_IDENTITY)
+      if (!text.includes(word)) fail(`${file}: static HTML lacks "${word}"`);
+    const venturesFounded = nodes.filter(
+      (node) =>
+        node["@type"] === "Organization" &&
+        isRecord(node["founder"]) &&
+        node["founder"]["@id"] === PERSON_ID,
+    );
+    if (venturesFounded.length !== 2)
+      fail(`${file}: expected 2 Organizations with founder {"@id": "${PERSON_ID}"}, found ${venturesFounded.length}`);
+  }
+  if (file === "about.html") {
+    const profiles = nodes.filter((node) => node["@type"] === "ProfilePage");
+    const [profile] = profiles;
+    const entity = profile?.["mainEntity"];
+    if (profiles.length !== 1 || !isRecord(entity) || entity["@id"] !== PERSON_ID)
+      fail(`${file}: expected 1 ProfilePage with mainEntity {"@id": "${PERSON_ID}"}`);
+    for (const key of ["dateCreated", "dateModified"])
+      if (typeof profile?.[key] !== "string") fail(`${file}: ProfilePage has no ${key}`);
+  }
+  // Person.image and the /about <img> both follow site.headshot: a real photo, or neither.
+  if (file === "index.html" || file === "about.html") {
+    const person = nodes.find((node) => node["@id"] === PERSON_ID);
+    const img = root.querySelector(".pg-headshot");
+    if (person !== undefined && "image" in person && file === "about.html" && img === null)
+      fail(`${file}: Person has an image but the page renders no headshot <img>`);
+    if (file === "about.html" && img !== null && !(img.getAttribute("width") && img.getAttribute("height")))
+      fail(`${file}: headshot <img> needs width and height`);
+  }
   if (file === "field-notes/index.html") {
     const blogs = nodes.filter((node) => node["@type"] === "Blog");
     if (blogs.length !== 1 || blogs[0]?.["@id"] !== BLOG_ID)
@@ -535,6 +581,9 @@ if (userAgents.length !== 1 || !/^user-agent:\s*\*$/i.test(userAgents[0] ?? ""))
   fail(
     `robots.txt: expected a single "User-agent: *" group, found ${JSON.stringify(userAgents)}`,
   );
+if (!robots.includes("Content-Signal: search=yes, ai-input=yes, ai-train=yes"))
+  fail('robots.txt: missing "Content-Signal: search=yes, ai-input=yes, ai-train=yes"');
+if (!robots.includes("Allow: /")) fail('robots.txt: missing "Allow: /"');
 if (!robots.includes(`Sitemap: ${ORIGIN}/sitemap.xml`))
   fail(`robots.txt: missing "Sitemap: ${ORIGIN}/sitemap.xml"`);
 

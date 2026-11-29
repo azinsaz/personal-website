@@ -61,6 +61,11 @@ const assets: [string, RegExp][] = [
   ["/favicon-144.png", /^image\/png/],
   ["/feed.xml", /xml/],
   ["/robots.txt", /^text\/plain/],
+  ["/llms.txt", /^text\/(plain|markdown)/],
+  ["/llms-full.txt", /^text\/(plain|markdown)/],
+  ...sitemapPaths
+    .filter((path) => /^\/field-notes\/[^/]+$/.test(path))
+    .map((path): [string, RegExp] => [`${path}.md`, /^text\/markdown/]),
   ...sitemapPaths
     .filter((path) => /^\/field-notes\/[^/]+$/.test(path))
     .map((path): [string, RegExp] => [
