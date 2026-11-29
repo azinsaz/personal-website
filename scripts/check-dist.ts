@@ -342,6 +342,16 @@ for (const path of registry) {
   }
 }
 
+// ── robots.txt: one `User-agent: *` group (under RFC 9309 a named group would hide its rules from that bot) ──
+const robots = significantLines(readFileSync(join(DIST, "robots.txt"), "utf8"));
+const userAgents = robots.filter((line) => /^user-agent:/i.test(line));
+if (userAgents.length !== 1 || !/^user-agent:\s*\*$/i.test(userAgents[0] ?? ""))
+  fail(
+    `robots.txt: expected a single "User-agent: *" group, found ${JSON.stringify(userAgents)}`,
+  );
+if (!robots.includes(`Sitemap: ${ORIGIN}/sitemap.xml`))
+  fail(`robots.txt: missing "Sitemap: ${ORIGIN}/sitemap.xml"`);
+
 if (failures.size > 0) {
   console.error(
     `check-dist FAILED (${failures.size}):\n${[...failures].map((f) => `  - ${f}`).join("\n")}`,
