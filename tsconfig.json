@@ -1,7 +1,8 @@
 {
   "extends": "astro/tsconfigs/strictest",
-  "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "public"],
+  // Project sources only, so `astro check` never type-checks tooling dirs (.superpowers/, docs/, .impeccable/, …).
+  "include": [".astro/types.d.ts", "src", "scripts", "astro.config.mjs"],
+  "exclude": ["dist"],
   "compilerOptions": {
     // scripts/*.ts run directly under Node's type stripping (package is ESM), which only accepts erasable syntax.
     "moduleDetection": "force",
