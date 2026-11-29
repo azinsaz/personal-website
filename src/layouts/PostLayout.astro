@@ -7,7 +7,7 @@ import { site } from "../data/site";
 import {
   blogPostingOf,
   bodyHtml,
-  monthLabel,
+  dayLabel,
   ogImageOf,
   postHref,
   type Post,
@@ -75,7 +75,10 @@ const breadcrumbs: BreadcrumbList = {
 
     <article class="pg-article">
       <div class="pg-article-meta">
-        <time datetime={data.date}>{monthLabel(data.date)}</time>
+        <span>published <time datetime={data.date}>{dayLabel(data.date)}</time></span>
+        {data.updated !== undefined && (
+          <span>updated <time datetime={data.updated}>{dayLabel(data.updated)}</time></span>
+        )}
         {data.tags.map((tag) => (
           <>
             <span class="tag">#{tag}</span>

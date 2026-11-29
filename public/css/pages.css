@@ -310,7 +310,8 @@
   font-size: var(--fs-xs);
   color: var(--fg-4);
   display: flex;
-  gap: var(--gap-m);
+  flex-wrap: wrap;
+  gap: var(--gap-xs) var(--gap-m);
   margin-bottom: var(--gap-m);
   letter-spacing: 0.02em;
 }

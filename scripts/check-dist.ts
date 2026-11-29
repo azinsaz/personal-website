@@ -283,6 +283,15 @@ for (const [file, root] of pages) {
         if (typeof posting[key] !== "string" || posting[key] === "")
           fail(`${file}: BlogPosting has no ${key}`);
       }
+      // Google wants the structured dates visible on the page.
+      const times = new Set(
+        root.querySelectorAll("time[datetime]").map((el) => el.getAttribute("datetime")),
+      );
+      for (const key of ["datePublished", "dateModified"]) {
+        const value = posting[key];
+        if (typeof value === "string" && !times.has(value))
+          fail(`${file}: BlogPosting ${key} "${value}" has no visible <time datetime="${value}">`);
+      }
       const by = posting["author"];
       if (!isRecord(by) || typeof by["name"] !== "string")
         fail(`${file}: BlogPosting has no author name`);
