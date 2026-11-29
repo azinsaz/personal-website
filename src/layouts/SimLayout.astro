@@ -38,6 +38,7 @@ const work: CreativeWork = {
   author: { "@type": "Person", name: site.name, url: `${site.origin}/` },
   image: `${site.origin}${site.ogImage}`,
   keywords: sim.keywords,
+  isPartOf: { "@id": `${site.origin}/simulations/#collection` },
   isAccessibleForFree: true,
   inLanguage: "en",
 };

@@ -5,19 +5,30 @@ import PgFooter from "../../components/PgFooter.astro";
 import PgNav from "../../components/PgNav.astro";
 import { site } from "../../data/site";
 import Base from "../../layouts/Base.astro";
-import { getPosts, monthLabel, postHref } from "../../lib/posts";
+import {
+  author,
+  blogPostingOf,
+  getPosts,
+  monthLabel,
+  postHref,
+} from "../../lib/posts";
 
 const posts = await getPosts();
 // Filter buttons: every tag in use, in order of first appearance (newest post first).
 const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
 
+// The site's one Blog node; each post's BlogPosting is isPartOf this @id.
 const blog: Blog = {
   "@type": "Blog",
+  "@id": `${site.origin}/field-notes/#blog`,
   url: `${site.origin}/field-notes/`,
   name: `Field Notes — ${site.name}`,
   description:
     "Essays on philosophy, AI, physics, cosmology, and the things I think about when I'm not building things.",
-  author: { "@type": "Person", name: site.name, url: `${site.origin}/` },
+  inLanguage: "en",
+  author,
+  publisher: author,
+  blogPost: posts.map(blogPostingOf),
 };
 const breadcrumbs: BreadcrumbList = {
   "@type": "BreadcrumbList",

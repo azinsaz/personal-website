@@ -1,10 +1,17 @@
 ---
-// A field note: today's .pg-article markup, prev/next by date (prev = newer), and its Article + BreadcrumbList graph.
-import type { Article, BreadcrumbList } from "schema-dts";
+// A field note: today's .pg-article markup, prev/next by date (prev = newer), and its BlogPosting + BreadcrumbList graph.
+import type { BlogPosting, BreadcrumbList } from "schema-dts";
 import PgFooter from "../components/PgFooter.astro";
 import PgNav from "../components/PgNav.astro";
 import { site } from "../data/site";
-import { monthLabel, ogImageOf, postHref, type Post } from "../lib/posts";
+import {
+  blogPostingOf,
+  bodyHtml,
+  monthLabel,
+  ogImageOf,
+  postHref,
+  type Post,
+} from "../lib/posts";
 import Base from "./Base.astro";
 
 type Props = { post: Post; prev: Post | undefined; next: Post | undefined };
@@ -15,33 +22,24 @@ const path = postHref(post);
 const url = new URL(path, site.origin).href;
 const ogImage = ogImageOf(post);
 
-const article: Article = {
-  "@type": "Article",
-  headline: data.title,
+// Words a reader sees in the article: the lede and the rendered body, tags stripped.
+const wordCount = `${data.lede} ${bodyHtml(post).replace(/<[^>]*>/g, " ")}`
+  .split(/\s+/)
+  .filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
+const posting: BlogPosting = {
+  ...blogPostingOf(post),
   description: data.description,
-  datePublished: data.date,
-  author: {
-    "@id": `${site.origin}/#person`,
-    "@type": "Person",
-    name: site.name,
-    url: `${site.origin}/`,
-  },
-  image: `${site.origin}${ogImage}`,
   mainEntityOfPage: url,
-  keywords: data.tags,
-  publisher: { "@type": "Person", name: site.name },
-  ...(data.updated === undefined ? {} : { dateModified: data.updated }),
+  isPartOf: { "@id": `${site.origin}/field-notes/#blog` },
+  wordCount,
   inLanguage: "en",
+  keywords: data.tags,
   mentions: data.mentions.map((m) => ({
     "@type": m.type,
     name: m.name,
     sameAs: m.sameAs,
   })),
   isAccessibleForFree: true,
-  speakable: {
-    "@type": "SpeakableSpecification",
-    cssSelector: [".pg-article-h1", ".pg-article-lede", ".pg-article-body"],
-  },
 };
 const breadcrumbs: BreadcrumbList = {
   "@type": "BreadcrumbList",
@@ -69,7 +67,7 @@ const breadcrumbs: BreadcrumbList = {
   prev={prev && postHref(prev)}
   next={next && postHref(next)}
   article={{ published: data.date, modified: data.updated, tags: data.tags }}
-  graph={[article, breadcrumbs]}
+  graph={[posting, breadcrumbs]}
 >
   <main id="main" class="pg-page">
 

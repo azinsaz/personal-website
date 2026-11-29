@@ -7,6 +7,8 @@ import { parse, type HTMLElement } from "node-html-parser";
 
 const DIST = "dist";
 const ORIGIN = "https://alizinsaz.com";
+// @id of the Blog node on /field-notes/, which every post's BlogPosting isPartOf.
+const BLOG_ID = `${ORIGIN}/field-notes/#blog`;
 // Slug-immutability contract (committed, so the build needs no git history): every path listed
 // there must stay a page in dist/ or get a 301 in public/_redirects.
 const REGISTRY = "scripts/published-urls.txt";
@@ -173,6 +175,8 @@ const checkReference = (
 // ── Per page: JSON-LD, canonical, internal links, dates ──
 for (const [file, root] of pages) {
   const pageUrl = ORIGIN + urlOf(file);
+  // Top-level JSON-LD nodes: each block's @graph entries, or the block itself.
+  const nodes: Record<string, unknown>[] = [];
 
   for (const [index, block] of root
     .querySelectorAll('script[type="application/ld+json"]')
@@ -190,11 +194,16 @@ for (const [file, root] of pages) {
     for (const item of Array.isArray(data) ? data : [data]) {
       if (!isRecord(item) || !("@context" in item))
         fail(`${where}: missing @context`);
+      else if (Array.isArray(item["@graph"]))
+        nodes.push(...item["@graph"].filter(isRecord));
+      else nodes.push(item);
     }
     const walk = (node: unknown): void => {
       if (Array.isArray(node)) node.forEach(walk);
       else if (isRecord(node)) {
         for (const [key, value] of Object.entries(node)) {
+          // Beta, and limited to US-English news on Google Assistant devices.
+          if (key === "speakable") fail(`${where}: has "speakable"; leave it out`);
           if (/^date[A-Z]|[a-z]Date$/.test(key) && typeof value === "string")
             checkDate(`${where} ${key}`, value);
           else walk(value);
@@ -262,6 +271,33 @@ for (const [file, root] of pages) {
       .some((el) => /\bmax-image-preview:large\b/.test(el.getAttribute("content") ?? ""))
   )
     fail(`${file}: missing <meta name="robots" content="max-image-preview:large">`);
+
+  // A post is one BlogPosting with a headline, both dates, an author and its og:image, in the /field-notes/ Blog.
+  if (isPost(file)) {
+    const postings = nodes.filter((node) => node["@type"] === "BlogPosting");
+    const [posting] = postings;
+    if (postings.length !== 1 || posting === undefined)
+      fail(`${file}: expected 1 BlogPosting in JSON-LD, found ${postings.length}`);
+    else {
+      for (const key of ["headline", "datePublished", "dateModified", "image"]) {
+        if (typeof posting[key] !== "string" || posting[key] === "")
+          fail(`${file}: BlogPosting has no ${key}`);
+      }
+      const by = posting["author"];
+      if (!isRecord(by) || typeof by["name"] !== "string")
+        fail(`${file}: BlogPosting has no author name`);
+      if (posting["image"] !== ogImage)
+        fail(`${file}: BlogPosting image should be the og:image ${ogImage}`);
+      const partOf = posting["isPartOf"];
+      if (!isRecord(partOf) || partOf["@id"] !== BLOG_ID)
+        fail(`${file}: BlogPosting should be isPartOf {"@id": "${BLOG_ID}"}`);
+    }
+  }
+  if (file === "field-notes/index.html") {
+    const blogs = nodes.filter((node) => node["@type"] === "Blog");
+    if (blogs.length !== 1 || blogs[0]?.["@id"] !== BLOG_ID)
+      fail(`${file}: expected 1 Blog with "@id": "${BLOG_ID}"`);
+  }
 
   // Raster icons: `sizes` matches the pixels, and Google Search (which ignores SVG) finds a square PNG or ICO
   // image whose side is a multiple of 48. An unresolvable href is reported by the link check below.

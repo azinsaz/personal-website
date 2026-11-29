@@ -1,7 +1,9 @@
 // Field notes as the site sees them: every entry checked against the body rules the schema cannot express,
 // drafts dropped from production builds, newest first.
 import { getCollection, type CollectionEntry } from "astro:content";
+import type { BlogPosting } from "schema-dts";
 import { SLUG } from "../content.config";
+import { site } from "../data/site";
 
 export type Post = CollectionEntry<"field-notes">;
 
@@ -98,4 +100,36 @@ export const latest = (dates: readonly string[]): string => {
   const [first, ...rest] = dates;
   if (first === undefined) throw new Error("latest(): no dates given");
   return rest.reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a), first);
+};
+
+// The body as HTML: the content layer renders the Markdown when it syncs.
+export const bodyHtml = (post: Post): string => {
+  if (post.rendered === undefined)
+    throw new Error(`src/content/field-notes/${post.id}.md: no rendered HTML`);
+  return post.rendered.html;
+};
+
+// The site's Person, whose full node is on the home page, as a post's author and publisher.
+export const author = {
+  "@type": "Person",
+  "@id": `${site.origin}/#person`,
+  name: site.name,
+  url: `${site.origin}/`,
+} as const;
+
+// The BlogPosting fields a post's page and the /field-notes/ Blog's blogPost list share. The @id joins a list
+// entry to the full node on the post's page.
+export const blogPostingOf = (post: Post) => {
+  const url = `${site.origin}${postHref(post)}`;
+  return {
+    "@type": "BlogPosting",
+    "@id": `${url}#article`,
+    headline: post.data.title,
+    url,
+    datePublished: post.data.date,
+    dateModified: post.data.updated ?? post.data.date,
+    author,
+    publisher: author,
+    image: `${site.origin}${ogImageOf(post)}`,
+  } as const satisfies BlogPosting;
 };

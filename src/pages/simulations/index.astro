@@ -12,8 +12,10 @@ const title = `Simulations — ${site.name}`;
 const description =
   "Live, interactive simulations of physics and math: Higgs collision, Lorenz attractor, golden spiral, Gabriel's horn, Lissajous figure. Drag the sliders.";
 
+// Each simulation's CreativeWork is isPartOf this @id.
 const page: CollectionPage = {
   "@type": "CollectionPage",
+  "@id": `${site.origin}/simulations/#collection`,
   name: title,
   description,
   url: `${site.origin}/simulations/`,

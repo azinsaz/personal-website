@@ -1,7 +1,7 @@
 ---
 // Home: hero terminal, then Career, Living equations, Field notes and beliefs rendered at build time from
 // site.ts, simulations.ts and the collection. public/js adds the terminal, kernel log, demos and ⌘K palette.
-import type { Blog, Person, WebSite } from "schema-dts";
+import type { Person, WebSite } from "schema-dts";
 import Palette from "../components/Palette.astro";
 import { careerYears, site } from "../data/site";
 import { simulations } from "../data/simulations";
@@ -52,20 +52,6 @@ const website: WebSite = {
   author: { "@id": `${site.origin}/#person` },
   publisher: { "@id": `${site.origin}/#person` },
 };
-const blog: Blog = {
-  "@type": "Blog",
-  "@id": `${site.origin}/#blog`,
-  url: `${site.origin}/field-notes/`,
-  name: `Field Notes — ${site.name}`,
-  description: "Essays on philosophy, AI, physics, and cosmology.",
-  author: { "@id": `${site.origin}/#person` },
-  blogPost: posts.map((post) => ({
-    "@type": "BlogPosting",
-    headline: post.data.title,
-    url: `${site.origin}${postHref(post)}`,
-    datePublished: post.data.date,
-  })),
-};
 ---
 
 <Base
@@ -75,7 +61,7 @@ const blog: Blog = {
   ogTitle={`${site.name} — in ${site.location.city}, of the universe`}
   alternates
   relMe
-  graph={[person, website, blog]}
+  graph={[person, website]}
 >
 
   <div class="page">
