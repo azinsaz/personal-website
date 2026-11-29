@@ -127,7 +127,6 @@ npm run validate     # astro sync + astro check: frontmatter schema and type err
 npm run build        # astro check + astro build + scripts/check-dist.ts → dist/
 npm run preview      # wrangler dev: serves dist/ with Cloudflare's clean-URL rules (build first)
 npm run probe:local  # wrangler dev + scripts/probe.ts against it (build first)
-npm run parity       # dist/ vs the pre-migration site (commit c508b62)
 ```
 
 Body rules (raw HTML, future dates, employer clearance, related slugs) run in `npm run build`,
@@ -140,8 +139,8 @@ Cloudflare Workers static assets from `dist/` (`wrangler.jsonc`), built by Worke
 - **Build command:** `npm ci && npm run build`
 - **Deploy command:** `npx wrangler deploy`
 
-A failing build blocks the deploy. CI (`.github/workflows/ci.yml`) runs build, parity and
-probe:local on every PR and on `main`.
+A failing build blocks the deploy. CI (`.github/workflows/ci.yml`) runs build and probe:local
+on every PR and on `main`.
 
 ## Design notes
 

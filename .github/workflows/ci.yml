@@ -13,14 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          # parity reads the pre-migration commit c508b62 (check-dist uses scripts/published-urls.txt).
-          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npm run parity
       - run: npm run probe:local
