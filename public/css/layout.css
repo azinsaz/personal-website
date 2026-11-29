@@ -1036,6 +1036,7 @@
   padding-right: 20px;
 }
 .palette-overlay.on { display: flex; }
+.palette:focus { outline: none; } /* focus lands here only from a click; the input holds keyboard focus */
 
 .palette {
   width: 600px; max-width: 100%;
