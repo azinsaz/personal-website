@@ -143,8 +143,9 @@ const Palette = (() => {
   });
 
   // Dialog keys from anywhere inside the overlay: Esc closes, Tab and Shift+Tab cycle within it.
+  // Esc stops here, so it closes only the palette and not what is under it (app.js collapses the kernel window on Esc).
   overlay.addEventListener("keydown", e => {
-    if (e.key === "Escape") { e.preventDefault(); close(); return; }
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); return; }
     if (e.key !== "Tab") return;
     const focusable = overlay.querySelectorAll("input, button, a[href], [tabindex]:not([tabindex='-1'])");
     const first = focusable[0];

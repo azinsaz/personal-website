@@ -17,6 +17,7 @@ const Terminal = (() => {
   const history = [];
   let histIdx = -1;
   let typingLock = false;
+  let announce = 0; // pending live-region update (setTimeout id)
 
   /* ── DOM helpers ────────────────────────────────── */
   function addLine(text, cls) {
@@ -235,8 +236,12 @@ const Terminal = (() => {
     const result = [];
     for (let n = echo.nextElementSibling; n && !n.matches(".t-prompt"); n = n.nextElementSibling)
       result.push(n.textContent.trim());
+    // Clear, then set in a later task: a screen reader re-announces a result identical to the last one only if the
+    // empty state was rendered in between.
+    const message = `${cmd}: ${result.filter(Boolean).join(". ")}`;
     live.textContent = "";
-    live.textContent = `${cmd}: ${result.filter(Boolean).join(". ")}`;
+    clearTimeout(announce);
+    announce = setTimeout(() => { live.textContent = message; }, 50);
     addLine("", "");
 
     if (history[0] !== cmd) history.unshift(cmd);
