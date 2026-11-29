@@ -6,7 +6,7 @@ import { careerYears, site, type CareerEntry } from "../data/site";
 const cap = (text: string): string =>
   text.charAt(0).toUpperCase() + text.slice(1);
 
-const personId = `${site.origin}/#person`;
+export const personId = `${site.origin}/#person`;
 const role = `${site.jobTitle} at ${site.employer.name}`;
 
 // Ventures still running: ProPilot and Eigen. Each is an Organization founded by the Person.
