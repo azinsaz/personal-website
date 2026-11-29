@@ -4,6 +4,7 @@ import { getCollection, type CollectionEntry } from "astro:content";
 import type { BlogPosting } from "schema-dts";
 import { SLUG } from "../content.config";
 import { site } from "../data/site";
+import { ogCardProblems, type CardText } from "./images";
 
 export type Post = CollectionEntry<"field-notes">;
 
@@ -57,6 +58,14 @@ export async function getPosts(): Promise<Post[]> {
         }
       }
     }
+    // The generated share card can only draw what its fonts cover; a post with its own og_image has no generated card.
+    if (data.og_image === undefined) {
+      for (const problem of ogCardProblems(ogCardOf(post))) {
+        errors.push(
+          `${where}: share card: ${problem}; set og_image to a 1200×630 PNG in public/images/, or rephrase`,
+        );
+      }
+    }
     // PRD-03: every essay links at least two related pages (essays or simulations) beyond prev/next.
     if (published && data.related.length + data.sims.length < 2) {
       errors.push(
@@ -101,6 +110,16 @@ export const dayLabel = (date: string): string =>
 // Site path of the post's 1200×630 share card: its og_image, else the card src/pages/og/[slug].png.ts generates.
 export const ogImageOf = (post: Post): string =>
   post.data.og_image ?? `/og/${post.id}.png`;
+
+// The text of a post's generated share card.
+export const ogCardOf = (post: Post): CardText => ({
+  title: post.data.title,
+  date: dayLabel(post.data.date),
+  tags: post.data.tags,
+  author: site.name,
+  host: new URL(site.origin).host,
+  path: "/field-notes",
+});
 
 // The latest of ISO dates or datetimes, returned as written. An empty list throws, so a page with nothing
 // to date it by fails the build instead of getting a made-up date.

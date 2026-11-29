@@ -3,6 +3,7 @@
 // resvg rasterizes it. satori reads woff but not woff2, hence the @fontsource .woff files.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { inflateSync } from "node:zlib";
 import { Resvg } from "@resvg/resvg-js";
 import satori, { type Font } from "satori";
 
@@ -20,29 +21,107 @@ const h = (
   ...children: Child[]
 ): Element => ({ type, props: { style, children } });
 
+// Codepoints a WOFF 1.0 font maps to a glyph: the Unicode subtables (formats 4 and 12) of its cmap table.
+// satori finds glyphs the same way and draws an empty box for a codepoint no loaded font maps.
+const codepointsOf = (file: string, woff: Buffer): Set<number> => {
+  if (woff.toString("latin1", 0, 4) !== "wOFF")
+    throw new Error(`${file}: not a WOFF 1.0 font`);
+  let cmap: Buffer | undefined;
+  // Table directory: 20-byte entries after the 44-byte header; a table shorter than its original size is zlib data.
+  for (let i = 0; i < woff.readUInt16BE(12); i++) {
+    const entry = 44 + 20 * i;
+    if (woff.toString("latin1", entry, entry + 4) !== "cmap") continue;
+    const offset = woff.readUInt32BE(entry + 4);
+    const length = woff.readUInt32BE(entry + 8);
+    const table = woff.subarray(offset, offset + length);
+    cmap = length < woff.readUInt32BE(entry + 12) ? inflateSync(table) : table;
+  }
+  if (cmap === undefined) throw new Error(`${file}: no cmap table`);
+  const covered = new Set<number>();
+  for (let i = 0; i < cmap.readUInt16BE(2); i++) {
+    const platform = cmap.readUInt16BE(4 + 8 * i);
+    const encoding = cmap.readUInt16BE(6 + 8 * i);
+    // Unicode platform, or Windows Unicode (BMP or full repertoire).
+    if (platform !== 0 && !(platform === 3 && (encoding === 1 || encoding === 10)))
+      continue;
+    const at = cmap.readUInt32BE(8 + 8 * i);
+    const format = cmap.readUInt16BE(at);
+    if (format === 4) {
+      // Segments of endCode[], (pad), startCode[], idDelta[], idRangeOffset[]; glyph 0 is "missing".
+      const segments = cmap.readUInt16BE(at + 6) / 2;
+      const ends = at + 14;
+      const starts = ends + 2 * segments + 2;
+      const deltas = starts + 2 * segments;
+      const rangeOffsets = deltas + 2 * segments;
+      for (let s = 0; s < segments; s++) {
+        const start = cmap.readUInt16BE(starts + 2 * s);
+        const end = cmap.readUInt16BE(ends + 2 * s);
+        const delta = cmap.readUInt16BE(deltas + 2 * s);
+        const rangeOffset = cmap.readUInt16BE(rangeOffsets + 2 * s);
+        for (let c = start; c <= end && c !== 0xffff; c++) {
+          const index =
+            rangeOffset === 0
+              ? c
+              : cmap.readUInt16BE(rangeOffsets + 2 * s + rangeOffset + 2 * (c - start));
+          if ((rangeOffset === 0 || index !== 0) && ((index + delta) & 0xffff) !== 0)
+            covered.add(c);
+        }
+      }
+    } else if (format === 12) {
+      // Groups of (startCharCode, endCharCode, startGlyphID).
+      for (let g = 0; g < cmap.readUInt32BE(at + 12); g++) {
+        const group = at + 16 + 12 * g;
+        const first = cmap.readUInt32BE(group);
+        const startGlyph = cmap.readUInt32BE(group + 8);
+        for (let c = first; c <= cmap.readUInt32BE(group + 4); c++)
+          if (startGlyph + c - first !== 0) covered.add(c);
+      }
+    }
+  }
+  return covered;
+};
+
 const require = createRequire(import.meta.url);
-// Latin plus Latin Extended for each face, so accented text ("Schrödinger", "Søren") keeps its glyphs.
+// A face (family and weight) as satori fonts, Latin plus Latin Extended so accented text ("Schrödinger", "Søren") keeps
+// its glyphs, with the codepoints those files map. @fontsource has no Greek or math subset for Fraunces; text outside
+// the loaded subsets fails the build (ogCardProblems) instead of rendering as empty boxes.
+type Face = { label: string; fonts: Font[]; codepoints: Set<number> };
+const SUBSETS = ["latin", "latin-ext"] as const;
 const face = (
   pkg: "fraunces" | "geist-mono",
   name: string,
   weight: 400 | 500 | 700,
-): Font[] =>
-  ["latin", "latin-ext"].map((subset) => ({
-    name,
-    weight,
-    style: "normal",
-    data: readFileSync(
-      require.resolve(
-        `@fontsource/${pkg}/files/${pkg}-${subset}-${weight}-normal.woff`,
-      ),
-    ),
-  }));
-const fonts: Font[] = [
-  ...face("fraunces", "Fraunces", 400),
-  ...face("fraunces", "Fraunces", 500),
-  ...face("geist-mono", "Geist Mono", 400),
-  ...face("geist-mono", "Geist Mono", 700),
-];
+): Face => {
+  const fonts: Font[] = [];
+  const codepoints = new Set<number>();
+  for (const subset of SUBSETS) {
+    const file = require.resolve(
+      `@fontsource/${pkg}/files/${pkg}-${subset}-${weight}-normal.woff`,
+    );
+    const data = readFileSync(file);
+    fonts.push({ name, weight, style: "normal", data });
+    for (const codepoint of codepointsOf(file, data)) codepoints.add(codepoint);
+  }
+  return { label: `${name} ${weight} (${SUBSETS.join(", ")})`, fonts, codepoints };
+};
+const serif = face("fraunces", "Fraunces", 400);
+const serifMedium = face("fraunces", "Fraunces", 500);
+const mono = face("geist-mono", "Geist Mono", 400);
+const monoBold = face("geist-mono", "Geist Mono", 700);
+const fonts: Font[] = [serif, serifMedium, mono, monoBold].flatMap(
+  (entry) => entry.fonts,
+);
+
+// The characters of `text` that `face` cannot draw, as "φ U+03C6".
+const missingGlyphs = (text: string, face: Face): string[] => {
+  const missing = new Set<string>();
+  for (const char of text) {
+    const codepoint = char.codePointAt(0);
+    if (codepoint !== undefined && !face.codepoints.has(codepoint))
+      missing.add(`${char} U+${codepoint.toString(16).toUpperCase().padStart(4, "0")}`);
+  }
+  return [...missing];
+};
 
 // Palette from public/css/tokens.css.
 const VOID = "#09090d";
@@ -66,9 +145,7 @@ const png = async (
   return new Uint8Array(rendered.asPng());
 };
 
-// A post's share card in the language of public/og-default.png: a terminal path and the host over a rule,
-// the title in Fraunces, then the author over the date and tags in Geist Mono, and an amber dash.
-export const ogCard = (post: {
+export type CardText = {
   title: string;
   // Display date, e.g. "2026.04.01".
   date: string;
@@ -77,8 +154,35 @@ export const ogCard = (post: {
   host: string;
   // Terminal path after "ali@localhost ~", e.g. "/field-notes".
   path: string;
-}): Promise<Uint8Array<ArrayBuffer>> =>
-  png(
+};
+
+// Every text ogCard draws, by field, that its face cannot draw (it would render as empty boxes); empty when the card is
+// drawable. The faces are ogCard's: Geist Mono 400 for the path, host, date and tags, Fraunces 400 for the title and
+// 500 for the author.
+export const ogCardProblems = (card: CardText): string[] =>
+  (
+    [
+      ["path", `ali@localhost ~${card.path}`, mono],
+      ["host", card.host, mono],
+      ["title", card.title, serif],
+      ["author", card.author, serifMedium],
+      ["date", card.date, mono],
+      ["tags", card.tags.map((tag) => `#${tag}`).join(" "), mono],
+    ] as const
+  ).flatMap(([field, text, face]) => {
+    const missing = missingGlyphs(text, face);
+    return missing.length === 0
+      ? []
+      : [`${field} "${text}" has ${missing.join(", ")}, which ${face.label} cannot draw`];
+  });
+
+// A post's share card in the language of public/og-default.png: a terminal path and the host over a rule,
+// the title in Fraunces, then the author over the date and tags in Geist Mono, and an amber dash.
+export const ogCard = (post: CardText): Promise<Uint8Array<ArrayBuffer>> => {
+  const problems = ogCardProblems(post);
+  if (problems.length > 0)
+    throw new Error(`share card: ${problems.join("; ")}`);
+  return png(
     h(
       "div",
       {
@@ -158,6 +262,7 @@ export const ogCard = (post: {
     { width: 1200, height: 630 },
     1200,
   );
+};
 
 // public/favicon.svg as a raster: the amber ">_" on a rounded void square, laid out on the SVG's 32-unit grid
 // (font-size 16 at x 3, baseline 23; corner radius 6). Geist Mono bold stands in for the SVG's generic monospace.

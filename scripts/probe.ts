@@ -54,7 +54,17 @@ for (const path of pages) {
   check(res.status === 200, `${path}: expected 200, got ${res.status}`);
 }
 
-// Files crawlers and feed readers fetch directly: 200 with a matching media type. Each sitemap post has a card.
+// Each sitemap post's share card: its og:image, the generated /og/<slug>.png or its own og_image.
+const postPaths = sitemapPaths.filter((path) => /^\/field-notes\/[^/]+$/.test(path));
+const cards: [string, RegExp][] = [];
+for (const path of postPaths) {
+  const html = await (await get(path)).text();
+  const card = /<meta property="og:image" content="([^"]+)"/.exec(html)?.[1];
+  if (card === undefined) failures.push(`${path}: no og:image`);
+  else cards.push([new URL(card).pathname, /^image\/png/]);
+}
+
+// Files crawlers and feed readers fetch directly: 200 with a matching media type.
 const assets: [string, RegExp][] = [
   ["/favicon.ico", /^image\/(x-icon|vnd\.microsoft\.icon)/],
   ["/favicon-96.png", /^image\/png/],
@@ -63,15 +73,8 @@ const assets: [string, RegExp][] = [
   ["/robots.txt", /^text\/plain/],
   ["/llms.txt", /^text\/(plain|markdown)/],
   ["/llms-full.txt", /^text\/(plain|markdown)/],
-  ...sitemapPaths
-    .filter((path) => /^\/field-notes\/[^/]+$/.test(path))
-    .map((path): [string, RegExp] => [`${path}.md`, /^text\/markdown/]),
-  ...sitemapPaths
-    .filter((path) => /^\/field-notes\/[^/]+$/.test(path))
-    .map((path): [string, RegExp] => [
-      `/og/${path.slice("/field-notes/".length)}.png`,
-      /^image\/png/,
-    ]),
+  ...postPaths.map((path): [string, RegExp] => [`${path}.md`, /^text\/markdown/]),
+  ...cards,
 ];
 for (const [path, type] of assets) {
   const res = await get(path);

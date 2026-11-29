@@ -99,6 +99,10 @@ canonical: "https://…"                   # optional: only if first published e
 contain markup. Images go in `public/images/` and are linked site-absolute:
 `![alt text](/images/<file>)`.
 
+**Share card:** the generated `/og/<slug>.png` can only draw what its fonts' Latin and Latin Extended
+subsets cover. A title with anything else (Greek letters, math symbols, arrows such as φ √ π →) fails
+the build, naming the characters: set `og_image` or rephrase the title.
+
 ## Terminal commands
 
 The hero terminal accepts:
