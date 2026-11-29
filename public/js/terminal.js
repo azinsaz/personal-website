@@ -8,6 +8,10 @@
 const Terminal = (() => {
   const body = document.getElementById("term-body");
   const card = document.getElementById("terminal");
+  // Command results are announced once here; the log itself stays aria-live="off" so typing is silent.
+  const live = document.getElementById("term-live");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const finePointer = window.matchMedia("(pointer: fine)");
 
   let input = null; // will be the <input> inside prompt row
   const history = [];
@@ -89,13 +93,17 @@ const Terminal = (() => {
         e.preventDefault();
         histIdx = Math.max(-1, histIdx - 1);
         input.value = histIdx === -1 ? "" : history[histIdx] || "";
-      } else if (e.key === "Tab") {
-        e.preventDefault();
+      } else if (e.key === "Tab" && !e.shiftKey) {
+        // Tab is only taken while there is something to complete; otherwise focus moves on.
         const q = input.value.toLowerCase();
         const keys = Object.keys(COMMANDS).concat(Object.keys(ALIASES));
-        const matches = keys.filter((c) => c.startsWith(q));
-        if (matches.length === 1) input.value = matches[0];
-        else if (matches.length > 1) addLine("  " + matches.join("  "), "mute");
+        const matches = q ? keys.filter((c) => c.startsWith(q)) : [];
+        // A lone match equal to the input is already complete, so Tab moves on.
+        if (matches.length && !(matches.length === 1 && matches[0] === q)) {
+          e.preventDefault();
+          if (matches.length === 1) input.value = matches[0];
+          else addLine("  " + matches.join("  "), "mute");
+        }
       } else if (e.key.toLowerCase() === "l" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
         COMMANDS.clear();
@@ -224,12 +232,16 @@ const Terminal = (() => {
     const fn = COMMANDS[key];
     if (fn) fn();
     else addLine(`command not found: ${cmd} · try 'help' or ⌘K`, "mute");
+    const result = [];
+    for (let n = echo.nextElementSibling; n && !n.matches(".t-prompt"); n = n.nextElementSibling)
+      result.push(n.textContent.trim());
+    live.textContent = "";
+    live.textContent = `${cmd}: ${result.filter(Boolean).join(". ")}`;
     addLine("", "");
 
     if (history[0] !== cmd) history.unshift(cmd);
     histIdx = -1;
     scrollBottom();
-    input && input.focus({ preventScroll: true });
   }
 
   /* ── Chip → animated typing ─────────────────────── */
@@ -237,20 +249,25 @@ const Terminal = (() => {
     return new Promise((r) => setTimeout(r, ms));
   }
 
-  async function chipType(cmd, chipEl) {
+  // focus: move keyboard focus into the prompt. Only a pointer click on a chip asks for it.
+  async function chipType(cmd, chipEl, { focus = false } = {}) {
     if (typingLock) return;
     typingLock = true;
     if (chipEl) chipEl.classList.add("pressed");
-    input.focus({ preventScroll: true });
+    if (focus) input.focus({ preventScroll: true });
     input.value = "";
     const promptRow = body.querySelector(".t-prompt");
-    promptRow.classList.add("busy");
-    for (let i = 0; i < cmd.length; i++) {
-      input.value += cmd[i];
-      await sleep(50 + Math.random() * 40);
+    if (reduceMotion.matches) {
+      input.value = cmd;
+    } else {
+      promptRow.classList.add("busy");
+      for (let i = 0; i < cmd.length; i++) {
+        input.value += cmd[i];
+        await sleep(50 + Math.random() * 40);
+      }
+      await sleep(180);
+      promptRow.classList.remove("busy");
     }
-    await sleep(180);
-    promptRow.classList.remove("busy");
     runCommand(input.value);
     input.value = "";
     if (chipEl) setTimeout(() => chipEl.classList.remove("pressed"), 320);
@@ -281,7 +298,10 @@ const Terminal = (() => {
 
   /* ── Wire chips ─────────────────────────────────── */
   document.querySelectorAll(".chip").forEach((el) => {
-    el.addEventListener("click", () => chipType(el.dataset.cmd, el));
+    // detail 0 is a keyboard activation: the chip keeps focus. A fine-pointer click moves focus to the prompt.
+    el.addEventListener("click", (e) =>
+      chipType(el.dataset.cmd, el, { focus: e.detail > 0 && finePointer.matches }),
+    );
   });
 
   return {
