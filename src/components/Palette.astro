@@ -28,14 +28,17 @@ const { scripts = true } = Astro.props;
 </div>
 {scripts && (
   <>
-    <script is:inline src="/js/data.js"></script>
-    <script is:inline src="/js/palette.js"></script>
+    <script is:inline defer src="/js/data.js"></script>
+    <script is:inline defer src="/js/palette.js"></script>
     <script is:inline>
-      document.getElementById("top-search").addEventListener("click", Palette.open);
-      document.addEventListener("keydown", function(e) {
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-          e.preventDefault(); Palette.toggle();
-        }
+      // palette.js is deferred and runs before DOMContentLoaded; this inline script would run before it.
+      document.addEventListener("DOMContentLoaded", function() {
+        document.getElementById("top-search").addEventListener("click", Palette.open);
+        document.addEventListener("keydown", function(e) {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+            e.preventDefault(); Palette.toggle();
+          }
+        });
       });
     </script>
   </>

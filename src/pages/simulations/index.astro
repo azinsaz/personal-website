@@ -99,9 +99,10 @@ const breadcrumbs: BreadcrumbList = {
   <Palette />
   </main>
 
-  <script is:inline src="/js/physics.js"></script>
+  <script is:inline defer src="/js/physics.js"></script>
   <script is:inline>
-    (function () {
+    // physics.js is deferred and runs before DOMContentLoaded; this inline script would run before it.
+    document.addEventListener('DOMContentLoaded', function () {
       if (!window.PhysicsDemos || !window.PhysicsCanvas) return;
       const cards = document.querySelectorAll('.pg-simcard[data-demo]');
       const instances = [];
@@ -119,9 +120,9 @@ const breadcrumbs: BreadcrumbList = {
         });
         window.PhysicsCanvas.run(() => {
           for (const inst of instances) inst.demo.tick(inst.ctx, inst.W, inst.H, inst.state);
-        });
+        }, instances.map(inst => inst.canvas));
       }
       requestAnimationFrame(setup);
-    })();
+    });
   </script>
 </Base>
