@@ -83,3 +83,11 @@ export async function getPosts(): Promise<Post[]> {
 // "2026-04-01" or "2026-04-01T09:00:00-08:00" → "2026.04", the author's local year and month.
 export const monthLabel = (date: string): string =>
   date.slice(0, 7).replace("-", ".");
+
+// The latest of ISO dates or datetimes, returned as written. An empty list throws, so a page with nothing
+// to date it by fails the build instead of getting a made-up date.
+export const latest = (dates: readonly string[]): string => {
+  const [first, ...rest] = dates;
+  if (first === undefined) throw new Error("latest(): no dates given");
+  return rest.reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a), first);
+};

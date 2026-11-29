@@ -4,19 +4,10 @@
 import type { APIRoute } from "astro";
 import { site } from "../data/site";
 import { simHref, simulations } from "../data/simulations";
-import { getPosts, postHref } from "../lib/posts";
+import { getPosts, latest, postHref } from "../lib/posts";
 
 export const GET: APIRoute = async () => {
   const posts = await getPosts();
-  const latest = (dates: readonly string[]): string => {
-    const [first, ...rest] = dates;
-    if (first === undefined)
-      throw new Error("sitemap: an index page has no children to date it by");
-    return rest.reduce(
-      (a, b) => (Date.parse(b) > Date.parse(a) ? b : a),
-      first,
-    );
-  };
   const postEntries = posts.map((post) => ({
     path: postHref(post),
     lastmod: post.data.updated ?? post.data.date,
