@@ -443,18 +443,19 @@ else {
   if (channel["link"] !== `${ORIGIN}/field-notes/`)
     fail(`feed.xml: channel <link> ${String(channel["link"])} should be ${ORIGIN}/field-notes/`);
 
-  // RSS 2.0 caps the channel image at 144 wide and 400 high; it must be a PNG in dist of the declared size.
+  // RSS 2.0 caps the channel image at 144 wide and 400 high; its absolute URL must be a PNG in dist of the
+  // declared size.
   const image = channel["image"];
   const imageUrl = isRecord(image) ? image["url"] : undefined;
   const declared = isRecord(image) ? `${String(image["width"])}x${String(image["height"])}` : "";
+  const imageLocation =
+    typeof imageUrl === "string" && URL.canParse(imageUrl) ? new URL(imageUrl) : undefined;
   const resolved =
-    typeof imageUrl === "string" && new URL(imageUrl).origin === ORIGIN
-      ? resolvePath(new URL(imageUrl).pathname)
-      : undefined;
+    imageLocation?.origin === ORIGIN ? resolvePath(imageLocation.pathname) : undefined;
   const raster =
     resolved !== undefined && "file" in resolved ? rasterSizes(resolved.file) : undefined;
   const [size] = raster?.type === "png" ? raster.sizes : [];
-  if (size === undefined) fail(`feed.xml: channel <image> ${String(imageUrl)} is not a PNG in dist`);
+  if (size === undefined) fail(`feed.xml: channel <image> ${String(imageUrl)} is not the absolute URL of a PNG in dist`);
   else if (sizeLabel(size) !== declared)
     fail(`feed.xml: channel <image> is ${sizeLabel(size)}, its <width>/<height> say ${declared}`);
   else if (size.width > 144 || size.height > 400)
@@ -472,7 +473,10 @@ else {
     } else fail(`${where}: no <pubDate>`);
     if (!isRecord(item)) continue;
     const link = item["link"];
-    const page = typeof link === "string" ? resolvePath(new URL(link).pathname) : undefined;
+    const page =
+      typeof link === "string" && URL.canParse(link) && new URL(link).origin === ORIGIN
+        ? resolvePath(new URL(link).pathname)
+        : undefined;
     if (page === undefined || !("file" in page) || !isPost(page.file))
       fail(`${where}: <link> is not a post page`);
     if (item["guid"] !== link) fail(`${where}: <guid> should be the permalink`);
