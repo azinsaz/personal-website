@@ -1,0 +1,10 @@
+{
+  "extends": "astro/tsconfigs/strictest",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist", "public"],
+  "compilerOptions": {
+    // scripts/*.ts run directly under Node's type stripping (package is ESM), which only accepts erasable syntax.
+    "moduleDetection": "force",
+    "erasableSyntaxOnly": true
+  }
+}
