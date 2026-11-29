@@ -30,6 +30,7 @@ const TOP_LEVEL = new Set([
   "favicon.svg",
   "feed.xml",
   "field-notes",
+  "images", // public/images/: og_image cards and in-body images of field notes
   "index.html",
   "js",
   "llms-full.txt",

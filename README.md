@@ -89,14 +89,15 @@ sims: [lorenz]                           # slugs from src/data/simulations.ts; a
                                          # at least 2 related + sims in total
 mentions:                                # optional: JSON-LD mentions
   - { type: Person, name: "Erwin Schrödinger", sameAs: "https://en.wikipedia.org/wiki/Erwin_Schr%C3%B6dinger" }
-og_image: "/images/rocks-card.png"       # optional: a 1200×630 PNG in public/; the generated
-                                         # /og/<slug>.png card otherwise
+og_image: "/images/rocks-card.png"       # optional: a 1200×630 PNG in public/images/; the
+                                         # generated /og/<slug>.png card otherwise
 canonical: "https://…"                   # optional: only if first published elsewhere; the post then
                                          # stays out of the sitemap
 ```
 
 **Body:** Markdown only; raw HTML is rejected (`src/lib/posts.ts`). Code spans and fenced code may
-contain markup.
+contain markup. Images go in `public/images/` and are linked site-absolute:
+`![alt text](/images/<file>)`.
 
 ## Terminal commands
 
