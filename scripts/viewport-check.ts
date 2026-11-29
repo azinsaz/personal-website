@@ -5,7 +5,7 @@
 //     container (overflow-x auto/scroll/hidden/clip below <body>) and the elements in ALLOWED.
 // Drives the system Chrome through puppeteer-core; set CHROME_PATH to use another binary.
 import { existsSync, readFileSync } from "node:fs";
-import puppeteer from "puppeteer-core";
+import puppeteer, { type Browser } from "puppeteer-core";
 import { serveDist } from "./wrangler-server.ts";
 
 const CHROME_PATH =
@@ -34,15 +34,23 @@ if (paths.length < 2) throw new Error("dist/sitemap.xml: no URLs found");
 
 type Report = { scrollWidth: number; clientWidth: number; offenders: string[] };
 
-const server = await serveDist(true);
-const browser = await puppeteer.launch({ executablePath: CHROME_PATH, headless: true });
 const failures: string[] = [];
+const server = await serveDist(true);
+// Chrome launches inside the try, so wrangler is stopped even when the launch fails.
+let browser: Browser | undefined;
 try {
+  browser = await puppeteer.launch({ executablePath: CHROME_PATH, headless: true });
   const page = await browser.newPage();
+  // Every width loads each page fresh: a cached revisit answers 304, which is not ok().
+  await page.setCacheEnabled(false);
   for (const width of WIDTHS) {
     await page.setViewport({ width, height: HEIGHT });
     for (const path of paths) {
-      await page.goto(server.base + path, { waitUntil: "load" });
+      const res = await page.goto(server.base + path, { waitUntil: "load" });
+      if (!res?.ok()) {
+        failures.push(`${width}px ${path}: HTTP ${res?.status() ?? "no response"}`);
+        continue;
+      }
       // Equations are typeset by MathJax from the CDN; wait for them so their final width is measured.
       if (await page.$(".ex-eq")) await page.waitForSelector(".ex-eq mjx-container", { timeout: 20_000 });
       await new Promise((resolve) => setTimeout(resolve, 600)); // hero entrance, terminal boot
@@ -80,7 +88,7 @@ try {
     }
   }
 } finally {
-  await browser.close();
+  await browser?.close();
   await server.stop();
 }
 
