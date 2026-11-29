@@ -1,0 +1,65 @@
+// Post-deploy probe. Usage: node scripts/probe.mjs <baseUrl>
+const base = process.argv[2]?.replace(/\/$/, "");
+if (!base) {
+  console.error("usage: node scripts/probe.mjs <baseUrl>");
+  process.exit(2);
+}
+
+const failures = [];
+const check = (ok, msg) => {
+  if (!ok) failures.push(msg);
+};
+const get = (path) => fetch(base + path, { redirect: "manual" });
+
+const privatePaths = [
+  "/.git/HEAD",
+  "/.git/config",
+  "/.git/index",
+  "/README.md",
+  "/.gitignore",
+  "/.assetsignore",
+  "/wrangler.jsonc",
+  "/docs/prd/01-hosting-security.md",
+  "/CLAUDE.md",
+  "/scripts/probe.mjs",
+  "/this-path-does-not-exist",
+];
+for (const path of privatePaths) {
+  const res = await get(path);
+  const body = await res.text();
+  check(res.status === 404, `${path}: expected 404, got ${res.status}`);
+  check(body.length > 0, `${path}: empty 404 body`);
+}
+
+const sitemapRes = await get("/sitemap.xml");
+check(sitemapRes.status === 200, `/sitemap.xml: expected 200, got ${sitemapRes.status}`);
+const sitemapPaths = [...(await sitemapRes.text()).matchAll(/<loc>https:\/\/alizinsaz\.com([^<]*)<\/loc>/g)].map((m) => m[1]);
+check(sitemapPaths.length > 0, "sitemap.xml: no URLs found");
+for (const path of new Set(["/", "/field-notes/", "/simulations/", ...sitemapPaths])) {
+  const res = await get(path);
+  check(res.status === 200, `${path}: expected 200, got ${res.status}`);
+}
+
+for (const [from, to] of [["/field-notes/rocks-that-think.html", "/field-notes/rocks-that-think"]]) {
+  const res = await get(from);
+  const location = res.headers.get("location") ?? "";
+  check(res.status === 307, `${from}: expected 307, got ${res.status}`);
+  check(new URL(location, base).pathname === to, `${from}: expected redirect to ${to}, got "${location}"`);
+}
+
+const home = await get("/");
+const expectedHeaders = {
+  "strict-transport-security": "max-age=31536000; includeSubDomains",
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "permissions-policy": "camera=(), microphone=(), geolocation=()",
+};
+for (const [name, value] of Object.entries(expectedHeaders)) {
+  check(home.headers.get(name) === value, `/ header ${name}: expected "${value}", got "${home.headers.get(name)}"`);
+}
+
+if (failures.length) {
+  console.error(`probe FAILED (${failures.length}):\n` + failures.map((f) => `  - ${f}`).join("\n"));
+  process.exit(1);
+}
+console.log(`probe OK: ${privatePaths.length} 404s, ${new Set(["/", "/field-notes/", "/simulations/", ...sitemapPaths]).size} pages, redirect, headers`);

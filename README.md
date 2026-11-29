@@ -91,3 +91,16 @@ Pages, or a static file host). No backend required.
   `#1b1b24`.
 - **Ambient glow** is a large soft radial at the top-right (`effects.css`).
   The **scanline texture** is a repeating gradient at 2% opacity.
+
+## Operations
+
+Manual Cloudflare steps (not in code):
+
+- **www redirect:** add a proxied `www` DNS record (e.g. `AAAA www 100::`), then a
+  Single Redirect rule: `www.alizinsaz.com/*` -> `https://alizinsaz.com/${1}`, 301.
+- **workers.dev:** the default URL stays enabled; `_headers` sends
+  `X-Robots-Tag: noindex` on it. Confirm in Workers & Pages > Settings > Domains & Routes.
+- **Bot Fight Mode:** review in Security > Bots. Free-plan Bot Fight Mode has been
+  reported to challenge Googlebot; turn it off if search crawlers are blocked.
+- **Probe after every deploy:** `node scripts/probe.mjs https://alizinsaz.com`
+  (locally: `npx wrangler dev --port 8799`, then `node scripts/probe.mjs http://localhost:8799`).
