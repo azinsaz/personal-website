@@ -81,9 +81,12 @@
       for (const inst of instances) {
         const { W, H } = inst.getDims();
         inst.demo.tick(inst.getCtx(), W, H, inst.state);
-        if (inst.metaEl) inst.metaEl.textContent = inst.demo.meta();
+        if (inst.metaEl) {
+          const meta = inst.demo.meta();
+          if (inst.metaEl.textContent !== meta) inst.metaEl.textContent = meta;
+        }
       }
-    });
+    }, instances.map((inst) => inst.canvas));
   }
 
   // Defer to next frame so flex layout has measured the canvases.

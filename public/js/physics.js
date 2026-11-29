@@ -605,26 +605,44 @@
 
   /* ── Shared helpers exposed for page consumers ───── */
   window.PhysicsCanvas = {
-    // Drives step() once per animation frame. Under prefers-reduced-motion it runs STILL_TICKS steps once instead,
-    // so the canvas shows one settled static frame and no rAF loop stays alive. Reacts when the preference changes.
-    // Returns { restart }: call it after re-initialising demo state (tab switch, resize) to repaint or resume.
-    run(step) {
+    // Drives step() once per animation frame while any of `targets` (elements, e.g. the canvases) is on screen and the
+    // tab is visible; the rAF loop is cancelled otherwise and resumes on its own. Under prefers-reduced-motion it runs
+    // STILL_TICKS steps once instead, so the canvas shows one settled static frame and no rAF loop stays alive.
+    // Reacts when the preference changes. Returns { restart }: call it after re-initialising demo state (tab switch,
+    // resize) to repaint or resume.
+    run(step, targets) {
       const STILL_TICKS = 240;
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const watched = Array.from(targets);
+      const onScreen = new Set();
       let raf = 0;
       const loop = () => {
         raf = requestAnimationFrame(loop);
         step();
       };
+      const sync = () => {
+        const shouldRun = !reduceMotion.matches && !document.hidden && onScreen.size > 0;
+        if (shouldRun && raf === 0) raf = requestAnimationFrame(loop);
+        else if (!shouldRun && raf !== 0) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      };
       const restart = () => {
         cancelAnimationFrame(raf);
         raf = 0;
-        if (reduceMotion.matches) {
-          for (let i = 0; i < STILL_TICKS; i++) step();
-        } else {
-          raf = requestAnimationFrame(loop);
-        }
+        if (reduceMotion.matches) for (let i = 0; i < STILL_TICKS; i++) step();
+        else sync();
       };
+      const observer = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) onScreen.add(e.target);
+          else onScreen.delete(e.target);
+        }
+        sync();
+      });
+      watched.forEach((el) => observer.observe(el));
+      document.addEventListener("visibilitychange", sync);
       reduceMotion.addEventListener("change", restart);
       restart();
       return { restart };
@@ -794,8 +812,9 @@
       anim = window.PhysicsCanvas.run(() => {
         if (!active || !canvasCtx) return;
         active.tick(canvasCtx, W, H, state);
-        metaEl.textContent = active.meta();
-      });
+        const meta = active.meta();
+        if (metaEl.textContent !== meta) metaEl.textContent = meta;
+      }, [canvas]);
       window.addEventListener("resize", () => {
         if (!active) return;
         const r = window.PhysicsCanvas.setup(canvas);
