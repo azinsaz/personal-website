@@ -103,6 +103,31 @@ contain markup. Images go in `public/images/` and are linked site-absolute:
 subsets cover. A title with anything else (Greek letters, math symbols, arrows such as φ √ π →) fails
 the build, naming the characters: set `og_image` or rephrase the title.
 
+**Guardrails** (PRD-02). Enforced by `npm run build`: the schema (`src/content.config.ts`), the body
+rules (`src/lib/posts.ts`) and `scripts/check-dist.ts`.
+
+- Frontmatter: title ≤ 70 chars, description 110–160, the fixed tag set, a human `author`,
+  `reviewed_by` and `reviewed_at` when published; no `<` or `>` in title, shortTitle, navLabel,
+  summary or description.
+- Body: Markdown only, no raw HTML outside code.
+- Dates: `date`, `updated` and `reviewed_at` never in the future on a published post; `updated` ≥
+  `date`; `reviewed_at` ≥ the day of `date`.
+- Rate limit: at most 2 published posts in any rolling 7 days, by `date`.
+- Employer: a Rescale mention needs `employer_cleared: true`.
+- Links: at least 2 `related` + `sims`; related slugs exist and are published; every internal link
+  and image resolves.
+- Share card: every text on the generated card is drawable (see above), unless `og_image` is set.
+- Disclosure: a visible line on the page and in its `.md` when `ai_assistance` is not `none`.
+- Slugs: every path in `scripts/published-urls.txt` stays a page or gets a 301.
+
+Deferred, not enforced:
+
+- 600-word quality floor: 4 of the 7 existing essays are shorter.
+- Similarity check against existing posts: no calibrated threshold yet.
+- `updated` only on substantive edits (a content-diff threshold): review policy for now.
+- IPTC `DigitalSourceType` metadata on AI-generated images.
+- External links returning 2xx/3xx at build time.
+
 ## Terminal commands
 
 The hero terminal accepts:
@@ -140,8 +165,8 @@ npm run preview      # wrangler dev: serves dist/ with Cloudflare's clean-URL ru
 npm run probe:local  # wrangler dev + scripts/probe.ts against it (build first)
 ```
 
-Body rules (raw HTML, future dates, employer clearance, related slugs and count) run in
-`npm run build`, not in `validate`.
+Body rules (raw HTML, future dates, employer clearance, related slugs and count, rate limit, share
+card glyphs) run in `npm run build`, not in `validate`.
 
 ## Deploying
 
