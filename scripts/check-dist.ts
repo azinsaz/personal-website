@@ -1,5 +1,4 @@
 // Post-build checks on dist/ (run by `npm run build`). Exits non-zero listing every failure.
-import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, sep } from "node:path";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
@@ -7,12 +6,14 @@ import { parse, type HTMLElement } from "node-html-parser";
 
 const DIST = "dist";
 const ORIGIN = "https://alizinsaz.com";
-// Last pre-migration commit: every URL in its sitemap must keep existing.
-const SLUG_BASELINE = "c508b62";
+// Slug-immutability contract (committed, so the build needs no git history): every path listed
+// there must stay a page in dist/ or get a 301 in public/_redirects.
+const REGISTRY = "scripts/published-urls.txt";
 // Top-level dist/ entries we deploy. Anything else (notably _astro/, i.e. bundled JS/CSS) fails.
 const TOP_LEVEL = new Set([
   "404.html",
   "_headers",
+  "_redirects",
   "apple-touch-icon.png",
   "css",
   "favicon.svg",
@@ -283,33 +284,45 @@ else {
   }
 }
 
-// ── Slug guard: every URL published before the migration still exists ──
-let baselineSitemap: string;
-try {
-  baselineSitemap = execFileSync(
-    "git",
-    ["show", `${SLUG_BASELINE}:sitemap.xml`],
-    {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    },
-  );
-} catch (cause) {
-  throw new Error(
-    `slug guard: cannot read sitemap.xml at ${SLUG_BASELINE}; it needs full git history (CI: fetch-depth: 0)`,
-    { cause },
-  );
-}
-const baselineLocs = sitemapEntries(
-  `${SLUG_BASELINE}:sitemap.xml`,
-  baselineSitemap,
-).map((entry) => entry.loc);
-for (const loc of baselineLocs) {
-  const resolved = resolvePath(new URL(loc).pathname);
-  if ("error" in resolved || !resolved.file.endsWith(".html")) {
+// ── Slug guard: every registered URL is still a page, or is 301-redirected to one ──
+const significantLines = (text: string): string[] =>
+  text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line !== "" && !line.startsWith("#"));
+const registry = significantLines(readFileSync(REGISTRY, "utf8"));
+if (registry.length === 0) fail(`${REGISTRY}: no URLs`);
+// Cloudflare _redirects lines: `/from /to [status]`; the status defaults to 302.
+const redirects = new Map(
+  significantLines(
+    files.has("_redirects")
+      ? readFileSync(join(DIST, "_redirects"), "utf8")
+      : "",
+  ).map((line) => {
+    const [from = "", to = "", status = "302"] = line.split(/\s+/);
+    return [from, { to, status }];
+  }),
+);
+for (const path of registry) {
+  const resolved = resolvePath(new URL(path, ORIGIN).pathname);
+  if ("file" in resolved && resolved.file.endsWith(".html")) continue;
+  const redirect = redirects.get(path);
+  if (redirect === undefined) {
     fail(
-      `slug guard: ${loc} (in the ${SLUG_BASELINE} sitemap) no longer resolves to a page`,
+      `slug guard: ${path} (in ${REGISTRY}) is not a page in dist and has no 301 in public/_redirects`,
     );
+  } else if (redirect.status !== "301") {
+    fail(
+      `slug guard: public/_redirects sends ${path} with ${redirect.status}; a published URL needs a 301`,
+    );
+  } else {
+    const target = new URL(redirect.to, ORIGIN);
+    const landing = resolvePath(target.pathname);
+    if (target.origin === ORIGIN && "error" in landing) {
+      fail(
+        `slug guard: ${path} redirects to ${redirect.to}, which ${landing.error}`,
+      );
+    }
   }
 }
 
@@ -320,5 +333,5 @@ if (failures.size > 0) {
   process.exit(1);
 }
 console.log(
-  `check-dist OK: ${files.size} files, ${pages.size} pages, ${references} internal references, ${baselineLocs.length} baseline URLs`,
+  `check-dist OK: ${files.size} files, ${pages.size} pages, ${references} internal references, ${registry.length} registered URLs`,
 );

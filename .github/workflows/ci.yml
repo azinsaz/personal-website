@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # check-dist (slug guard) and parity read the pre-migration commit c508b62.
+          # parity reads the pre-migration commit c508b62 (check-dist uses scripts/published-urls.txt).
           fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
