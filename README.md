@@ -67,18 +67,20 @@ esc         close palette / dismiss
 
 ## Serving locally
 
-Just open `index.html` in a browser, or:
+Site files live in `public/`; Astro copies them to `dist/`, which is the only deployed directory.
 
 ```
-cd site && python3 -m http.server 8000
+npm ci
+npm run build      # astro check + astro build + scripts/check-dist.ts
+npm run preview    # wrangler dev: serves dist/ with Cloudflare's clean-URL rules
+npm run parity     # dist/ vs the pre-migration site (commit c508b62)
+npm run probe:local
 ```
-
-No build step. Vanilla HTML/CSS/JS.
 
 ## Deploying
 
-Static files — deploy anywhere (Netlify, Vercel, GitHub Pages, Cloudflare
-Pages, or a static file host). No backend required.
+Cloudflare Workers static assets from `dist/` (`wrangler.jsonc`). CI (`.github/workflows/ci.yml`)
+runs build, parity and probe:local on every PR and on `main`.
 
 ## Design notes
 
