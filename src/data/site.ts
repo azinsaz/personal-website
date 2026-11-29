@@ -86,6 +86,8 @@ export const site: {
   origin: string;
   // Default 1200×630 social card (site-absolute path).
   ogImage: string;
+  // Last edit of the identity the home page shows (ISO date). The home sitemap lastmod is the later of this and the newest post.
+  updated: string;
   name: string;
   jobTitle: string;
   employer: CareerEntry;
@@ -106,6 +108,7 @@ export const site: {
 } = {
   origin: "https://alizinsaz.com",
   ogImage: "/og-default.png",
+  updated: "2026-11-29",
   name,
   jobTitle: "Senior AI Engineer",
   employer: rescale,
