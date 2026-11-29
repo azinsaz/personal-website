@@ -1,0 +1,36 @@
+---
+import SimLayout from "../../layouts/SimLayout.astro";
+---
+
+<SimLayout
+  slug="lorenz"
+  kicker="3 ODEs"
+  tag="the first chaos"
+  readout="σ=10 · ρ=28 · β=8/3"
+  lede="Three variables, one differential equation each. Nothing hidden, nothing random, nothing quantum. And, in practice, unforecastable."
+>
+  <p>
+    In 1963 Edward Lorenz was running a baby weather model on a Royal McBee LGP-30.
+    He restarted a simulation halfway through, typing the state from a printout,
+    and got a totally different forecast. The printout had three decimal places;
+    the computer kept six.
+  </p>
+  <p class="ex-eq" is:raw>
+    $$ \dot x = \sigma(y - x),\quad \dot y = x(\rho - z) - y,\quad \dot z = xy - \beta z $$
+  </p>
+  <p>
+    That tiny initial-conditions discrepancy is what we now call <em>sensitive dependence</em>,
+    or more cinematically, the butterfly effect. The shape on the page is the strange attractor —
+    every trajectory ends up tracing it, but no two trajectories ever cross,
+    and which lobe you're in next is, for practical purposes, unpredictable.
+  </p>
+  <p>
+    Drag <code>ρ</code> below ~24.74 and the chaos folds back into a stable spiral;
+    the attractor stops being strange. Push <code>σ</code> higher and the lobes get steeper.
+    Try <code>β = 0.5</code> and watch the dynamics get strangled: less geometry, less room to breathe.
+  </p>
+  <p>
+    The deep point: this system has three variables, one differential equation each.
+    There is nothing hidden, nothing random, nothing quantum. And it is, in practice, unforecastable.
+  </p>
+</SimLayout>
