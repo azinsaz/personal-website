@@ -19,7 +19,7 @@ const page: ProfilePage = {
   inLanguage: "en",
   isPartOf: { "@id": `${site.origin}/#website` },
   mainEntity: { "@id": personId },
-  dateCreated: "2026-11-29",
+  dateCreated: site.created,
   dateModified: site.updated,
 };
 const breadcrumbs: BreadcrumbList = {
@@ -109,7 +109,7 @@ const elsewhere = [
       </a>
     </section>
 
-    <PgFooter label="about" links={["github", "x", "linkedin", "mail"]} />
+    <PgFooter />
 
   <Palette />
   </main>
