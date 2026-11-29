@@ -29,6 +29,8 @@
   align-items: center;
   gap: 0.3em;
 }
+/* A leaf page's breadcrumb keeps one line; its world links wrap instead (the About link made them five). */
+.pg-nav > .pg-breadcrumb { white-space: nowrap; flex-shrink: 0; }
 .pg-breadcrumb .pb-host { color: var(--ok-text); }
 .pg-breadcrumb .pb-sep  { color: var(--fg-4); }
 .pg-breadcrumb .pb-path { color: var(--accent-text); }
