@@ -20,6 +20,10 @@ const isoDate = z.union([z.iso.date(), z.iso.datetime({ offset: true })]);
 const slug = z.string().regex(SLUG, "must be a kebab-case slug");
 const unique = (values: readonly string[]): boolean =>
   new Set(values).size === values.length;
+// Plain text that scripts also insert into HTML (terminal, ⌘K palette): no markup characters.
+const text = z
+  .string()
+  .refine((value) => !/[<>]/.test(value), "must not contain < or >");
 
 const fieldNotes = defineCollection({
   // The id is the file name as written, so posts.ts can reject a non-kebab-case slug instead of silently slugifying it.
@@ -30,15 +34,15 @@ const fieldNotes = defineCollection({
   }),
   schema: z
     .strictObject({
-      title: z.string().min(1).max(70),
+      title: text.min(1).max(70),
       // h1 when the full title is too long for it.
-      shortTitle: z.string().min(1).optional(),
+      shortTitle: text.min(1).optional(),
       // Label in the neighbours' prev/next links ("next: game theory →").
-      navLabel: z.string().min(1),
+      navLabel: text.min(1),
       // Meta, Open Graph and feed description.
-      description: z.string().min(110).max(160),
+      description: text.min(110).max(160),
       // 1–2 sentences for cards and llms.txt.
-      summary: z.string().min(1),
+      summary: text.min(1),
       lede: z.string().min(1),
       date: isoDate,
       // Only on substantive edits.

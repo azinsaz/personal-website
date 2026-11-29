@@ -56,6 +56,13 @@ const Palette = (() => {
   }
   function toggle() { isOpen() ? close() : open(); }
 
+  // Item text (post titles come from frontmatter) is inserted as text, never as markup.
+  function escapeHTML(s) {
+    return String(s).replace(/[&<>"']/g, (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+    );
+  }
+
   function render() {
     if (!filtered.length) {
       listEl.innerHTML = `<div class="p-empty" role="option" aria-disabled="true" aria-selected="false">no matches — try a different word</div>`;
@@ -74,9 +81,9 @@ const Palette = (() => {
       grouped[g].forEach(({ it, idx }) => {
         html += `
           <div class="p-row ${idx === sel ? 'sel' : ''}" id="palette-opt-${idx}" data-i="${idx}" role="option" aria-selected="${idx === sel}">
-            <div class="icon" aria-hidden="true">${it.icon}</div>
-            <div class="label">${it.label}</div>
-            <div class="meta">${it.meta}</div>
+            <div class="icon" aria-hidden="true">${escapeHTML(it.icon)}</div>
+            <div class="label">${escapeHTML(it.label)}</div>
+            <div class="meta">${escapeHTML(it.meta)}</div>
           </div>`;
       });
       html += `</div>`;

@@ -165,7 +165,7 @@ const Terminal = (() => {
           (e) => `
         <div class="er">
           <span class="d">${e.date}</span>
-          <span class="t">${e.title}</span>
+          <span class="t">${escapeHTML(e.title)}</span>
           <span class="tg">#${e.tag}</span>
         </div>`,
         )
