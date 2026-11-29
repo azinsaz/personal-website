@@ -1,0 +1,45 @@
+---
+// ⌘K palette overlay plus the scripts that drive it: the generated /js/data.js (DATA, PALETTE_GROUPS),
+// public/js/palette.js, and the search-button and keyboard wiring. Place it last inside <main>,
+// after the nav's #top-search button.
+// The home page passes scripts={false}: it loads data.js and palette.js in its own script order, and app.js does the wiring.
+type Props = { scripts?: boolean };
+
+const { scripts = true } = Astro.props;
+---
+
+<!-- ⌘K palette -->
+<div class="palette-overlay" id="palette" role="dialog" aria-label="command palette" aria-modal="true">
+  <div class="palette" tabindex="-1">
+    <div class="palette-bar">
+      <span class="palette-dot" aria-hidden="true"></span>
+      <span class="palette-title">search · @azinsaz</span>
+      <span class="palette-esc">esc to close</span>
+    </div>
+    <div class="palette-input-wrap">
+      <input class="palette-input" id="palette-input" type="text" placeholder='try "free will", "kepler", or hit ↓' autocomplete="off" spellcheck="false" role="combobox" aria-label="search" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="palette-list" />
+    </div>
+    <div class="palette-list" id="palette-list" role="listbox" aria-label="results"></div>
+    <div class="palette-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navigate · <kbd class="ok">↵</kbd> open</span>
+      <span id="palette-count">0</span>
+    </div>
+  </div>
+</div>
+{scripts && (
+  <>
+    <script is:inline defer src="/js/data.js"></script>
+    <script is:inline defer src="/js/palette.js"></script>
+    <script is:inline>
+      // palette.js is deferred and runs before DOMContentLoaded; this inline script would run before it.
+      document.addEventListener("DOMContentLoaded", function() {
+        document.getElementById("top-search").addEventListener("click", Palette.open);
+        document.addEventListener("keydown", function(e) {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+            e.preventDefault(); Palette.toggle();
+          }
+        });
+      });
+    </script>
+  </>
+)}

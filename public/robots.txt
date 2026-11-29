@@ -1,0 +1,11 @@
+# alizinsaz.com — content is open for indexing, retrieval, and citation.
+# One group for every crawler: under RFC 9309 a bot obeys only its most specific matching group,
+# so per-bot groups would hide the Content-Signal line from the bots they name.
+# Content signals: https://developers.cloudflare.com/bots/concepts/bot/content-signals/
+# LLM-friendly index: https://alizinsaz.com/llms.txt (full content: https://alizinsaz.com/llms-full.txt)
+
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+Sitemap: https://alizinsaz.com/sitemap.xml

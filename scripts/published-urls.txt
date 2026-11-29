@@ -1,0 +1,21 @@
+# Published URL registry: the slug-immutability contract, checked by scripts/check-dist.ts on every build.
+# One URL path per line (leaf pages: no extension, no trailing slash; indexes: trailing slash).
+# Every path listed here must stay reachable: a page in dist/, or a 301 in public/_redirects.
+# Adding a line protects one more URL. To remove or rename a page, keep its line and add
+# `/old-path /new-path 301` to public/_redirects.
+/
+/field-notes/
+/simulations/
+/about
+/field-notes/rocks-that-think
+/field-notes/game-theory-os
+/field-notes/stardust-state-machines
+/field-notes/weights-converging
+/field-notes/joy-of-finding-out
+/field-notes/algorithmic-anxiety
+/field-notes/cosmic-ocean
+/simulations/higgs
+/simulations/lorenz
+/simulations/golden
+/simulations/gabriel
+/simulations/lissajous

@@ -1,0 +1,41 @@
+---
+import type { GetStaticPaths } from "astro";
+import { render } from "astro:content";
+import PostLayout from "../../layouts/PostLayout.astro";
+import { getPosts, type Post } from "../../lib/posts";
+
+// Posts are newest first: prev is the newer neighbour, next the older one. `related` resolves the frontmatter
+// slugs (getPosts has checked that each exists and is publishable).
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  const byId = new Map(posts.map((post) => [post.id, post]));
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prev: posts[i - 1],
+      next: posts[i + 1],
+      related: post.data.related.map((slug) => {
+        const target = byId.get(slug);
+        if (target === undefined)
+          throw new Error(`${post.id}: related "${slug}" is not in this build`);
+        return target;
+      }),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = {
+  post: Post;
+  prev: Post | undefined;
+  next: Post | undefined;
+  related: Post[];
+};
+
+const { post, prev, next, related } = Astro.props;
+const { Content } = await render(post);
+---
+
+<PostLayout post={post} prev={prev} next={next} related={related}>
+  <Content />
+</PostLayout>

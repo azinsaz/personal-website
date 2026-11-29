@@ -1,0 +1,116 @@
+---
+// A simulation page: today's .pg-article markup around a live canvas, prev/next in src/data/simulations.ts order,
+// and its CreativeWork + BreadcrumbList graph. The page passes the meta row, the lede and the readout's initial meta
+// as props, and its prose as the slot.
+// DOM contract for public/js/experiments.js and physics.js: .ex-stage[data-demo] > canvas + .ex-readout (.r-name, .r-meta),
+// followed by a sibling .ex-controls where the sliders are built.
+import type { BreadcrumbList, CreativeWork } from "schema-dts";
+import PgFooter from "../components/PgFooter.astro";
+import PgNav from "../components/PgNav.astro";
+import { site } from "../data/site";
+import { simHref, simulations, type SimSlug } from "../data/simulations";
+import Base from "./Base.astro";
+
+type Props = {
+  slug: SimSlug;
+  // Meta row: a label, then a tag.
+  kicker: string;
+  tag: string;
+  lede: string;
+  // Initial .r-meta text; experiments.js replaces it with the live parameters.
+  readout: string;
+};
+
+const { slug, kicker, tag, lede, readout } = Astro.props;
+const index = simulations.findIndex((sim) => sim.slug === slug);
+const sim = simulations[index];
+if (sim === undefined) throw new Error(`simulation "${slug}" is not in src/data/simulations.ts`);
+const prev = simulations[index - 1];
+const next = simulations[index + 1];
+const path = simHref(sim.slug);
+const url = `${site.origin}${path}`;
+
+const work: CreativeWork = {
+  "@type": "CreativeWork",
+  name: sim.title,
+  description: sim.description,
+  url,
+  author: { "@type": "Person", name: site.name, url: `${site.origin}/` },
+  image: `${site.origin}${site.ogImage}`,
+  keywords: sim.keywords,
+  isPartOf: { "@id": `${site.origin}/simulations/#collection` },
+  isAccessibleForFree: true,
+  inLanguage: "en",
+};
+const breadcrumbs: BreadcrumbList = {
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: `${site.origin}/` },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "Simulations",
+      item: `${site.origin}/simulations/`,
+    },
+    { "@type": "ListItem", position: 3, name: sim.title, item: url },
+  ],
+};
+---
+
+<Base
+  title={`${sim.title} — Simulations — ${site.name}`}
+  description={sim.description}
+  path={path}
+  ogType="article"
+  ogTitle={sim.title}
+  prev={prev && simHref(prev.slug)}
+  next={next && simHref(next.slug)}
+  experimentsCss
+  graph={[work, breadcrumbs]}
+>
+  <main id="main" class="pg-page" style="max-width: 920px;">
+    <PgNav section="simulations" slug={sim.slug} />
+
+    <article class="pg-article" style="max-width: 920px;">
+      <div class="pg-article-meta">
+        <span>{kicker}</span>
+        <span class="tag">{tag}</span>
+      </div>
+      <h1 class="pg-article-h1">{sim.title}</h1>
+      <p class="pg-article-lede">{lede}</p>
+
+      <div class="ex-stage" data-demo={sim.slug}>
+        <canvas></canvas>
+        <div class="ex-readout">
+          <span class="r-name">{sim.title.toLowerCase()}</span>
+          <span class="r-meta">{readout}</span>
+        </div>
+      </div>
+      <div class="ex-controls"></div>
+
+      <div class="pg-article-body" style="margin-top: 2rem;">
+        <slot />
+      </div>
+    </article>
+
+    <nav class="pg-article-nav" aria-label="post navigation">
+      {prev === undefined ? (
+        <a href="/simulations/">← all simulations</a>
+      ) : (
+        <a href={simHref(prev.slug)}>← prev: {prev.title.toLowerCase()}</a>
+      )}
+      {next === undefined ? (
+        <a href="/simulations/">all simulations →</a>
+      ) : (
+        <a href={simHref(next.slug)}>next: {next.title.toLowerCase()} →</a>
+      )}
+    </nav>
+
+    <PgFooter />
+  </main>
+
+  <script is:inline>MathJax = { tex: { inlineMath: [['$', '$']] } };</script>
+  <script is:inline defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js" integrity="sha384-AHAnt9ZhGeHIrydA1Kp1L7FN+2UosbF7RQg6C+9Is/a7kDpQ1684C2iH2VWil6r4" crossorigin="anonymous"></script>
+  <script is:inline defer src="/js/physics.js"></script>
+  <script is:inline defer src="/js/experiments.js"></script>
+</Base>

@@ -3,3 +3,8 @@ Thumbs.db
 .vscode/
 .idea/
 .gstack/
+dist/
+.test-publish-dist/
+.astro/
+node_modules/
+.wrangler/

@@ -1,0 +1,224 @@
+---
+// Home: hero terminal, then Career, Living equations, Field notes and beliefs rendered at build time from
+// site.ts, simulations.ts and the collection. public/js adds the terminal, kernel log, demos and ⌘K palette.
+import type { WebSite } from "schema-dts";
+import Palette from "../components/Palette.astro";
+import PgFooter from "../components/PgFooter.astro";
+import PgNav from "../components/PgNav.astro";
+import { careerYears, site } from "../data/site";
+import { simulations } from "../data/simulations";
+import Base from "../layouts/Base.astro";
+import { cap, person, ventures, venturesShortPhrase } from "../lib/entity";
+import { getPosts, monthLabel, postHref } from "../lib/posts";
+
+const posts = await getPosts();
+const role = site.headline;
+
+const website: WebSite = {
+  "@type": "WebSite",
+  "@id": `${site.origin}/#website`,
+  url: `${site.origin}/`,
+  name: site.name,
+  description:
+    "Physics & engineering. Building autonomous AI systems, quantitative models, and wondering about the void.",
+  inLanguage: "en",
+  author: { "@id": `${site.origin}/#person` },
+  publisher: { "@id": `${site.origin}/#person` },
+};
+---
+
+<Base
+  title={`${site.name} — ${role} · ${site.location.city}`}
+  description={`${role}, based in ${site.location.city}. Physics & engineering; building autonomous AI systems. ${cap(venturesShortPhrase)}.`}
+  path="/"
+  ogTitle={`${site.name} — in ${site.location.city}, of the universe`}
+  alternates
+  relMe
+  graph={[person, ...ventures, website]}
+>
+
+  <div class="page">
+
+    <!-- ─── MAIN ─── -->
+    <div class="main">
+
+      <PgNav variant="top" />
+
+      <!-- Backdrop shown only when the kernel window is expanded to modal -->
+      <div class="kwin-backdrop" id="kwin-backdrop" hidden></div>
+
+      <!-- ─── Kernel window (floating; OS-style traffic lights) ─── -->
+      <aside class="kwin" id="kwin" role="complementary" aria-label="kernel log">
+        <header class="kwin-bar">
+          <div class="kwin-traffic" aria-hidden="false">
+            <button class="kw-light kw-close" id="kw-close" aria-label="close kernel window" title="close">
+              <span class="kw-glyph" aria-hidden="true">×</span>
+            </button>
+            <button class="kw-light kw-min" id="kw-min" aria-label="minimize kernel window" title="minimize">
+              <span class="kw-glyph" aria-hidden="true">−</span>
+            </button>
+            <button class="kw-light kw-max" id="kw-max" aria-label="expand kernel window" title="expand">
+              <span class="kw-glyph" aria-hidden="true">+</span>
+            </button>
+          </div>
+          <span class="kwin-title">tty/milky-way · kernel 13.8</span>
+          <span class="kwin-status" id="sb-status">booting…</span>
+        </header>
+        <div class="kwin-body">
+          <div class="kwin-log" aria-live="off" aria-hidden="true" tabindex="-1">
+            <div class="sb-log-inner" id="sb-log"></div>
+          </div>
+          <footer class="kwin-foot">
+            <span class="kwin-uptime" id="sb-uptime">—</span>
+          </footer>
+        </div>
+      </aside>
+
+      <!-- Reopener — appears only when the window is closed -->
+      <button class="kwin-reopen" id="kwin-reopen" hidden aria-label="reopen kernel window">
+        <span class="kwin-reopen-dot" aria-hidden="true"></span>
+        kernel
+      </button>
+
+      <main id="main" class="main-content">
+
+        <!-- Hero -->
+        <section class="hero" id="top">
+          <p class="hero-id">{site.name} · {site.headline} · {site.location.city}</p>
+          <h1 class="hero-h">
+            I build things <span class="ac">worth making</span>,
+            and wonder about things <span class="ac">worth knowing</span>.
+          </h1>
+
+          <div class="terminal" id="terminal">
+            <div class="terminal-bar">
+              <span class="t-pill" aria-label="live">
+                <span class="t-pill-dot" aria-hidden="true"></span>live
+              </span>
+              <span class="t-title" role="presentation">
+                <span class="t-at">ali</span>@localhost ~
+              </span>
+              <span class="t-shell">zsh</span>
+            </div>
+            <div class="terminal-body" id="term-body" role="log" aria-live="off"></div>
+            <div class="sr-only" id="term-live" role="status" aria-live="polite" aria-atomic="true"></div>
+          </div>
+
+          <nav class="chips" aria-label="quick commands" id="chips">
+            <button class="chip" data-cmd="whoami">whoami<kbd>W</kbd></button>
+            <button class="chip" data-cmd="projects">projects<kbd>P</kbd></button>
+            <button class="chip" data-cmd="writing">writing<kbd>R</kbd></button>
+            <button class="chip" data-cmd="beliefs">beliefs<kbd>B</kbd></button>
+            <button class="chip" data-cmd="contact">contact<kbd>C</kbd></button>
+            <button class="chip" data-cmd="ls">ls<kbd>L</kbd></button>
+            <button class="chip" data-cmd="help">help<kbd>?</kbd></button>
+          </nav>
+
+          <p class="hero-hint">
+            type anything above, or press <kbd>⌘K</kbd> for fuzzy search
+            <span class="hint-sep">·</span>
+            <kbd>↑</kbd><kbd>↓</kbd> history
+            <span class="hint-sep">·</span>
+            <kbd>tab</kbd> complete
+            <span class="hint-sep">·</span>
+            <kbd>⌘L</kbd> clear
+          </p>
+        </section>
+
+        <!-- Below-fold -->
+        <div class="below">
+
+          <section class="sec" id="projects" data-section="projects">
+            <div class="sec-hd">
+              <h2>Career</h2>
+              <div class="sec-meta">since {Math.min(...site.career.map((entry) => entry.start))}</div>
+            </div>
+            <div id="below-work">
+              {site.career.map((entry) => (
+                <>
+                  <a class="work" href={entry.url} target="_blank" rel="noopener noreferrer">
+                    <span class="work-slug">{entry.name.toLowerCase()}</span>
+                    <span class="work-role">{entry.role}</span>
+                    <span class="work-year">{careerYears(entry)}</span>
+                  </a>
+                </>
+              ))}
+            </div>
+          </section>
+
+          <section class="sec sec-exp" id="experiments" data-section="experiments">
+            <div class="sec-hd">
+              <h2>Living equations</h2>
+              <div class="sec-meta">animated · interactive · <a href="/simulations/">all {simulations.length} →</a></div>
+            </div>
+
+            <div class="exp">
+              <div class="exp-tabs" role="tablist" aria-label="simulations" id="exp-tabs"></div>
+
+              <div class="exp-panel" id="exp-panel" role="tabpanel">
+                <div class="exp-stage">
+                  <div class="exp-readout" id="exp-readout" aria-hidden="true">
+                    <span class="exp-readout-name" id="exp-name">—</span>
+                    <span class="exp-readout-meta" id="exp-meta"></span>
+                  </div>
+                  <canvas id="exp-canvas" role="img" aria-label="physics demo"></canvas>
+                </div>
+
+                <div class="exp-foot">
+                  <p class="exp-cap" id="exp-cap"></p>
+                  <a class="exp-more" id="exp-more" href="/simulations/lorenz">tune it · read the full story →</a>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="sec" id="writing" data-section="writing">
+            <div class="sec-hd">
+              <h2>Field notes</h2>
+              <div class="sec-meta"><a href="/field-notes/">all entries →</a></div>
+            </div>
+            <div id="below-essays">
+              {posts.map((post) => (
+                <>
+                  <a class="essay" href={postHref(post)}>
+                    <span class="essay-d">{monthLabel(post.data.date)}</span>
+                    <span class="essay-t">{post.data.title}</span>
+                    <span class="essay-tag">#{post.data.tags[0]}</span>
+                  </a>
+                </>
+              ))}
+            </div>
+          </section>
+
+          <section class="sec" id="beliefs" data-section="beliefs">
+            <div class="sec-hd">
+              <h2>Calibrated guesses</h2>
+              <div class="sec-meta">held loosely · revised often</div>
+            </div>
+            <ul class="beliefs-list">
+              {site.beliefs.map((belief) => (
+                <>
+                  <li><strong>{belief.title}</strong> — {belief.body}</li>
+                </>
+              ))}
+            </ul>
+          </section>
+
+        </div>
+      </main>
+
+      <PgFooter variant="home" />
+    </div>
+
+    <Palette scripts={false} />
+
+  </div>
+
+  <!-- Scripts -->
+  <script is:inline defer src="/js/data.js"></script>
+  <script is:inline defer src="/js/sidebar.js"></script>
+  <script is:inline defer src="/js/terminal.js"></script>
+  <script is:inline defer src="/js/palette.js"></script>
+  <script is:inline defer src="/js/app.js"></script>
+  <script is:inline defer src="/js/physics.js"></script>
+</Base>

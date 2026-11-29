@@ -1,0 +1,33 @@
+---
+// Served by Cloudflare for any missing path (not_found_handling: 404-page), so every URL here is site-absolute.
+import Palette from "../components/Palette.astro";
+import PgFooter from "../components/PgFooter.astro";
+import PgNav from "../components/PgNav.astro";
+import { site } from "../data/site";
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title={`Page not found — ${site.name}`}
+  description="This page does not exist. Head back to the home page, field notes, or simulations."
+  noindex
+>
+  <main id="main" class="pg-page">
+
+    <PgNav path="404" />
+
+    <header class="pg-hero">
+      <p class="pg-hero-id">404 · page not found</p>
+      <h1>That page <span class="ac">doesn't exist.</span></h1>
+      <p class="pg-hero-lede">
+        The link may be mistyped or the page may have moved. Try one of these instead:
+        the <a href="/">home page</a>, the <a href="/field-notes/">field notes</a>,
+        or the <a href="/simulations/">simulations</a>.
+      </p>
+    </header>
+
+    <PgFooter />
+
+  <Palette />
+  </main>
+</Base>

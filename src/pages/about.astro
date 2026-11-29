@@ -1,0 +1,116 @@
+---
+// /about: the entity page. A ProfilePage whose mainEntity is the site's Person (#person), with the bio, career
+// and rel=me links rendered from site.ts. The headshot <img> exists only once site.headshot is set.
+import type { BreadcrumbList, ProfilePage } from "schema-dts";
+import Palette from "../components/Palette.astro";
+import PgFooter from "../components/PgFooter.astro";
+import PgNav from "../components/PgNav.astro";
+import { careerYears, site } from "../data/site";
+import Base from "../layouts/Base.astro";
+import { bio, person, personId, ventures, venturesPhrase } from "../lib/entity";
+
+const [intro = "", ...rest] = bio;
+const url = `${site.origin}/about`;
+const page: ProfilePage = {
+  "@type": "ProfilePage",
+  "@id": `${url}#profile`,
+  url,
+  name: `About ${site.name}`,
+  inLanguage: "en",
+  isPartOf: { "@id": `${site.origin}/#website` },
+  mainEntity: { "@id": personId },
+  dateCreated: site.created,
+  dateModified: site.updated,
+};
+const breadcrumbs: BreadcrumbList = {
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: `${site.origin}/` },
+    { "@type": "ListItem", position: 2, name: "About", item: url },
+  ],
+};
+const elsewhere = [
+  ["GitHub", site.profiles.github],
+  ["GitLab", site.profiles.gitlab],
+  ["LinkedIn", site.profiles.linkedin],
+  ["X", site.profiles.x],
+  ["Instagram", site.profiles.instagram],
+  ["Discord", site.profiles.discord.url],
+] as const;
+---
+
+<Base
+  title={`About ${site.name} — ${site.jobTitle}, ${site.employer.name} · ${site.location.city}`}
+  description={`${site.name} is a ${site.jobTitle} at ${site.employer.name} in ${site.location.city}. Physics and engineering; ${venturesPhrase}.`}
+  path="/about"
+  relMe
+  graph={[page, person, ...ventures, breadcrumbs]}
+>
+  <main id="main" class="pg-page">
+
+    <PgNav path="about" active="about" />
+
+    <header class="pg-hero">
+      <p class="pg-hero-id">about · {site.jobTitle}, {site.employer.name} · {site.location.city}</p>
+      {site.headshot !== undefined && (
+        <img
+          class="pg-headshot"
+          src={site.headshot.src}
+          width={site.headshot.width}
+          height={site.headshot.height}
+          alt={site.headshot.alt}
+        />
+      )}
+      <h1>{site.name}</h1>
+      <p class="pg-hero-lede">{intro}</p>
+    </header>
+
+    <section class="pg-section" aria-labelledby="bio-h">
+      <div class="sec-hd">
+        <h2 id="bio-h">Ventures and history</h2>
+      </div>
+      <div class="pg-article-body">
+        {rest.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </section>
+
+    <section class="pg-section" aria-labelledby="career-h">
+      <div class="sec-hd">
+        <h2 id="career-h">Career</h2>
+        <div class="sec-meta">since {Math.min(...site.career.map((entry) => entry.start))}</div>
+      </div>
+      {site.career.map((entry) => (
+        <>
+          <a class="work" href={entry.url} target="_blank" rel="noopener noreferrer">
+            <span class="work-slug">{entry.name.toLowerCase()}</span>
+            <span class="work-role">{entry.role}</span>
+            <span class="work-year">{careerYears(entry)}</span>
+          </a>
+        </>
+      ))}
+    </section>
+
+    <section class="pg-section" aria-labelledby="elsewhere-h">
+      <div class="sec-hd">
+        <h2 id="elsewhere-h">Elsewhere</h2>
+        <div class="sec-meta">writing · <a href="/field-notes/">field notes →</a></div>
+      </div>
+      {elsewhere.map(([label, href]) => (
+        <>
+          <a class="work" href={href} target="_blank" rel="noopener me">
+            <span class="work-slug">{label.toLowerCase()}</span>
+            <span class="work-role">{href.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "")}</span>
+          </a>
+        </>
+      ))}
+      <a class="work" href={`mailto:${site.contacts.email}`} rel="me">
+        <span class="work-slug">email</span>
+        <span class="work-role">{site.contacts.email}</span>
+      </a>
+    </section>
+
+    <PgFooter />
+
+  <Palette />
+  </main>
+</Base>
