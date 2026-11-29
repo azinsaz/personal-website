@@ -1,6 +1,7 @@
-// Generated /sitemap.xml: every page but the 404, each with the date its content last changed.
+// Generated /sitemap.xml: every page but the 404 and posts canonical elsewhere, each with the date its content
+// last changed.
 // A post: updated ?? date. A simulation: its `updated`. An index: its newest child. Home: the later of
-// site.updated and the newest post. scripts/check-dist.ts checks the <loc> set equals the built pages.
+// site.updated and the newest post. scripts/check-dist.ts checks the <loc> set equals the built pages it expects.
 import type { APIRoute } from "astro";
 import { site } from "../data/site";
 import { simHref, simulations } from "../data/simulations";
@@ -8,15 +9,23 @@ import { getPosts, latest, postHref } from "../lib/posts";
 
 export const GET: APIRoute = async () => {
   const posts = await getPosts();
-  const postEntries = posts.map((post) => ({
-    path: postHref(post),
-    lastmod: post.data.updated ?? post.data.date,
-  }));
+  // A post first published elsewhere (canonical on another site) belongs in that site's sitemap, not here.
+  const postEntries = posts
+    .filter(
+      (post) =>
+        post.data.canonical === undefined ||
+        new URL(post.data.canonical).origin === site.origin,
+    )
+    .map((post) => ({
+      path: postHref(post),
+      lastmod: post.data.updated ?? post.data.date,
+    }));
   const simEntries = simulations.map((sim) => ({
     path: simHref(sim.slug),
     lastmod: sim.updated,
   }));
-  const postDates = postEntries.map((entry) => entry.lastmod);
+  // The indexes list every post, so every post dates them.
+  const postDates = posts.map((post) => post.data.updated ?? post.data.date);
   const entries = [
     { path: "/", lastmod: latest([site.updated, ...postDates]) },
     { path: "/field-notes/", lastmod: latest(postDates) },

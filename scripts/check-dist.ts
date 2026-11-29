@@ -149,6 +149,8 @@ const idsOf = new Map(
 );
 
 let references = 0;
+// Pages whose canonical is on another site (posts first published elsewhere): left out of the sitemap.
+const offSitePages = new Set<string>();
 // og:image of each post page, to check that every post has its own card.
 const postImages = new Map<string, string>();
 // Fragments are checked for href/src links only: JSON-LD @id IRIs such as https://alizinsaz.com/#person are identifiers, not anchors.
@@ -226,6 +228,7 @@ for (const [file, root] of pages) {
       URL.canParse(canonical) &&
       new URL(canonical).protocol === "https:" &&
       new URL(canonical).origin !== ORIGIN;
+    if (offSite) offSitePages.add(pageUrl);
     if (canonicals.length !== 1)
       fail(`${file}: expected exactly 1 canonical, found ${canonicals.length}`);
     else if (canonical !== pageUrl && !offSite)
@@ -418,13 +421,17 @@ for (const entry of sitemap) {
 const pageUrls = new Set(
   htmlFiles
     .filter((file) => file !== "404.html")
-    .map((file) => ORIGIN + urlOf(file)),
+    .map((file) => ORIGIN + urlOf(file))
+    .filter((url) => !offSitePages.has(url)),
 );
 for (const url of pageUrls)
   if (!locs.has(url)) fail(`sitemap.xml: missing page ${url}`);
-for (const loc of locs)
-  if (!pageUrls.has(loc))
+for (const loc of locs) {
+  if (offSitePages.has(loc))
+    fail(`sitemap.xml: ${loc} has an off-site canonical; leave it out`);
+  else if (!pageUrls.has(loc))
     fail(`sitemap.xml: ${loc} is not an HTML page in dist`);
+}
 
 const feed = readXml("feed.xml", readFileSync(join(DIST, "feed.xml"), "utf8"));
 const rss = isRecord(feed) ? feed["rss"] : undefined;
