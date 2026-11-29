@@ -29,7 +29,7 @@
   --fg:     var(--photon);
   --fg-2:   var(--starlight);
   --fg-3:   var(--moonlight);
-  --fg-4:   var(--cmb);
+  --fg-4:   var(--moonlight);  /* text: --cmb is decoration only, so the old faint text tier now matches --fg-3 */
 
   /* Accent — saturated amber (active, pending, warning) */
   --accent:      #ff8a3c;
@@ -88,7 +88,7 @@ html {
   color-scheme: dark;
 }
 body {
-  background: var(--bg);
+  /* No background of its own: html paints --bg, so the body::after vignette (z-index -1) shows above it, under content. */
   color: var(--fg);
   font-family: var(--font-ui);
   font-size: 16px;
