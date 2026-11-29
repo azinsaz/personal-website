@@ -4,7 +4,7 @@
 
 ## Checklist
 
-- [ ] `npm run build` and `npm run probe:local` green (CI runs both)
+- [ ] `npm run build`, `npm run probe:local` and `npm run test:publish` green (CI runs all three)
 - [ ] After merge and deploy: `node scripts/probe.ts https://alizinsaz.com`
 
 ## New post (delete if not a post)

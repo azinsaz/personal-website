@@ -24,7 +24,8 @@ src/
                             og/<slug>.png, favicon.ico and favicon-{96,144}.png
 public/                   — copied as-is: css/, js/, fonts, images, robots.txt, _headers
 scripts/                  — check-dist.ts (post-build checks), probe.ts, probe-local.ts,
-                            published-urls.txt (slugs that must never break)
+                            test-publish.ts, published-urls.txt (slugs that must never break)
+tests/fixtures/publish/   — the post and image test-publish.ts copies in
 dist/                     — build output, the only deployed directory (gitignored)
 ```
 
@@ -163,6 +164,9 @@ npm run validate     # astro sync + astro check: frontmatter schema and type err
 npm run build        # astro check + astro build + scripts/check-dist.ts → dist/
 npm run preview      # wrangler dev: serves dist/ with Cloudflare's clean-URL rules (build first)
 npm run probe:local  # wrangler dev + scripts/probe.ts against it (build first)
+npm run test:publish # builds with the fixture post in tests/fixtures/publish/ copied in and checks it
+                     # reaches every surface, then that a φ title without og_image fails; removes the
+                     # copies (dist/ keeps the fixture: build again before probe:local or deploying)
 ```
 
 Body rules (raw HTML, future dates, employer clearance, related slugs and count, rate limit, share
@@ -182,8 +186,8 @@ A rejected ping (non-2xx other than 202) exits non-zero, which fails the deploy 
 deploy already succeeded. Use `... && (node scripts/indexnow.ts || true)` to ignore ping failures,
 at the cost of not noticing them.
 
-A failing build blocks the deploy. CI (`.github/workflows/ci.yml`) runs build and probe:local
-on every PR and on `main`.
+A failing build blocks the deploy. CI (`.github/workflows/ci.yml`) runs build, probe:local and
+test:publish on every PR and on `main`.
 
 ## Design notes
 

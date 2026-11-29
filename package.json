@@ -7,6 +7,7 @@
     "preview": "wrangler dev",
     "probe:local": "node scripts/probe-local.ts",
     "viewport": "node scripts/viewport-check.ts",
+    "test:publish": "node scripts/test-publish.ts",
     "validate": "astro sync && astro check"
   },
   "dependencies": {
