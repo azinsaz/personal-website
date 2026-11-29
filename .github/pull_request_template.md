@@ -14,7 +14,7 @@ Before merge:
 - [ ] Frontmatter reviewed: `status: published`, `reviewed_by`, `reviewed_at`, `ai_assistance`, `date` not in the future
 - [ ] Employer cleared: `employer_cleared: true` if it mentions Rescale (and nothing confidential)
 - [ ] Related links: at least 2 `related` + `sims` in total, slugs resolve
-- [ ] Added the path to `scripts/published-urls.txt`
+- [ ] Added the path to `scripts/published-urls.txt` (required): the one deliberate hand edit per post, the slug-immutability contract
 
 Distribution, in order, after the deploy is live:
 

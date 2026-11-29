@@ -6,6 +6,7 @@
 /
 /field-notes/
 /simulations/
+/about
 /field-notes/rocks-that-think
 /field-notes/game-theory-os
 /field-notes/stardust-state-machines
