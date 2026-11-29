@@ -54,6 +54,30 @@ for (const path of pages) {
   check(res.status === 200, `${path}: expected 200, got ${res.status}`);
 }
 
+// Files crawlers and feed readers fetch directly: 200 with a matching media type. Each sitemap post has a card.
+const assets: [string, RegExp][] = [
+  ["/favicon.ico", /^image\/(x-icon|vnd\.microsoft\.icon)/],
+  ["/favicon-96.png", /^image\/png/],
+  ["/favicon-144.png", /^image\/png/],
+  ["/feed.xml", /xml/],
+  ["/robots.txt", /^text\/plain/],
+  ...sitemapPaths
+    .filter((path) => /^\/field-notes\/[^/]+$/.test(path))
+    .map((path): [string, RegExp] => [
+      `/og/${path.slice("/field-notes/".length)}.png`,
+      /^image\/png/,
+    ]),
+];
+for (const [path, type] of assets) {
+  const res = await get(path);
+  const contentType = res.headers.get("content-type") ?? "";
+  check(res.status === 200, `${path}: expected 200, got ${res.status}`);
+  check(
+    type.test(contentType),
+    `${path}: unexpected Content-Type "${contentType}"`,
+  );
+}
+
 for (const [from, to] of [
   ["/field-notes/rocks-that-think.html", "/field-notes/rocks-that-think"],
 ] as const) {
@@ -88,5 +112,5 @@ if (failures.length) {
   process.exit(1);
 }
 console.log(
-  `probe OK: ${privatePaths.length} 404s, ${pages.size} pages, redirect, headers`,
+  `probe OK: ${privatePaths.length} 404s, ${pages.size} pages, ${assets.length} assets, redirect, headers`,
 );
