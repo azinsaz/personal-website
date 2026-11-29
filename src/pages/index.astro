@@ -1,46 +1,17 @@
 ---
 // Home: hero terminal, then Career, Living equations, Field notes and beliefs rendered at build time from
 // site.ts, simulations.ts and the collection. public/js adds the terminal, kernel log, demos and ⌘K palette.
-import type { Person, WebSite } from "schema-dts";
+import type { WebSite } from "schema-dts";
 import Palette from "../components/Palette.astro";
 import { careerYears, site } from "../data/site";
 import { simulations } from "../data/simulations";
 import Base from "../layouts/Base.astro";
+import { person, ventures } from "../lib/entity";
 import { getPosts, monthLabel, postHref } from "../lib/posts";
 
 const posts = await getPosts();
 const role = `${site.jobTitle} at ${site.employer.name}`;
 
-const person: Person = {
-  "@type": "Person",
-  "@id": `${site.origin}/#person`,
-  name: site.name,
-  givenName: "Ali",
-  familyName: "Zinsaz",
-  url: `${site.origin}/`,
-  image: `${site.origin}${site.ogImage}`,
-  description: `${role}, based in ${site.location.city}. Physics-and-engineering builder; co-founder & CTO of ProPilot, founder of Eigen FinTech. Writes essays on philosophy, AI, physics, and cosmology.`,
-  jobTitle: site.jobTitle,
-  email: site.contacts.email,
-  homeLocation: { "@type": "Place", name: site.location.full },
-  // The employer and the current ventures.
-  worksFor: site.career
-    .filter((entry) => entry.end === undefined)
-    .map((entry) => ({
-      "@type": "Organization",
-      name: entry.name,
-      url: entry.url,
-    })),
-  knowsAbout: site.knowsAbout,
-  knowsLanguage: ["en", "fa"],
-  sameAs: [
-    site.profiles.github,
-    site.profiles.gitlab,
-    site.profiles.x,
-    site.profiles.linkedin,
-    site.profiles.instagram,
-  ],
-};
 const website: WebSite = {
   "@type": "WebSite",
   "@id": `${site.origin}/#website`,
@@ -61,7 +32,7 @@ const website: WebSite = {
   ogTitle={`${site.name} — in ${site.location.city}, of the universe`}
   alternates
   relMe
-  graph={[person, website]}
+  graph={[person, ...ventures, website]}
 >
 
   <div class="page">
@@ -129,7 +100,7 @@ const website: WebSite = {
 
         <!-- Hero -->
         <section class="hero" id="top">
-          <p class="hero-id">a brief arrangement of stardust · presently coherent</p>
+          <p class="hero-id">{site.name} · {site.jobTitle}, {site.employer.name} · {site.location.city}</p>
           <h1 class="hero-h">
             I build things <span class="ac">worth making</span>,
             and wonder about things <span class="ac">worth knowing</span>.
