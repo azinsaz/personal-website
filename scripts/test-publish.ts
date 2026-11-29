@@ -4,8 +4,8 @@
 //   2. The fixture post (tests/fixtures/publish/) and its image are copied into the site, the full build runs (astro
 //      check, astro build, check-dist), and the post must be on every surface: its page, the home list, /field-notes/,
 //      the sitemap, the feed, llms.txt, llms-full.txt, /js/data.js and its .md.
-// The copied files are always removed (also on Ctrl-C), so the working tree ends as it started. dist/ is left built
-// WITH the fixture: run `npm run build` again before probing or deploying.
+// Both builds go to their own output dir (OUT), never dist/, so a deploy of dist/ can never ship the fixture. The copied
+// files and OUT are always removed (also on Ctrl-C), so the working tree and dist/ end as they started.
 import { spawn } from "node:child_process";
 import {
   copyFileSync,
@@ -24,6 +24,8 @@ const IMAGES = "public/images";
 const IMAGE = `${IMAGES}/${SLUG}.png`;
 const ORIGIN = "https://alizinsaz.com";
 const UNDRAWABLE_TITLE = "Fixture: why φ breaks the card";
+// Build output of this test (gitignored), inside the project so the prerender chunks resolve node_modules.
+const OUT = ".test-publish-dist";
 
 // Never overwrite (and then delete) a real file.
 for (const path of [POST, IMAGE])
@@ -36,6 +38,7 @@ const cleanup = (): void => {
   rmSync(POST, { force: true });
   rmSync(IMAGE, { force: true });
   if (createdImages && existsSync(IMAGES)) rmdirSync(IMAGES);
+  rmSync(OUT, { recursive: true, force: true });
 };
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {
@@ -44,23 +47,38 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
   });
 }
 
-const build = (): Promise<{ code: number | null; output: string }> =>
+const run = (
+  command: string,
+  args: readonly string[],
+): Promise<{ code: number | null; output: string }> =>
   new Promise((resolve, reject) => {
-    const child = spawn("npm", ["run", "build"], {
-      stdio: ["ignore", "pipe", "pipe"],
-    });
+    const child = spawn(command, args, { stdio: ["ignore", "pipe", "pipe"] });
     let output = "";
     child.stdout.on("data", (chunk: Buffer) => (output += chunk.toString()));
     child.stderr.on("data", (chunk: Buffer) => (output += chunk.toString()));
     child.once("error", reject);
     child.once("close", (code) => resolve({ code, output }));
   });
+// `npm run build` (astro check && astro build && check-dist), with OUT as the output dir instead of dist/.
+const build = async (): Promise<{ code: number | null; output: string }> => {
+  let output = "";
+  for (const [command, ...args] of [
+    ["node_modules/.bin/astro", "check"],
+    ["node_modules/.bin/astro", "build", "--outDir", OUT],
+    [process.execPath, "scripts/check-dist.ts", OUT],
+  ] as const) {
+    const step = await run(command, args);
+    output += step.output;
+    if (step.code !== 0) return { code: step.code, output };
+  }
+  return { code: 0, output };
+};
 const tail = (output: string): string =>
   output.trimEnd().split("\n").slice(-40).join("\n");
 
 const failures: string[] = [];
 const expectIn = (file: string, ...needles: string[]): void => {
-  const path = `dist/${file}`;
+  const path = `${OUT}/${file}`;
   if (!existsSync(path)) {
     failures.push(`${path}: missing`);
     return;
@@ -74,6 +92,7 @@ const source = readFileSync(`${FIXTURE}/${SLUG}.md`, "utf8");
 const title = /^title: "(.+)"$/m.exec(source)?.[1];
 if (title === undefined)
   throw new Error(`${FIXTURE}/${SLUG}.md: no quoted title line`);
+rmSync(OUT, { recursive: true, force: true }); // left over from a killed run
 try {
   // 1. Undrawable title, no og_image: the build must fail with the share-card error for this file.
   const undrawable = source
@@ -134,11 +153,11 @@ try {
       `](${ORIGIN}/images/${SLUG}.png)`,
       "_Edited with AI assistance",
     );
-    if (!existsSync(`dist/images/${SLUG}.png`))
-      failures.push(`dist/images/${SLUG}.png: missing`);
-    if (existsSync(`dist/og/${SLUG}.png`))
+    if (!existsSync(`${OUT}/images/${SLUG}.png`))
+      failures.push(`${OUT}/images/${SLUG}.png: missing`);
+    if (existsSync(`${OUT}/og/${SLUG}.png`))
       failures.push(
-        `dist/og/${SLUG}.png: generated, but the post sets og_image`,
+        `${OUT}/og/${SLUG}.png: generated, but the post sets og_image`,
       );
   }
 } finally {
@@ -152,6 +171,6 @@ if (failures.length > 0) {
   process.exitCode = 1;
 } else {
   console.log(
-    `test:publish OK: ${SLUG} built and is on its page, the home list, /field-notes/, sitemap, feed, llms.txt, llms-full.txt, data.js and .md (dist/ now includes the fixture; rebuild before probing or deploying)`,
+    `test:publish OK: ${SLUG} built and is on its page, the home list, /field-notes/, sitemap, feed, llms.txt, llms-full.txt, data.js and .md (built in ${OUT}/, now removed; dist/ untouched)`,
   );
 }

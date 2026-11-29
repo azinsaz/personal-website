@@ -170,8 +170,8 @@ npm run build        # astro check + astro build + scripts/check-dist.ts → dis
 npm run preview      # wrangler dev: serves dist/ with Cloudflare's clean-URL rules (build first)
 npm run probe:local  # wrangler dev + scripts/probe.ts against it (build first)
 npm run test:publish # builds with the fixture post in tests/fixtures/publish/ copied in and checks it
-                     # reaches every surface, then that a φ title without og_image fails; removes the
-                     # copies (dist/ keeps the fixture: build again before probe:local or deploying)
+                     # reaches every surface, then that a φ title without og_image fails; builds into
+                     # .test-publish-dist/ (removed after), never dist/, and removes the copies
 ```
 
 Body rules (raw HTML, future dates, employer clearance, related slugs and count, rate limit, share
@@ -191,8 +191,8 @@ A rejected ping (non-2xx other than 202) exits non-zero, which fails the deploy 
 deploy already succeeded. Use `... && (node scripts/indexnow.ts || true)` to ignore ping failures,
 at the cost of not noticing them.
 
-A failing build blocks the deploy. CI (`.github/workflows/ci.yml`) runs build, probe:local and
-test:publish on every PR and on `main`.
+A failing build blocks the deploy. CI (`.github/workflows/ci.yml`) runs build, test:publish and
+probe:local on every PR and on `main`.
 
 ## Design notes
 

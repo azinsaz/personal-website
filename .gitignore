@@ -4,6 +4,7 @@ Thumbs.db
 .idea/
 .gstack/
 dist/
+.test-publish-dist/
 .astro/
 node_modules/
 .wrangler/

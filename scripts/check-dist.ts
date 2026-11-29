@@ -1,11 +1,12 @@
 // Post-build checks on dist/ (run by `npm run build`). Exits non-zero listing every failure.
+// Usage: node scripts/check-dist.ts [outDir]; outDir defaults to dist (test-publish.ts checks its own build dir).
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, sep } from "node:path";
 import { XMLParser } from "fast-xml-parser";
 import { SyntaxValidator } from "fast-xml-validator";
 import { parse, type HTMLElement } from "node-html-parser";
 
-const DIST = "dist";
+const DIST = process.argv[2] ?? "dist";
 const ORIGIN = "https://alizinsaz.com";
 // @id of the Blog node on /field-notes/, which every post's BlogPosting isPartOf.
 const BLOG_ID = `${ORIGIN}/field-notes/#blog`;
@@ -88,11 +89,11 @@ const rasterSizes = (
 for (const entry of readdirSync(DIST)) {
   if (entry === "_astro") {
     fail(
-      "dist/_astro: Astro bundled a script or style; serve public/js and public/css via <script is:inline src> / plain <link>",
+      `${DIST}/_astro: Astro bundled a script or style; serve public/js and public/css via <script is:inline src> / plain <link>`,
     );
   } else if (!TOP_LEVEL.has(entry)) {
     fail(
-      `dist/${entry}: not on the top-level allow-list in scripts/check-dist.ts`,
+      `${DIST}/${entry}: not on the top-level allow-list in scripts/check-dist.ts`,
     );
   }
 }
