@@ -1,6 +1,6 @@
 // Generated /js/data.js: the classic-script globals DATA and PALETTE_GROUPS that public/js/*.js read,
 // built from site.ts and the field-notes collection. DATA holds what the terminal, kernel log and ⌘K palette
-// show; each essay and project also carries its link. The home page's lists are rendered by src/pages/index.astro.
+// show. The home page's lists are rendered by src/pages/index.astro.
 import type { APIRoute } from "astro";
 import { careerYears, site } from "../../data/site";
 import { simulations } from "../../data/simulations";
@@ -16,7 +16,6 @@ export const GET: APIRoute = async () => {
     date: monthLabel(post.data.date),
     title: post.data.title,
     tag: post.data.tags[0],
-    href: postHref(post),
   }));
   const projects = site.career.map((entry) => ({
     slug: entry.name.toLowerCase(),
