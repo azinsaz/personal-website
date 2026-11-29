@@ -42,7 +42,7 @@ const TOP_LEVEL = new Set([
   "site.webmanifest",
   "sitemap.xml",
 ]);
-const TEXT_EXTENSIONS = new Set([".html", ".xml", ".txt", ".webmanifest"]);
+const TEXT_EXTENSIONS = new Set([".html", ".xml", ".txt", ".md", ".webmanifest"]);
 
 const failures = new Set<string>();
 const fail = (msg: string): void => {
@@ -403,7 +403,7 @@ for (const [file, root] of pages) {
   }
 }
 
-// ── Absolute alizinsaz.com URLs in every text file (JSON-LD, meta, feed, llms, robots, manifest) ──
+// ── Absolute alizinsaz.com URLs in every text file (JSON-LD, meta, feed, llms, post .md, robots, manifest) ──
 // HTML and XML escape quotes and brackets in text and attribute values (feed.xml's content:encoded is escaped HTML), so
 // those files are swept decoded, where `"`, `<` and `>` end a URL again. One pass decodes one level, as a parser does
 // (`&amp;quot;` becomes `&quot;`). `&` also ends a URL: decoded content:encoded HTML may still hold its own `&amp;`.

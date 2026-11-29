@@ -12,6 +12,8 @@ export type Post = CollectionEntry<"field-notes">;
 const RAW_HTML = /<\/?[A-Za-z][A-Za-z0-9-]*(?:\s[^>]*)?\/?>|<!--/;
 // Code is the one place markup is legitimate text.
 const CODE = /```[\s\S]*?```|`[^`\n]*`/g;
+// A site-relative Markdown link or image target ("](/…"), or code, which is left alone.
+const SITE_LINK = new RegExp(`(${CODE.source})|\\]\\(/(?!/)`, "g");
 
 export const postHref = (post: Post): string => `/field-notes/${post.id}`;
 
@@ -162,19 +164,33 @@ export const blogPostingOf = (post: Post) => {
   } as const satisfies BlogPosting;
 };
 
-// The post as Markdown for LLM ingestion: heading, one metadata line, the lede as a blockquote, then the body.
+// The visible AI-disclosure line (PRD-02), on the post page and in its Markdown; none when ai_assistance is "none".
+export const disclosureOf = (post: Post): string | undefined => {
+  const { ai_assistance, author } = post.data;
+  if (ai_assistance === "none") return undefined;
+  return ai_assistance === "editing"
+    ? `Edited with AI assistance; written and reviewed by ${author}.`
+    : `Drafted with AI assistance; edited and reviewed by ${author}.`;
+};
+
+// The post as Markdown for LLM ingestion: heading, one metadata line, the lede as a blockquote, the body with
+// site-relative links made absolute (it is read away from the site), then the AI-disclosure line if any.
 // The per-post /field-notes/<slug>.md and each entry of /llms-full.txt are this text.
 export const markdownOf = (post: Post): string => {
   const { data } = post;
   if (post.body === undefined)
     throw new Error(`${post.id}: body was not retained`);
   const tags = data.tags.map((tag) => `#${tag}`).join(" ");
+  const body = post.body
+    .trim()
+    .replace(SITE_LINK, (_, code: string | undefined) => code ?? `](${site.origin}/`);
+  const disclosure = disclosureOf(post);
   return `# ${data.shortTitle ?? data.title}
 
 **Author:** ${data.author} · **Published:** ${monthLabel(data.date)} · **${data.tags.length === 1 ? "Tag" : "Tags"}:** ${tags} · **URL:** ${site.origin}${postHref(post)}
 
 > ${data.lede}
 
-${post.body.trim()}
-`;
+${body}
+${disclosure === undefined ? "" : `\n_${disclosure}_\n`}`;
 };

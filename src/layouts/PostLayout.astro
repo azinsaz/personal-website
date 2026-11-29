@@ -10,6 +10,7 @@ import {
   blogPostingOf,
   bodyHtml,
   dayLabel,
+  disclosureOf,
   monthLabel,
   ogImageOf,
   postHref,
@@ -30,6 +31,7 @@ const { data } = post;
 const path = postHref(post);
 const url = new URL(path, site.origin).href;
 const ogImage = ogImageOf(post);
+const disclosure = disclosureOf(post);
 const sims = data.sims.map((slug) => {
   const sim = simulations.find((entry) => entry.slug === slug);
   if (sim === undefined) throw new Error(`${post.id}: sim "${slug}" is not in src/data/simulations.ts`);
@@ -107,11 +109,9 @@ const breadcrumbs: BreadcrumbList = {
       <div class="pg-article-body">
         <slot />
       </div>
-      {data.ai_assistance !== "none" && (
+      {disclosure !== undefined && (
         <p class="pg-article-disclosure">
-          {data.ai_assistance === "editing"
-            ? `Edited with AI assistance; written and reviewed by ${data.author}.`
-            : `Drafted with AI assistance; edited and reviewed by ${data.author}.`}
+          {disclosure}
         </p>
       )}
     </article>
