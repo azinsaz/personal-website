@@ -17,6 +17,11 @@ const ventureEntries: readonly CareerEntry[] = site.career.filter(
 export const venturesPhrase = ventureEntries
   .map((entry) => `${entry.role} of ${entry.name}`)
   .join(", ");
+// Shorter, each role's first title only ("co-founder of ProPilot, founder of Eigen FinTech"): for the home meta
+// description, which check-dist holds to 160 characters.
+export const venturesShortPhrase = ventureEntries
+  .map((entry) => `${entry.role.replace(/ & .*$/, "")} of ${entry.name}`)
+  .join(", ");
 const past = site.career.filter((entry) => entry.end !== undefined);
 
 export const ventures: Organization[] = ventureEntries.map((entry) => ({

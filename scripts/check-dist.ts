@@ -249,6 +249,17 @@ for (const [file, root] of pages) {
     }
   }
 
+  // Every page's meta description is 50–160 characters: search results cut longer ones. (Posts' 110–160 is in the
+  // schema; this guards every page.)
+  const descriptions = root
+    .querySelectorAll('meta[name="description"]')
+    .map((el) => [...(el.getAttribute("content") ?? "")].length);
+  const [descriptionLength] = descriptions;
+  if (descriptions.length !== 1 || descriptionLength === undefined)
+    fail(`${file}: expected 1 <meta name="description">, found ${descriptions.length}`);
+  else if (descriptionLength < 50 || descriptionLength > 160)
+    fail(`${file}: meta description is ${descriptionLength} characters; it must be 50–160`);
+
   // Share image: a PNG in dist whose pixels match og:image:width/height, also the Twitter image. Each post has
   // its own 1200×630 card.
   const metaContent = (selector: string): string | undefined =>
