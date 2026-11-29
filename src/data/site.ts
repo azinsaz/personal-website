@@ -91,7 +91,7 @@ export const site: {
   employer: CareerEntry;
   location: typeof location;
   profiles: Record<
-    "github" | "gitlab" | "x" | "linkedin" | "instagram",
+    "github" | "gitlab" | "x" | "linkedin" | "instagram" | "discord",
     string
   >;
   career: readonly CareerEntry[];
@@ -110,13 +110,14 @@ export const site: {
   jobTitle: "Senior AI Engineer",
   employer: rescale,
   location,
-  // Insertion order is the JSON-LD sameAs order.
+  // All are rel=me links in the home footer. All but Discord are the Person's JSON-LD sameAs, in this order.
   profiles: {
     github: "https://github.com/azinsaz",
     gitlab: "https://gitlab.com/azinsaz",
     x: "https://x.com/azinsaz",
     linkedin: "https://www.linkedin.com/in/ali-zinsaz/",
     instagram: "https://www.instagram.com/ali_zinsaz",
+    discord: "https://discord.com/users/azinsaz",
   },
   career,
   contacts: {

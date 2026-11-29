@@ -1,6 +1,6 @@
 /* ─────────────────────────────────────────────────────
    app.js — init, global keyboard, clock,
-   scroll-tied sidebar messages, below-fold rendering
+   scroll-tied sidebar messages
 ───────────────────────────────────────────────────── */
 
 (function () {
@@ -48,29 +48,6 @@
     render();
     setInterval(render, 1000);
   })();
-
-  /* ── Below-fold rendering ──────────────────────── */
-  document.getElementById("below-essays").innerHTML = DATA.essays
-    .map(
-      (e) => `
-      <a class="essay" href="/${e.href || "field-notes/"}">
-        <span class="essay-d">${e.date}</span>
-        <span class="essay-t">${e.title}</span>
-        <span class="essay-tag">#${e.tag}</span>
-      </a>`,
-    )
-    .join("");
-
-  document.getElementById("below-work").innerHTML = DATA.projects
-    .map(
-      (p) => `
-      <a class="work" href="${p.href || "#projects"}" ${p.external ? 'target="_blank" rel="noopener noreferrer"' : ""}>
-        <span class="work-slug">${p.slug}</span>
-        <span class="work-role">${p.role}</span>
-        <span class="work-year">${p.year}</span>
-      </a>`,
-    )
-    .join("");
 
   /* ── Scroll-tied sidebar messages ──────────────── */
   const fired = new Set();

@@ -27,21 +27,7 @@ type AllowedDiff =
   // The list container is still empty in dist HTML and filled in the browser from dist/js/data.js.
   | { kind: "client-rendered"; url: string; list: ListId; reason: string };
 
-const UNCHANGED_PAGE =
-  "public/ still serves the pre-migration page, whose script fills this list in the browser from js/data.js";
 const ALLOWED: readonly AllowedDiff[] = [
-  {
-    kind: "client-rendered",
-    url: "/",
-    list: "#below-work",
-    reason: UNCHANGED_PAGE,
-  },
-  {
-    kind: "client-rendered",
-    url: "/",
-    list: "#below-essays",
-    reason: UNCHANGED_PAGE,
-  },
   {
     kind: "replace",
     url: "/field-notes/joy-of-finding-out",
