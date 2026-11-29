@@ -18,6 +18,8 @@ export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // Quoted in YAML ("2026-04-01" or "2026-12-03T09:00:00-08:00"): unquoted YAML dates parse to Date objects and fail here.
 const isoDate = z.union([z.iso.date(), z.iso.datetime({ offset: true })]);
 const slug = z.string().regex(SLUG, "must be a kebab-case slug");
+const unique = (values: readonly string[]): boolean =>
+  new Set(values).size === values.length;
 
 const fieldNotes = defineCollection({
   // The id is the file name as written, so posts.ts can reject a non-kebab-case slug instead of silently slugifying it.
@@ -45,10 +47,7 @@ const fieldNotes = defineCollection({
       // The first tag is the primary one, shown where a list has room for a single tag.
       tags: z
         .tuple([z.enum(TAGS)], z.enum(TAGS))
-        .refine(
-          (tags) => new Set(tags).size === tags.length,
-          "tags must be unique",
-        ),
+        .refine(unique, "tags must be unique"),
       // Humans only, never an AI byline.
       author: z.literal("Ali Zinsaz"),
       reviewed_by: z.string().min(1).optional(),
@@ -56,9 +55,12 @@ const fieldNotes = defineCollection({
       ai_assistance: z.enum(["none", "editing", "drafting"]),
       // Must be true when the post mentions Rescale.
       employer_cleared: z.boolean().default(false),
-      related: z.array(slug).default([]),
-      // Slugs of src/data/simulations.ts.
-      sims: z.array(z.enum(simulations.map((sim) => sim.slug))).default([]),
+      // Slugs of other field notes, then of src/data/simulations.ts: the post's Related block, in this order.
+      related: z.array(slug).default([]).refine(unique, "related must be unique"),
+      sims: z
+        .array(z.enum(simulations.map((sim) => sim.slug)))
+        .default([])
+        .refine(unique, "sims must be unique"),
       // JSON-LD `mentions`.
       mentions: z
         .array(

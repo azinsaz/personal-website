@@ -1,26 +1,40 @@
 ---
-// A field note: today's .pg-article markup, prev/next by date (prev = newer), and its BlogPosting + BreadcrumbList graph.
+// A field note: today's .pg-article markup, a Related block from its `related` and `sims`, prev/next by date
+// (prev = newer), and its BlogPosting + BreadcrumbList graph.
 import type { BlogPosting, BreadcrumbList } from "schema-dts";
 import PgFooter from "../components/PgFooter.astro";
 import PgNav from "../components/PgNav.astro";
 import { site } from "../data/site";
+import { simHref, simulations } from "../data/simulations";
 import {
   blogPostingOf,
   bodyHtml,
   dayLabel,
+  monthLabel,
   ogImageOf,
   postHref,
   type Post,
 } from "../lib/posts";
 import Base from "./Base.astro";
 
-type Props = { post: Post; prev: Post | undefined; next: Post | undefined };
+type Props = {
+  post: Post;
+  prev: Post | undefined;
+  next: Post | undefined;
+  // The frontmatter `related` posts, in order.
+  related: readonly Post[];
+};
 
-const { post, prev, next } = Astro.props;
+const { post, prev, next, related } = Astro.props;
 const { data } = post;
 const path = postHref(post);
 const url = new URL(path, site.origin).href;
 const ogImage = ogImageOf(post);
+const sims = data.sims.map((slug) => {
+  const sim = simulations.find((entry) => entry.slug === slug);
+  if (sim === undefined) throw new Error(`${post.id}: sim "${slug}" is not in src/data/simulations.ts`);
+  return sim;
+});
 
 // Words a reader sees in the article: the lede and the rendered body, tags stripped.
 const wordCount = `${data.lede} ${bodyHtml(post).replace(/<[^>]*>/g, " ")}`
@@ -92,6 +106,33 @@ const breadcrumbs: BreadcrumbList = {
         <slot />
       </div>
     </article>
+
+    {(related.length > 0 || sims.length > 0) && (
+      <section class="pg-related" aria-labelledby="related-h">
+        <div class="sec-hd">
+          <h2 id="related-h">Related</h2>
+          <div class="sec-meta">keep reading</div>
+        </div>
+        {related.map((entry) => (
+          <>
+            <a class="essay" href={postHref(entry)}>
+              <span class="essay-d">{monthLabel(entry.data.date)}</span>
+              <span class="essay-t">{entry.data.title}</span>
+              <span class="essay-tag">#{entry.data.tags[0]}</span>
+            </a>
+          </>
+        ))}
+        {sims.map((sim) => (
+          <>
+            <a class="essay" href={simHref(sim.slug)}>
+              <span class="essay-d">simulation</span>
+              <span class="essay-t">{sim.title}</span>
+              <span class="essay-tag">{sim.eq}</span>
+            </a>
+          </>
+        ))}
+      </section>
+    )}
 
     <nav class="pg-article-nav" aria-label="post navigation">
       {prev === undefined ? (

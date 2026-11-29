@@ -12,6 +12,8 @@ author: "Ali Zinsaz"
 reviewed_by: "Ali Zinsaz"
 reviewed_at: "2026-04-26"
 ai_assistance: editing
+related: [weights-converging, algorithmic-anxiety]
+sims: [higgs]
 mentions:
   - type: Person
     name: "Erwin Schrödinger"

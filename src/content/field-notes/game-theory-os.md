@@ -12,6 +12,8 @@ author: "Ali Zinsaz"
 reviewed_by: "Ali Zinsaz"
 reviewed_at: "2026-06-17"
 ai_assistance: editing
+related: [algorithmic-anxiety, stardust-state-machines]
+sims: [lorenz]
 mentions:
   - type: Thing
     name: "game theory"

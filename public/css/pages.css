@@ -368,6 +368,11 @@
   margin: 2em 0 0.6em;
   letter-spacing: -0.005em;
 }
+/* Related field notes and simulations under a post: the home page's .sec-hd and .essay rows. */
+.pg-related {
+  max-width: 720px;
+  margin: var(--gap-xxl) auto 0;
+}
 .pg-article-nav {
   max-width: 720px;
   margin: var(--gap-xxl) auto 0;

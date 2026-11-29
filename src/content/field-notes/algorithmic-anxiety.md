@@ -13,6 +13,7 @@ author: "Ali Zinsaz"
 reviewed_by: "Ali Zinsaz"
 reviewed_at: "2026-04-26"
 ai_assistance: editing
+related: [weights-converging, game-theory-os]
 mentions:
   - type: Person
     name: "Søren Kierkegaard"

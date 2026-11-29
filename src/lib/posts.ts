@@ -57,9 +57,17 @@ export async function getPosts(): Promise<Post[]> {
         }
       }
     }
+    // PRD-03: every essay links at least two related pages (essays or simulations) beyond prev/next.
+    if (published && data.related.length + data.sims.length < 2) {
+      errors.push(
+        `${where}: a published post needs at least 2 related field notes or sims (related + sims)`,
+      );
+    }
     for (const slug of data.related) {
       const target = byId.get(slug);
-      if (target === undefined) {
+      if (slug === post.id) {
+        errors.push(`${where}: related lists the post itself`);
+      } else if (target === undefined) {
         errors.push(`${where}: related "${slug}" is not a field note`);
       } else if (published && target.data.status !== "published") {
         errors.push(
