@@ -1,0 +1,25 @@
+---
+// Footer of the inner pages, in today's per-page variants (unified in Task 5): an optional label after the
+// name, and the chosen subset of links in this order.
+import { site } from "../data/site";
+
+type Link = "github" | "x" | "linkedin" | "mail";
+type Props = { label?: string; links: readonly Link[] };
+
+const { label, links } = Astro.props;
+---
+
+<footer class="pg-footer">
+  <span>{label === undefined ? site.name : `${site.name} · ${label}`}</span>
+  <nav class="pg-footer-links" aria-label="social">
+    {links.map((link) => (
+      <>
+        {link === "mail" ? (
+          <a href={`mailto:${site.contacts.email}`}>mail</a>
+        ) : (
+          <a href={site.profiles[link]} target="_blank" rel="noopener me">{link}</a>
+        )}
+      </>
+    ))}
+  </nav>
+</footer>

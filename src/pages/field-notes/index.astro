@@ -1,0 +1,119 @@
+---
+import type { Blog, BreadcrumbList } from "schema-dts";
+import Palette from "../../components/Palette.astro";
+import PgFooter from "../../components/PgFooter.astro";
+import PgNav from "../../components/PgNav.astro";
+import { site } from "../../data/site";
+import Base from "../../layouts/Base.astro";
+import { getPosts, monthLabel, postHref } from "../../lib/posts";
+
+const posts = await getPosts();
+// Filter buttons: every tag in use, in order of first appearance (newest post first).
+const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
+
+const blog: Blog = {
+  "@type": "Blog",
+  url: `${site.origin}/field-notes/`,
+  name: `Field Notes — ${site.name}`,
+  description:
+    "Essays on philosophy, AI, physics, cosmology, and the things I think about when I'm not building things.",
+  author: { "@type": "Person", name: site.name, url: `${site.origin}/` },
+};
+const breadcrumbs: BreadcrumbList = {
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: `${site.origin}/` },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "Field Notes",
+      item: `${site.origin}/field-notes/`,
+    },
+  ],
+};
+---
+
+<Base
+  title={`Field Notes — ${site.name}`}
+  description="Essays on philosophy, AI, physics, and cosmology. Working drafts of ideas I'm still figuring out — the things I think about when I'm not building."
+  path="/field-notes/"
+  alternates
+  graph={[blog, breadcrumbs]}
+>
+  <main id="main" class="pg-page">
+
+    <PgNav path="field-notes" active="field-notes" />
+
+    <header class="pg-hero">
+      <p class="pg-hero-id">essays · notes · half-formed thoughts</p>
+      <h1>Things I think about when I'm <span class="ac">not building</span>.</h1>
+      <p class="pg-hero-lede">
+        Writing is how I think. These essays are working drafts of ideas I'm still figuring out —
+        not finished positions, but honest attempts at clarity on things that resist it.
+        Philosophy, cosmology, AI, and the places they bleed into each other.
+      </p>
+    </header>
+
+    <nav class="fn-tag-filter" id="tag-filter" aria-label="filter by tag">
+      <button data-tag="all" class="fn-tag-btn is-active" aria-pressed="true">all</button>
+      {tags.map((tag) => (
+        <>
+          <button data-tag={tag} class="fn-tag-btn" aria-pressed="false">#{tag}</button>
+        </>
+      ))}
+    </nav>
+
+    <section class="pg-postlist" id="postlist" aria-label="essays">
+      {posts.map((post) => (
+        <>
+          <a class="pg-postcard" href={postHref(post)} data-tag={post.data.tags.join(" ")}>
+            <div class="pg-postcard-meta">
+              <time datetime={post.data.date}>{monthLabel(post.data.date)}</time>
+              {post.data.tags.map((tag) => (
+                <>
+                  <span class="tag">#{tag}</span>
+                </>
+              ))}
+            </div>
+            <h2 class="pg-postcard-h">{post.data.title}</h2>
+            <p class="pg-postcard-excerpt">{post.data.summary}</p>
+            <span class="pg-postcard-arrow">read →</span>
+          </a>
+        </>
+      ))}
+    </section>
+
+    <PgFooter label="field notes" links={["github", "x", "linkedin", "mail"]} />
+
+  <Palette />
+  </main>
+
+  <script is:inline>
+    (function () {
+      const list = document.getElementById('postlist');
+
+      // Tag filter; a card's data-tag lists its tags, space-separated.
+      const filter = document.getElementById('tag-filter');
+      const cards = () => list.querySelectorAll('.pg-postcard');
+      const applyTag = (tag) => {
+        cards().forEach(c => {
+          c.hidden = (tag !== 'all' && !c.dataset.tag.split(' ').includes(tag));
+        });
+        filter.querySelectorAll('button').forEach(b => {
+          const on = b.dataset.tag === tag;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        const next = (tag === 'all') ? '#all' : `#tag=${tag}`;
+        if (location.hash !== next) history.replaceState(null, '', next);
+      };
+      filter.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-tag]');
+        if (btn) applyTag(btn.dataset.tag);
+      });
+      // restore from hash
+      const m = location.hash.match(/^#tag=([\w-]+)/);
+      if (m) applyTag(m[1]);
+    })();
+  </script>
+</Base>

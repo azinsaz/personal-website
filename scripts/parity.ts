@@ -1,5 +1,5 @@
-// Migration parity: every URL in the pre-migration sitemap must render the same title, canonical,
-// body text and element structure from dist/ as it did at the baseline commit. Usage: npm run parity (after build)
+// Migration parity: every URL in the pre-migration sitemap must render the same title, meta description,
+// canonical, body text and element structure from dist/ as it did at the baseline commit. Usage: npm run parity (after build)
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -9,7 +9,7 @@ import { parse, type HTMLElement } from "node-html-parser";
 const BASELINE = "c508b62";
 const DIST = "dist";
 
-const FIELDS = ["title", "canonical", "text", "structure"] as const;
+const FIELDS = ["title", "description", "canonical", "text", "structure"] as const;
 type Field = (typeof FIELDS)[number];
 // Lists the baseline rendered only in the browser, from js/data.js.
 const LISTS = ["#below-work", "#below-essays", "#postlist"] as const;
@@ -43,10 +43,22 @@ const ALLOWED: readonly AllowedDiff[] = [
     reason: UNCHANGED_PAGE,
   },
   {
-    kind: "client-rendered",
-    url: "/field-notes/",
-    list: "#postlist",
-    reason: UNCHANGED_PAGE,
+    kind: "replace",
+    url: "/field-notes/joy-of-finding-out",
+    field: "title",
+    from: "The Joy of Finding Things Out — Ali Zinsaz",
+    to: "The Joy of Finding Things Out (and the burden of automating them) — Ali Zinsaz",
+    reason:
+      "<title> now uses the post's full title like every other post; the h1 keeps shortTitle",
+  },
+  {
+    kind: "replace",
+    url: "/field-notes/algorithmic-anxiety",
+    field: "description",
+    from: "leap of faith required to commit",
+    to: "leap of faith needed to commit",
+    reason:
+      "description trimmed from 162 to 160 chars to meet the 110–160 schema rule (metadata, not essay text)",
   },
 ];
 
@@ -198,6 +210,9 @@ const snapshot = (root: HTMLElement): Record<Field, string> => {
     title: (root.querySelector("title")?.text ?? "")
       .replace(/\s+/g, " ")
       .trim(),
+    description:
+      root.querySelector('meta[name="description"]')?.getAttribute("content") ??
+      "",
     canonical:
       root.querySelector('link[rel="canonical"]')?.getAttribute("href") ?? "",
     text: body.text.replace(/\s+/g, " ").trim(),
@@ -320,7 +335,7 @@ if (failures.length > 0) {
   process.exit(1);
 }
 console.log(
-  `parity OK: ${urls.length} URLs match ${BASELINE} (title, canonical, text, structure); ${used.size} allowed diffs:`,
+  `parity OK: ${urls.length} URLs match ${BASELINE} (${FIELDS.join(", ")}); ${used.size} allowed diffs:`,
 );
 for (const allowed of used) {
   const target = allowed.kind === "replace" ? allowed.field : allowed.list;

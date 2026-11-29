@@ -1,0 +1,59 @@
+---
+// Top nav of the inner pages, in today's two variants (unified in Task 5):
+// - a leaf page (post, simulation): breadcrumb links back to its section; no search button.
+// - a top-level page (index, 404): `path` ends the breadcrumb, `active` marks its world, plus the ⌘K search button.
+import { site } from "../data/site";
+
+type Section = "field-notes" | "simulations";
+type Props =
+  | { section: Section; slug: string }
+  | { path: string; active?: Section };
+
+const props = Astro.props;
+const active = "active" in props ? props.active : undefined;
+const activeClass = (section: Section): string | undefined =>
+  section === active ? "active" : undefined;
+const mail = `mailto:${site.contacts.email}`;
+---
+
+<nav class="pg-nav" aria-label="site navigation">
+  {"slug" in props ? (
+    <>
+      <div class="pg-breadcrumb">
+        <a href="/" class="pg-back" aria-label="home">←</a>
+        <span class="pb-host">ali</span><span class="pb-sep">@localhost</span>
+        <span class="pb-sep">~</span><span class="pb-sep">/</span>
+        <a href={`/${props.section}/`} style="color: var(--fg-3); text-decoration: none;">{props.section}</a>
+        <span class="pb-sep">/</span>
+        <span class="pb-path">{props.slug}</span>
+      </div>
+      <div class="pg-worlds" role="list">
+        <a href="/" role="listitem">~/home</a>
+        <a href="/field-notes/" role="listitem">~/field-notes</a>
+        <a href="/simulations/" role="listitem">~/simulations</a>
+        <a href={mail} role="listitem" class="pg-worlds-contact">~/contact</a>
+      </div>
+    </>
+  ) : (
+    <>
+      <div class="pg-breadcrumb">
+        <a href="/" class="pg-back" aria-label="home">←</a>
+        <span class="pb-host">ali</span><span class="pb-sep">@localhost</span>
+        <span class="pb-sep">~</span><span class="pb-sep">/</span><span class="pb-path">{props.path}</span>
+      </div>
+      <div class="pg-nav-right">
+        <div class="pg-worlds" role="list">
+          <a href="/" role="listitem">~/home</a>
+          <a href="/field-notes/" class={activeClass("field-notes")} role="listitem">~/field-notes</a>
+          <a href="/simulations/" class={activeClass("simulations")} role="listitem">~/simulations</a>
+          <a href={mail} role="listitem" class="pg-worlds-contact">~/contact</a>
+        </div>
+        <button class="topbar-search" id="top-search" aria-label="open search (⌘K)">
+          <span class="ts-glyph" aria-hidden="true">⌕</span>
+          <span class="ts-label">search everything…</span>
+          <span class="ts-key"><kbd aria-hidden="true">⌘</kbd><kbd aria-hidden="true">K</kbd></span>
+        </button>
+      </div>
+    </>
+  )}
+</nav>

@@ -1,0 +1,37 @@
+---
+// ⌘K palette overlay plus the scripts that drive it: the generated /js/data.js (DATA, PALETTE_GROUPS),
+// public/js/palette.js, and the search-button and keyboard wiring. Place it last inside <main>,
+// after the nav's #top-search button.
+---
+
+<!-- ⌘K palette -->
+<div class="palette-overlay" id="palette" role="dialog" aria-label="command palette" aria-modal="true">
+  <div class="palette">
+    <div class="palette-bar">
+      <span class="palette-dot" aria-hidden="true"></span>
+      <span class="palette-title">search · @azinsaz</span>
+      <span class="palette-esc">esc to close</span>
+    </div>
+    <div class="palette-input-wrap">
+      <input class="palette-input" id="palette-input" type="text" placeholder='try "free will", "kepler", or hit ↓' autocomplete="off" spellcheck="false" aria-label="search" />
+    </div>
+    <div class="palette-list" id="palette-list" role="listbox"></div>
+    <div class="palette-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navigate · <kbd class="ok">↵</kbd> open</span>
+      <span id="palette-count">0</span>
+    </div>
+  </div>
+</div>
+<script is:inline src="/js/data.js"></script>
+<script is:inline src="/js/palette.js"></script>
+<script is:inline>
+  document.getElementById("top-search").addEventListener("click", Palette.open);
+  document.addEventListener("keydown", function(e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault(); Palette.toggle();
+    }
+    if (e.key === "Escape" && document.getElementById("palette") && !document.getElementById("palette").hidden) {
+      Palette.close();
+    }
+  });
+</script>
