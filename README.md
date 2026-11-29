@@ -13,7 +13,7 @@ site/
 │   ├── layout.css     — page layout + components (sidebar, terminal, palette, below-fold)
 │   └── effects.css    — ambient glow, scanlines, keyframes
 └── js/
-    ├── data.js        — ALL content (edit this file to update the site)
+    ├── data.js        — generated at build time (src/pages/js/data.js.ts); not in the repo
     ├── sidebar.js     — boot + dmesg stream engine
     ├── terminal.js    — command interpreter + prompt + chip-type animation
     ├── palette.js     — ⌘K fuzzy-search palette
@@ -22,21 +22,13 @@ site/
 
 ## Editing content
 
-Almost everything you'd want to change lives in `js/data.js`:
+- **`src/data/site.ts`** — identity (name, job title, employer, location),
+  profiles, career, contact, beliefs, whoami, boot lines and quips
+- **`src/content/field-notes/<slug>.md`** — one Markdown file per essay; the
+  frontmatter schema is in `src/content.config.ts`, body rules in `src/lib/posts.ts`
 
-- **Identity** — name, location, observing-since year
-- **Contact** — update `mail`, `github`, `x`, `linkedin` with real handles
-- **whoami** — the key-value table shown when someone runs `whoami`
-- **projects**, **essays**, **beliefs** — lists rendered both in the terminal
-  and below the fold
-- **boot** — the kernel-style startup lines played in the sidebar on load
-- **quips** — random dmesg messages streamed after boot
-- **sectionMessages** — kernel messages logged when the reader scrolls into
-  writing / projects / beliefs below the fold
-
-The `paletteItems` array at the bottom is auto-built from essays + projects +
-a few curated pages/actions. Edit the bottom block there if you want new
-palette entries.
+`/js/data.js` (the `DATA` and `PALETTE_GROUPS` globals the terminal, sidebar and
+⌘K palette read) is generated from both by `src/pages/js/data.js.ts`.
 
 ## Terminal commands
 
