@@ -17,6 +17,9 @@ const TOP_LEVEL = new Set([
   "_redirects",
   "apple-touch-icon.png",
   "css",
+  "favicon-144.png",
+  "favicon-96.png",
+  "favicon.ico",
   "favicon.svg",
   "feed.xml",
   "field-notes",
@@ -43,6 +46,33 @@ const checkDate = (where: string, value: string): void => {
   const time = Date.parse(value);
   if (Number.isNaN(time)) fail(`${where}: unparseable date "${value}"`);
   else if (time > now) fail(`${where}: date "${value}" is in the future`);
+};
+
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+type Size = { width: number; height: number };
+const sizeLabel = ({ width, height }: Size): string => `${width}x${height}`;
+// Pixel size of a PNG (its IHDR chunk), or of every image in an ICO (its directory; 0 means 256);
+// undefined for any other file.
+const rasterSizes = (
+  file: string,
+): { type: "png" | "ico"; sizes: Size[] } | undefined => {
+  const data = readFileSync(join(DIST, file));
+  if (data.length >= 24 && data.subarray(0, 8).equals(PNG_SIGNATURE)) {
+    return {
+      type: "png",
+      sizes: [{ width: data.readUInt32BE(16), height: data.readUInt32BE(20) }],
+    };
+  }
+  if (data.length >= 6 && data.readUInt16LE(0) === 0 && data.readUInt16LE(2) === 1) {
+    return {
+      type: "ico",
+      sizes: Array.from({ length: data.readUInt16LE(4) }, (_, i) => ({
+        width: data.readUInt8(6 + 16 * i) || 256,
+        height: data.readUInt8(7 + 16 * i) || 256,
+      })),
+    };
+  }
+  return undefined;
 };
 
 // ── Allow-list ──
@@ -193,6 +223,24 @@ for (const [file, root] of pages) {
       );
     }
   }
+
+  // Raster icons: `sizes` matches the pixels, and Google Search (which ignores SVG) finds a square PNG or ICO
+  // image whose side is a multiple of 48. An unresolvable href is reported by the link check below.
+  let searchIcon = false;
+  for (const icon of root.querySelectorAll('link[rel="icon"]')) {
+    const href = icon.getAttribute("href") ?? "";
+    const resolved = resolvePath(new URL(href, pageUrl).pathname);
+    const raster = "file" in resolved ? rasterSizes(resolved.file) : undefined;
+    if (raster === undefined) continue;
+    const declared = (icon.getAttribute("sizes") ?? "").split(/\s+/).filter(Boolean).sort();
+    const actual = raster.sizes.map(sizeLabel).sort();
+    if (declared.join(" ") !== actual.join(" "))
+      fail(`${file}: icon ${href} declares sizes="${declared.join(" ")}" but has ${actual.join(" ")}`);
+    if (raster.sizes.some(({ width, height }) => width === height && width % 48 === 0))
+      searchIcon = true;
+  }
+  if (!searchIcon)
+    fail(`${file}: no PNG or ICO <link rel="icon"> with a square size that is a multiple of 48 px`);
 
   for (const el of root.querySelectorAll("[href], [src]")) {
     for (const attr of ["href", "src"]) {
