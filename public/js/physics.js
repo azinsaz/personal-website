@@ -743,6 +743,8 @@
 
     // APG tabs pattern, automatic activation: arrows move focus and select; Home/End jump to the ends.
     tabsEl.addEventListener("keydown", (e) => {
+      // Alt/Ctrl/Meta + arrow belong to the browser and OS (history, text and window navigation).
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
       const tabs = Array.from(tabsEl.children);
       const i = tabs.indexOf(document.activeElement);
       if (i < 0) return;
