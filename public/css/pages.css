@@ -91,6 +91,14 @@
   line-height: 1.18;
   margin-bottom: var(--gap-m);
 }
+/* Headshot on /about; only rendered once site.headshot is set. */
+.pg-headshot {
+  display: block;
+  max-width: 160px;
+  height: auto;
+  margin-bottom: var(--gap-m);
+  border: 1px solid var(--rule);
+}
 .pg-hero .ac { color: var(--accent-text); }
 .pg-hero-lede {
   font-family: var(--font-serif);
@@ -316,6 +324,17 @@
   letter-spacing: 0.02em;
 }
 .pg-article-meta .tag { color: var(--accent-text); }
+.pg-article-meta a { color: var(--fg-3); text-decoration: none; transition: color 0.15s; }
+.pg-article-meta a:hover { color: var(--accent-text); }
+.pg-article-disclosure {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--fg-4);
+  margin-top: var(--gap-xl);
+  padding-top: var(--gap-m);
+  border-top: 1px solid var(--rule);
+  letter-spacing: 0.02em;
+}
 .pg-article-h1 {
   font-family: var(--font-display);
   font-size: clamp(2rem, 4.5vw, 2.8rem);

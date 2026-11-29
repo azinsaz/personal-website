@@ -7,11 +7,11 @@ import { site } from "../data/site";
 type Section = "field-notes" | "simulations";
 type Props =
   | { section: Section; slug: string }
-  | { path: string; active?: Section };
+  | { path: string; active?: Section | "about" };
 
 const props = Astro.props;
 const active = "active" in props ? props.active : undefined;
-const activeClass = (section: Section): string | undefined =>
+const activeClass = (section: Section | "about"): string | undefined =>
   section === active ? "active" : undefined;
 const mail = `mailto:${site.contacts.email}`;
 ---
@@ -31,6 +31,7 @@ const mail = `mailto:${site.contacts.email}`;
         <a href="/" role="listitem">~/home</a>
         <a href="/field-notes/" role="listitem">~/field-notes</a>
         <a href="/simulations/" role="listitem">~/simulations</a>
+        <a href="/about" role="listitem">~/about</a>
         <a href={mail} role="listitem" class="pg-worlds-contact">~/contact</a>
       </div>
     </>
@@ -46,6 +47,7 @@ const mail = `mailto:${site.contacts.email}`;
           <a href="/" role="listitem">~/home</a>
           <a href="/field-notes/" class={activeClass("field-notes")} role="listitem">~/field-notes</a>
           <a href="/simulations/" class={activeClass("simulations")} role="listitem">~/simulations</a>
+          <a href="/about" class={activeClass("about")} role="listitem">~/about</a>
           <a href={mail} role="listitem" class="pg-worlds-contact">~/contact</a>
         </div>
         <button class="topbar-search" id="top-search" aria-label="open search (⌘K)">

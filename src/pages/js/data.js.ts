@@ -79,6 +79,13 @@ export const GET: APIRoute = async () => {
       {
         group: "pages",
         icon: "/",
+        label: `About — who is ${site.name}`,
+        meta: "/about",
+        href: "/about",
+      },
+      {
+        group: "pages",
+        icon: "/",
         label: "Field Notes — philosophy & essays",
         meta: "/field-notes",
         href: "/field-notes/",

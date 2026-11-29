@@ -33,6 +33,7 @@ export const GET: APIRoute = async () => {
       path: "/simulations/",
       lastmod: latest(simEntries.map((entry) => entry.lastmod)),
     },
+    { path: "/about", lastmod: site.updated },
     ...postEntries,
     ...simEntries,
   ];

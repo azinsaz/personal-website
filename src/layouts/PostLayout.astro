@@ -78,6 +78,7 @@ const breadcrumbs: BreadcrumbList = {
   ogType="article"
   ogTitle={data.title}
   ogImage={ogImage}
+  markdown={`${path}.md`}
   prev={prev && postHref(prev)}
   next={next && postHref(next)}
   article={{ published: data.date, modified: data.updated, tags: data.tags }}
@@ -89,6 +90,7 @@ const breadcrumbs: BreadcrumbList = {
 
     <article class="pg-article">
       <div class="pg-article-meta">
+        <span>by <a rel="author" href="/about">{data.author}</a></span>
         <span>published <time datetime={data.date}>{dayLabel(data.date)}</time></span>
         {data.updated !== undefined && (
           <span>updated <time datetime={data.updated}>{dayLabel(data.updated)}</time></span>
@@ -105,6 +107,13 @@ const breadcrumbs: BreadcrumbList = {
       <div class="pg-article-body">
         <slot />
       </div>
+      {data.ai_assistance !== "none" && (
+        <p class="pg-article-disclosure">
+          {data.ai_assistance === "editing"
+            ? `Edited with AI assistance; written and reviewed by ${data.author}.`
+            : `Drafted with AI assistance; edited and reviewed by ${data.author}.`}
+        </p>
+      )}
     </article>
 
     {(related.length > 0 || sims.length > 0) && (
