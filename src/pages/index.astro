@@ -8,7 +8,7 @@ import PgNav from "../components/PgNav.astro";
 import { careerYears, site } from "../data/site";
 import { simulations } from "../data/simulations";
 import Base from "../layouts/Base.astro";
-import { person, ventures } from "../lib/entity";
+import { cap, person, ventures, venturesPhrase } from "../lib/entity";
 import { getPosts, monthLabel, postHref } from "../lib/posts";
 
 const posts = await getPosts();
@@ -29,7 +29,7 @@ const website: WebSite = {
 
 <Base
   title={`${site.name} — ${role} · ${site.location.city}`}
-  description={`${role}, based in ${site.location.city}. Physics & engineering; building autonomous AI systems. Co-founder of ProPilot, founder of Eigen FinTech.`}
+  description={`${role}, based in ${site.location.city}. Physics & engineering; building autonomous AI systems. ${cap(venturesPhrase)}.`}
   path="/"
   ogTitle={`${site.name} — in ${site.location.city}, of the universe`}
   alternates

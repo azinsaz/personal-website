@@ -7,7 +7,7 @@ import PgFooter from "../components/PgFooter.astro";
 import PgNav from "../components/PgNav.astro";
 import { careerYears, site } from "../data/site";
 import Base from "../layouts/Base.astro";
-import { bio, person, personId, ventures } from "../lib/entity";
+import { bio, person, personId, ventures, venturesPhrase } from "../lib/entity";
 
 const [intro = "", ...rest] = bio;
 const url = `${site.origin}/about`;
@@ -35,13 +35,13 @@ const elsewhere = [
   ["LinkedIn", site.profiles.linkedin],
   ["X", site.profiles.x],
   ["Instagram", site.profiles.instagram],
-  ["Discord", site.profiles.discord],
+  ["Discord", site.profiles.discord.url],
 ] as const;
 ---
 
 <Base
   title={`About ${site.name} — ${site.jobTitle}, ${site.employer.name} · ${site.location.city}`}
-  description={`${site.name} is a ${site.jobTitle} at ${site.employer.name} in ${site.location.city}. Physics and engineering; co-founder & CTO of ProPilot, founder of Eigen FinTech.`}
+  description={`${site.name} is a ${site.jobTitle} at ${site.employer.name} in ${site.location.city}. Physics and engineering; ${venturesPhrase}.`}
   path="/about"
   relMe
   graph={[page, person, ...ventures, breadcrumbs]}

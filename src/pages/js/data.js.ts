@@ -40,6 +40,8 @@ export const GET: APIRoute = async () => {
     projects,
     essays,
     beliefs: site.beliefs,
+    // Simulation slugs in src/data/simulations.ts order: the home demo tabs (physics.js).
+    sims: simulations.map((sim) => sim.slug),
     boot: site.boot,
     bootEasterEggs: site.bootEasterEggs,
     quips: site.quips,

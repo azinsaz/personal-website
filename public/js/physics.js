@@ -594,10 +594,7 @@
     gabriel: createGabriel,
     lissajous: createLissajous,
   };
-  const order = ["higgs", "lorenz", "golden", "gabriel", "lissajous"];
-
   window.PhysicsDemos = {
-    ids: order,
     create(id) {
       return factories[id] && factories[id]();
     },
@@ -715,6 +712,8 @@
     const panelEl = document.getElementById("exp-panel");
     if (!root || !canvas || !tabsEl || !panelEl) return;
 
+    // Tab order is src/data/simulations.ts order, from the generated /js/data.js (loaded before this on the home page).
+    const order = DATA.sims;
     // Pre-create all demos so switching tabs preserves param state.
     const demos = Object.fromEntries(order.map((id) => [id, factories[id]()]));
     let active = null;

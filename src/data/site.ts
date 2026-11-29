@@ -80,7 +80,9 @@ const location = {
   latitude: 49.3,
 };
 
-const name = "Ali Zinsaz";
+const givenName = "Ali";
+const familyName = "Zinsaz";
+const name = `${givenName} ${familyName}`;
 
 export const site: {
   origin: string;
@@ -91,13 +93,15 @@ export const site: {
   // Last edit of the identity the home page shows (ISO date). The home sitemap lastmod is the later of this and the newest post.
   updated: string;
   name: string;
+  givenName: string;
+  familyName: string;
   jobTitle: string;
   employer: CareerEntry;
   location: typeof location;
-  profiles: Record<
-    "github" | "gitlab" | "x" | "linkedin" | "instagram" | "discord",
-    string
-  >;
+  profiles: Record<"github" | "gitlab" | "x" | "linkedin" | "instagram", string> & {
+    // A Discord user URL shows no name, so the handle is kept for display.
+    discord: { url: string; handle: string };
+  };
   career: readonly CareerEntry[];
   contacts: { email: string; note: string };
   beliefs: readonly { title: string; body: string }[];
@@ -113,6 +117,8 @@ export const site: {
   created: "2026-11-29",
   updated: "2026-11-29",
   name,
+  givenName,
+  familyName,
   jobTitle: "Senior AI Engineer",
   employer: rescale,
   location,
@@ -123,7 +129,7 @@ export const site: {
     x: "https://x.com/azinsaz",
     linkedin: "https://www.linkedin.com/in/ali-zinsaz/",
     instagram: "https://www.instagram.com/ali_zinsaz",
-    discord: "https://discord.com/users/azinsaz",
+    discord: { url: "https://discord.com/users/azinsaz", handle: "azinsaz" },
   },
   career,
   contacts: {

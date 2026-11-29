@@ -53,7 +53,7 @@ const fieldNotes = defineCollection({
       reviewed_by: z.string().min(1).optional(),
       reviewed_at: z.iso.date().optional(),
       ai_assistance: z.enum(["none", "editing", "drafting"]),
-      // Must be true when the post mentions Rescale.
+      // Must be true when the post mentions the employer (site.employer in src/data/site.ts).
       employer_cleared: z.boolean().default(false),
       // Slugs of other field notes, then of src/data/simulations.ts: the post's Related block, in this order.
       related: z.array(slug).default([]).refine(unique, "related must be unique"),

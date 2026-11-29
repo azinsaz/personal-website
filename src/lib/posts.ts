@@ -20,6 +20,7 @@ export async function getPosts(): Promise<Post[]> {
   const byId = new Map(all.map((post) => [post.id, post]));
   const now = Date.now();
   const errors: string[] = [];
+  const employer = new RegExp(`\\b${RegExp.escape(site.employer.name)}\\b`, "i");
 
   for (const post of all) {
     const { data } = post;
@@ -43,9 +44,9 @@ export async function getPosts(): Promise<Post[]> {
       data.lede,
       post.body,
     ].join("\n");
-    if (/\bRescale\b/i.test(prose) && !data.employer_cleared) {
+    if (employer.test(prose) && !data.employer_cleared) {
       errors.push(
-        `${where}: employer_cleared must be true when the post mentions Rescale`,
+        `${where}: employer_cleared must be true when the post mentions ${site.employer.name}`,
       );
     }
     if (published) {

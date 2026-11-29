@@ -3,16 +3,20 @@
 import type { Organization, Person } from "schema-dts";
 import { careerYears, site, type CareerEntry } from "../data/site";
 
-const cap = (text: string): string =>
+export const cap = (text: string): string =>
   text.charAt(0).toUpperCase() + text.slice(1);
 
 export const personId = `${site.origin}/#person`;
 const role = `${site.jobTitle} at ${site.employer.name}`;
 
-// Ventures still running: ProPilot and Eigen. Each is an Organization founded by the Person.
+// Ventures still running (founder entries with no end). Each is an Organization founded by the Person.
 const ventureEntries: readonly CareerEntry[] = site.career.filter(
   (entry) => entry.relation === "founder" && entry.end === undefined,
 );
+// The ventures in one phrase for descriptions: "co-founder & CTO of ProPilot, founder & CEO of Eigen FinTech".
+export const venturesPhrase = ventureEntries
+  .map((entry) => `${entry.role} of ${entry.name}`)
+  .join(", ");
 const past = site.career.filter((entry) => entry.end !== undefined);
 
 export const ventures: Organization[] = ventureEntries.map((entry) => ({
@@ -28,14 +32,14 @@ export const person: Person = {
   "@type": "Person",
   "@id": personId,
   name: site.name,
-  givenName: "Ali",
-  familyName: "Zinsaz",
+  givenName: site.givenName,
+  familyName: site.familyName,
   url: `${site.origin}/`,
   // Only once there is a real headshot; the text-only share card is not a picture of the person.
   ...(site.headshot === undefined
     ? {}
     : { image: new URL(site.headshot.src, site.origin).href }),
-  description: `${role}, based in ${site.location.city}. Physics-and-engineering builder; co-founder & CTO of ProPilot, founder of Eigen FinTech. Writes essays on philosophy, AI, physics, and cosmology.`,
+  description: `${role}, based in ${site.location.city}. Physics-and-engineering builder; ${venturesPhrase}. Writes essays on philosophy, AI, physics, and cosmology.`,
   jobTitle: site.jobTitle,
   email: site.contacts.email,
   homeLocation: { "@type": "Place", name: site.location.full },
