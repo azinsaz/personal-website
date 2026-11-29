@@ -11,7 +11,8 @@ const ORIGIN = "https://alizinsaz.com";
 // @id of the Blog node on /field-notes/, which every post's BlogPosting isPartOf.
 const BLOG_ID = `${ORIGIN}/field-notes/#blog`;
 // Identity strings the home page must carry in static HTML (what AI crawlers that do not run JS read).
-const HOME_IDENTITY = ["Ali Zinsaz", "Senior AI Engineer", "Rescale", "Vancouver"];
+// The hero names role, not employer; the employer must still reach crawlers via the static Career list.
+const HOME_IDENTITY = ["Ali Zinsaz", "AI Engineer & Founder", "Vancouver", "rescale"];
 const PERSON_ID = `${ORIGIN}/#person`;
 // Slug-immutability contract (committed, so the build needs no git history): every path listed
 // there must stay a page in dist/ or get a 301 in public/_redirects.

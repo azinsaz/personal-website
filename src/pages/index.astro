@@ -12,7 +12,7 @@ import { cap, person, ventures, venturesShortPhrase } from "../lib/entity";
 import { getPosts, monthLabel, postHref } from "../lib/posts";
 
 const posts = await getPosts();
-const role = `${site.jobTitle} at ${site.employer.name}`;
+const role = site.headline;
 
 const website: WebSite = {
   "@type": "WebSite",
@@ -84,7 +84,7 @@ const website: WebSite = {
 
         <!-- Hero -->
         <section class="hero" id="top">
-          <p class="hero-id">{site.name} · {site.jobTitle}, {site.employer.name} · {site.location.city}</p>
+          <p class="hero-id">{site.name} · {site.headline} · {site.location.city}</p>
           <h1 class="hero-h">
             I build things <span class="ac">worth making</span>,
             and wonder about things <span class="ac">worth knowing</span>.

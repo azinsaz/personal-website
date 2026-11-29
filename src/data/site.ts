@@ -95,6 +95,9 @@ export const site: {
   name: string;
   givenName: string;
   familyName: string;
+  // Public-facing role line (hero label, home <title>, meta description, whoami). Deliberately names no
+  // employer; jobTitle/employer stay in the Person schema, /about and the Career list.
+  headline: string;
   jobTitle: string;
   employer: CareerEntry;
   location: typeof location;
@@ -119,6 +122,7 @@ export const site: {
   name,
   givenName,
   familyName,
+  headline: "AI Engineer & Founder",
   jobTitle: "Senior AI Engineer",
   employer: rescale,
   location,
@@ -162,7 +166,7 @@ export const site: {
     { k: "name", v: name, acc: true },
     {
       k: "role",
-      v: `${rescale.role} @ ${rescale.name.toLowerCase()}`,
+      v: "ai engineer & founder",
       acc: true,
     },
     {
