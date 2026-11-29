@@ -58,8 +58,10 @@ and `llms-full.txt` entries, and the terminal and ⌘K entries.
 2. Open a pull request as a draft. Automated writers stop here: they never set `published`,
    `reviewed_by` or `reviewed_at`. This is review policy: CI checks that the fields are present
    and valid, not who set them.
-3. A human reviews the text, then sets `status: published`, `reviewed_by` (their name) and
-   `reviewed_at` (the review day). They add the post's path (`/field-notes/<slug>`) to
+3. A human reviews the text, then sets `status: published`; `date` to the publish day (the day it
+   goes live, normally the day of this review, not the day the draft was started: `date` orders every
+   list and feed and counts toward the rate limit); `reviewed_by` (their name) and `reviewed_at` (the
+   review day, not before `date`). They add the post's path (`/field-notes/<slug>`) to
    `scripts/published-urls.txt`, which is required, and mark the PR ready.
 4. CI runs the build (schema, body rules and `check-dist` all fail it loudly). Merging to `main`
    deploys.
@@ -225,6 +227,8 @@ Manual, one-time (code side is done):
 - [ ] Search Console: add a **Domain** property for `alizinsaz.com`, verify with the DNS TXT record
   (Cloudflare > DNS), then Sitemaps > submit `sitemap.xml`.
 - [ ] Bing Webmaster Tools: Import from Google Search Console (keeps the sitemap).
+- [ ] IndexNow, once after the first production deploy: `node scripts/indexnow.ts --all` (the deploy
+  command only pings URLs whose `lastmod` is in the last 7 days).
 - [ ] Cloudflare Web Analytics: Workers & Pages > the worker > Metrics > enable Web Analytics
   (no script is added to the site).
 - [ ] GitHub profile: set Website `https://alizinsaz.com`, bio, location (Vancouver); create the
