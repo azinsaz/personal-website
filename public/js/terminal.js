@@ -291,7 +291,8 @@ const Terminal = (() => {
       if (e.target.closest("a")) return;
       if (input) {
         scrollBottom();
-        input.focus();
+        // On touch, focusing the input raises the keyboard; there only a tap on the input itself does that.
+        if (finePointer.matches) input.focus();
       }
     });
   }

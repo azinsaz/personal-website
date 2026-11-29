@@ -47,6 +47,10 @@
   gap: 0.4em;
   transition: color 0.15s;
 }
+/* Touch: the arrow keeps its look and gets a 44px hit area. */
+@media (max-width: 900px) {
+  .pg-back { min-width: 44px; min-height: 44px; }
+}
 .pg-back:hover { color: var(--fg); }
 
 .pg-worlds {
@@ -604,17 +608,49 @@
   .pg-nav-right { flex-wrap: wrap; gap: var(--gap-s); }
   .pg-nav-right .pg-worlds { flex-wrap: wrap; }
   /* Icon-only search on subpages too. */
-  .pg-nav-right .topbar-search { padding: 5px 8px; }
-  .pg-nav-right .ts-label { display: none; }
+  .pg-nav-right .topbar-search { padding: 5px 8px; min-width: 44px; min-height: 44px; justify-content: center; }
+  .pg-nav-right .ts-label, .pg-nav-right .ts-key { display: none; }
 }
 
 @media (max-width: 600px) {
   .pg-page { padding: 0 var(--gap-l) var(--gap-xxl); }
   .pg-worlds { gap: var(--gap-xs); }
   .pg-footer { flex-direction: column; align-items: flex-start; }
-  /* Hide the contact link on small screens to preserve nav real estate.
-     Specificity must beat `.pg-worlds a` from the touch-target block. */
-  .pg-worlds a.pg-worlds-contact { display: none; }
+  .pg-footer-links { flex-wrap: wrap; gap: 0; }
+
+  /* One-row header (home topbar and inner-page nav): host or back arrow on the left, the five links in a
+     horizontal strip that scrolls, search icon on the right. ~/contact is pinned to the strip's right edge so it
+     is always visible and one tap away. The breadcrumb text is dropped: the page title says where you are. */
+  .topbar, .pg-nav {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--gap-xs);
+    padding: 9px 0; /* 9 + 44 + 9 + the 1px rule = a 63px header */
+    min-height: 0;
+  }
+  .topbar { padding: 9px var(--gap-m); }
+  .pg-nav { margin-bottom: var(--gap-xl); }
+  .pg-breadcrumb > :not(.pg-back, .pb-host) { display: none; }
+  .pg-nav .pb-host { display: none; }
+  .pg-nav > .pg-breadcrumb { overflow: visible; }
+  .topbar .pg-nav-right, .pg-nav-right { display: contents; }
+  .pg-nav-right .pg-worlds {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .pg-worlds::-webkit-scrollbar { display: none; }
+  .pg-worlds a { flex-shrink: 0; white-space: nowrap; border-color: transparent; }
+  .pg-worlds a.active { border-color: var(--accent); }
+  .pg-worlds a.pg-worlds-contact {
+    position: sticky;
+    right: 0;
+    background: var(--bg);
+    box-shadow: -10px 0 8px var(--bg);
+  }
 }
 
 /* Touch-target sizing — every interactive element should be at least 44px tall

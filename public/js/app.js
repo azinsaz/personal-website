@@ -156,7 +156,11 @@
       }
     }
 
+    // 901-1247px: the minimized bar cannot fit beside the terminal (see .kwin.is-min), so "min" means "closed".
+    const narrowDesktop = window.matchMedia("(min-width: 901px) and (max-width: 1247px)");
     function setState(state, persist = true) {
+      const requested = state;
+      if (state === "min" && narrowDesktop.matches) state = "closed";
       win.classList.remove("is-min", "is-max", "is-closed");
       reopen.hidden = true;
       backdrop.hidden = true;
@@ -172,7 +176,7 @@
       } else {
         scrollLogBottom();
       }
-      if (persist) save(state);
+      if (persist) save(requested); // the visitor's choice, not the narrow-screen fallback
     }
     function scrollLogBottom() {
       const log = win.querySelector(".kwin-log");
@@ -215,6 +219,9 @@
         ? saved
         : "min";
     setState(initial, saved !== null);
+    narrowDesktop.addEventListener("change", () => {
+      if (win.classList.contains("is-min") && narrowDesktop.matches) setState("min", false);
+    });
   })();
 
   /* ── Init ───────────────────────────────────────── */

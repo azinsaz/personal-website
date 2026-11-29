@@ -187,9 +187,11 @@
 .kwin.is-min .kwin-bar    { cursor: pointer; }
 /* Desktop: the minimized bar narrows to the margin beside the 860px column, so it never covers the terminal
    (right edge at 50vw + main-w/2 - 36px hero padding; 22px inset + 8px gap). */
-@media (min-width: 901px) {
+@media (min-width: 1248px) {
   .kwin.is-min { width: clamp(200px, calc(50vw - 424px), 300px); }
 }
+/* From 901px to 1247px even the 200px minimum overlaps the terminal, so app.js closes the window instead of
+   minimizing it (the reopen pill takes its place). */
 
 /* Body */
 .kwin-body {
@@ -1232,10 +1234,12 @@
     width: auto;
     padding: 5px 8px;
   }
-  .topbar .ts-label { display: none; }
+  .topbar .ts-label, .topbar .ts-key { display: none; }
 
-  .foot { padding: 22px 22px 48px; }
-  .terminal-body { height: 240px; }
+  /* Footer: the name above the icons, which wrap instead of widening the page. */
+  .foot { padding: 22px 22px 48px; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .foot-icons { flex-wrap: wrap; }
+  .terminal-body { height: auto; min-height: 140px; max-height: 240px; }
   .chips { gap: 8px; }
   /* Chips and tabs hit the WCAG 2.1 AAA 44px touch-target minimum on touch viewports.
      The visual look (compact 11.5px label) is preserved via font-size + padding tuning. */
@@ -1276,6 +1280,25 @@
   .kwin.is-max .kwin-log { font-size: 13px; padding: 16px 18px; }
   .kwin.is-max .kwin-foot { padding: 10px 18px 12px; font-size: 11.5px; }
   .kwin-reopen { bottom: 12px; right: 12px; }
+  /* Traffic lights keep their 12px dot (14px expanded) inside a 44px hit box; the bar grows to fit it. */
+  .kwin-bar { padding: 0 12px; gap: 0; }
+  .kwin-title { padding-left: 12px; }
+  .kwin-traffic { gap: 0; }
+  .kwin .kw-light, .kwin.is-max .kw-light {
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    padding: 16px;
+    border: 0;
+    background-clip: content-box;
+  }
+  .kwin.is-max .kw-light { padding: 15px; }
+  .kw-light:focus-visible { outline-offset: -4px; }
+}
+
+/* Touch devices have no keyboard: drop the key hints (chips, ⌘K labels, hero line). */
+@media (pointer: coarse) {
+  kbd, .ts-key, .hero-hint { display: none; }
 }
 
 /* Terminal input has no ring of its own, so mark the card while it holds focus. */
