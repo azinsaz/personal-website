@@ -893,10 +893,18 @@
 .exp-control-slider {
   grid-column: 1 / -1;
   width: 100%;
-  margin-top: 2px;
+  height: 24px; /* 24px hit area around the 2px track */
+  margin: 0;
   appearance: none;
   -webkit-appearance: none;
+  background: transparent;
+  border-radius: 1px;
+  outline: none;
+  cursor: pointer;
+}
+.exp-control-slider::-webkit-slider-runnable-track {
   height: 2px;
+  border-radius: 1px;
   background: linear-gradient(
     to right,
     var(--accent) 0%,
@@ -904,14 +912,23 @@
     var(--rule-2) calc(var(--p, 0) * 100%),
     var(--rule-2) 100%
   );
+}
+.exp-control-slider::-moz-range-track {
+  height: 2px;
   border-radius: 1px;
-  outline: none;
-  cursor: pointer;
+  background: linear-gradient(
+    to right,
+    var(--accent) 0%,
+    var(--accent) calc(var(--p, 0) * 100%),
+    var(--rule-2) calc(var(--p, 0) * 100%),
+    var(--rule-2) 100%
+  );
 }
 .exp-control-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 10px;
-  height: 10px;
+  width: 16px;
+  height: 16px;
+  margin-top: -7px; /* centre on the 2px track */
   background: var(--accent);
   border-radius: 50%;
   cursor: grab;
@@ -919,14 +936,16 @@
   box-shadow: 0 0 8px var(--accent-d);
 }
 .exp-control-slider::-moz-range-thumb {
-  width: 10px;
-  height: 10px;
+  width: 16px;
+  height: 16px;
   background: var(--accent);
   border-radius: 50%;
   cursor: grab;
   border: 2px solid var(--bg-1);
   box-shadow: 0 0 8px var(--accent-d);
 }
+.exp-control-slider:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--photon); outline-offset: 2px; }
+.exp-control-slider:focus-visible::-moz-range-thumb { outline: 2px solid var(--photon); outline-offset: 2px; }
 .exp-control-slider:active::-webkit-slider-thumb { cursor: grabbing; }
 
 .exp-foot {
