@@ -3,6 +3,7 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { simulations } from "./data/simulations";
 
 const TAGS = [
   "ai",
@@ -56,7 +57,8 @@ const fieldNotes = defineCollection({
       // Must be true when the post mentions Rescale.
       employer_cleared: z.boolean().default(false),
       related: z.array(slug).default([]),
-      sims: z.array(slug).default([]),
+      // Slugs of src/data/simulations.ts.
+      sims: z.array(z.enum(simulations.map((sim) => sim.slug))).default([]),
       // JSON-LD `mentions`.
       mentions: z
         .array(

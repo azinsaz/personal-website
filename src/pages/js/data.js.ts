@@ -2,6 +2,7 @@
 // built from site.ts and the field-notes collection. Only fields some script reads are emitted.
 import type { APIRoute } from "astro";
 import { careerYears, site } from "../../data/site";
+import { simulations } from "../../data/simulations";
 import { getPosts, monthLabel, postHref } from "../../lib/posts";
 
 // "https://www.linkedin.com/in/ali-zinsaz/" → "linkedin.com/in/ali-zinsaz" (terminal display; links prefix https://).
@@ -48,7 +49,10 @@ export const GET: APIRoute = async () => {
     sectionMessages: {
       projects: { t: `scandir ~/career — ${projects.length} entries`, c: "fg" },
       writing: { t: `tail ~/field-notes — ${essays.length} recent`, c: "fg" },
-      experiments: { t: "loaded physics.ko — 5 equations live", c: "ok" },
+      experiments: {
+        t: `loaded physics.ko — ${simulations.length} equations live`,
+        c: "ok",
+      },
       beliefs: { t: "cat ~/.priors · calibrated, revisable", c: "fg" },
     },
     // ⌘K palette. Hrefs are absolute, so they work from any page depth.
