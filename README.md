@@ -179,9 +179,13 @@ card glyphs) run in `npm run build`, not in `validate`.
 
 ## Deploying
 
-Cloudflare Workers static assets from `dist/` (`wrangler.jsonc`), built by Workers Builds:
+Cloudflare Workers static assets from `dist/` (`wrangler.jsonc`), deployed by Workers Builds.
+The build is part of the deploy: `wrangler.jsonc` `build.command` runs `npm run build` before every
+`wrangler deploy` (and `versions upload`), so a deploy can never ship a missing or stale `dist/`.
+`wrangler dev` skips it and serves the `dist/` you built.
 
-- **Build command:** `npm ci && npm run build`
+- **Build command:** leave empty (Workers Builds already runs `npm ci`; setting `npm run build` here
+  only builds twice).
 - **Deploy command:** `npx wrangler deploy && node scripts/indexnow.ts`
 
 `scripts/indexnow.ts` reads `dist/sitemap.xml` and POSTs the URLs with `lastmod` in the last 7 days to

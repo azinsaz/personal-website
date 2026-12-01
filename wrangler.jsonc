@@ -1,6 +1,9 @@
 {
   "name": "personal-website",
   "compatibility_date": "2026-06-17",
+  // Workers Builds runs only `npm ci` and the deploy command, so deploys (and preview `versions upload`)
+  // build dist/ themselves. `wrangler dev` (preview, probe:local, viewport) serves the dist/ you built.
+  "build": { "command": "[ \"$WRANGLER_COMMAND\" = dev ] || npm run build" },
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page",
