@@ -5,10 +5,13 @@
 // DOM contract for public/js/experiments.js and physics.js: .ex-stage[data-demo] > canvas + .ex-readout (.r-name, .r-meta),
 // followed by a sibling .ex-controls where the sliders are built.
 import type { BreadcrumbList, CreativeWork } from "schema-dts";
+import { getCollection } from "astro:content";
+import SimEmbed from "../components/SimEmbed.astro";
 import PgFooter from "../components/PgFooter.astro";
 import PgNav from "../components/PgNav.astro";
 import { site } from "../data/site";
 import { simHref, simulations, type SimSlug } from "../data/simulations";
+import { postHref } from "../lib/posts";
 import Base from "./Base.astro";
 
 type Props = {
@@ -27,6 +30,14 @@ const sim = simulations[index];
 if (sim === undefined) throw new Error(`simulation "${slug}" is not in src/data/simulations.ts`);
 const prev = simulations[index - 1];
 const next = simulations[index + 1];
+const noteId = "note" in sim ? sim.note : undefined;
+const noteEntry =
+  noteId === undefined
+    ? undefined
+    : (await getCollection("field-notes")).find((post) => post.id === noteId);
+// Drafts are omitted from production builds, so a link to one would 404. Dev still has the page.
+const noteLive =
+  noteEntry !== undefined && (noteEntry.data.status === "published" || !import.meta.env.PROD);
 const path = simHref(sim.slug);
 const url = `${site.origin}${path}`;
 
@@ -79,17 +90,19 @@ const breadcrumbs: BreadcrumbList = {
       <h1 class="pg-article-h1">{sim.title}</h1>
       <p class="pg-article-lede">{lede}</p>
 
-      <div class="ex-stage" data-demo={sim.slug}>
-        <canvas></canvas>
-        <div class="ex-readout">
-          <span class="r-name">{sim.title.toLowerCase()}</span>
-          <span class="r-meta">{readout}</span>
-        </div>
-      </div>
-      <div class="ex-controls"></div>
+      <SimEmbed slug={sim.slug} readout={readout} linked={false} />
 
       <div class="pg-article-body" style="margin-top: 2rem;">
         <slot />
+        {noteEntry !== undefined && (
+          <p class="sim-note">
+            {noteLive ? (
+              <a href={postHref(noteEntry)}>Field note: {noteEntry.data.title}</a>
+            ) : (
+              <>Field note: {noteEntry.data.title}. Draft for Ali to write. It is not published yet.</>
+            )}
+          </p>
+        )}
       </div>
     </article>
 
@@ -112,5 +125,6 @@ const breadcrumbs: BreadcrumbList = {
   <script is:inline>MathJax = { tex: { inlineMath: [['$', '$']] } };</script>
   <script is:inline defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js" integrity="sha384-AHAnt9ZhGeHIrydA1Kp1L7FN+2UosbF7RQg6C+9Is/a7kDpQ1684C2iH2VWil6r4" crossorigin="anonymous"></script>
   <script is:inline defer src="/js/physics.js"></script>
+  <script is:inline defer src="/js/sims.js"></script>
   <script is:inline defer src="/js/experiments.js"></script>
 </Base>

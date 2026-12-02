@@ -394,6 +394,40 @@
   max-width: 20ch;
   font-variation-settings: "opsz" 144, "SOFT" 30;
 }
+.hero-sim {
+  margin: 0 0 28px;
+}
+.hero-sim-stage {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  background:
+    radial-gradient(ellipse at 50% 70%, color-mix(in srgb, var(--bg-1) 92%, var(--accent) 8%) 0%, var(--bg-1) 55%, var(--bg) 100%);
+  border: 1px solid var(--rule-2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.hero-sim-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hero-sim-cap {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 2px 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--fg-3);
+}
+.hero-sim-cap a {
+  color: var(--fg-2);
+  border-bottom: 1px dashed var(--rule-2);
+}
+.hero-sim-cap a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
 .hero-h .ac {
   color: var(--accent);
   font-style: italic;
@@ -950,6 +984,34 @@
 .exp-control-slider:focus-visible::-moz-range-thumb { outline: 2px solid var(--photon); outline-offset: 2px; }
 .exp-control-slider:active::-webkit-slider-thumb { cursor: grabbing; }
 
+.exp-control-reset {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--fg-2);
+  background: transparent;
+  border: 1px solid var(--rule-2);
+  border-radius: 999px;
+  padding: 8px 16px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.exp-control-reset:hover { color: var(--accent); border-color: var(--accent-d); }
+.exp-control-reset:focus-visible { outline: 2px solid var(--photon); outline-offset: 2px; }
+
+@media (pointer: coarse) {
+  .exp-control-slider { height: 36px; }
+  .exp-control-slider::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+    margin-top: -10px;
+  }
+  .exp-control-slider::-moz-range-thumb { width: 22px; height: 22px; }
+}
+
 .exp-foot {
   display: flex;
   align-items: baseline;
@@ -982,6 +1044,7 @@
 }
 
 @media (max-width: 720px) {
+  .hero-sim-stage { height: 180px; }
   .exp-stage { height: 280px; }
   .exp-controls { padding: 12px; gap: 12px 16px; }
 }

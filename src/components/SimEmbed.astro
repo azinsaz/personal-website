@@ -1,0 +1,33 @@
+---
+// Live simulation: canvas, readout, sliders, reset. The page that renders this must load
+// /js/physics.js, then /js/sims.js, then /js/experiments.js (all defer, in that order),
+// and experiments.css. experiments.js binds every .ex-stage[data-demo].
+import { simHref, simulations, type SimSlug } from "../data/simulations";
+
+interface Props {
+  slug: SimSlug;
+  readout?: string;
+  // The sim's own page already is the full simulation, so it does not link to itself.
+  linked?: boolean;
+}
+
+const { slug, readout, linked = true } = Astro.props;
+const sim = simulations.find((entry) => entry.slug === slug);
+if (sim === undefined) throw new Error(`SimEmbed: unknown sim "${slug}"`);
+---
+
+<div class="sim-embed">
+  <div class="ex-stage" data-demo={sim.slug}>
+    <canvas role="img" aria-label={`${sim.title}, interactive simulation`}></canvas>
+    <div class="ex-readout">
+      <span class="r-name">{sim.title.toLowerCase()}</span>
+      <span class="r-meta">{readout ?? sim.eq}</span>
+    </div>
+  </div>
+  <div class="ex-controls"></div>
+  {linked && (
+    <p class="sim-embed-more">
+      <a href={simHref(sim.slug)}>open the full simulation</a>
+    </p>
+  )}
+</div>

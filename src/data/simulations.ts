@@ -14,20 +14,11 @@ export type Simulation = {
   keywords: readonly string[];
   // Last content change (ISO date): the sitemap lastmod.
   updated: string;
+  // Field note that explains the sim. Drafts are not linked in production (they have no page).
+  note?: string;
 };
 
 export const simulations = [
-  {
-    slug: "higgs",
-    title: "Higgs collision",
-    description:
-      "Interactive CMS event display at √s = 13 TeV. Charged particles spiral in a 3.8 T solenoid; drag the magnetic field slider and watch the curvature change.",
-    eq: "pp → H → γγ",
-    blurb:
-      "CMS event display at √s = 13 TeV. Charged particles spiraling in a 3.8 T solenoid. The 125 GeV excess that took 50 years and 10,000 people to find.",
-    keywords: ["physics", "interactive", "simulation"],
-    updated: "2026-04-26",
-  },
   {
     slug: "lorenz",
     title: "Lorenz attractor",
@@ -37,6 +28,17 @@ export const simulations = [
     blurb:
       "Three ordinary differential equations. Nothing hidden, nothing random, nothing quantum. And, in practice, completely unforecastable. The first chaos.",
     keywords: ["math", "physics", "interactive", "simulation"],
+    updated: "2026-04-26",
+  },
+  {
+    slug: "higgs",
+    title: "Higgs collision",
+    description:
+      "Interactive CMS event display at √s = 13 TeV. Charged particles spiral in a 3.8 T solenoid; drag the magnetic field slider and watch the curvature change.",
+    eq: "pp → H → γγ",
+    blurb:
+      "CMS event display at √s = 13 TeV. Charged particles spiraling in a 3.8 T solenoid. The 125 GeV excess that took 50 years and 10,000 people to find.",
+    keywords: ["physics", "interactive", "simulation"],
     updated: "2026-04-26",
   },
   {
@@ -72,8 +74,59 @@ export const simulations = [
     keywords: ["math", "physics", "interactive", "simulation"],
     updated: "2026-04-26",
   },
+  {
+    slug: "black-hole",
+    title: "Black hole",
+    description:
+      "Parallel light around a Schwarzschild black hole. Rays bend, skim the photon sphere, or fall in. The shadow is what never comes back.",
+    eq: "b = 3√3 M",
+    blurb:
+      "Null geodesics around a Schwarzschild black hole. Some rays bend and escape, some orbit the photon sphere, and the rest make the shadow.",
+    keywords: ["physics", "relativity", "interactive", "simulation"],
+    updated: "2026-12-02",
+    note: "black-hole",
+  },
+  {
+    slug: "galaxies",
+    title: "Galaxy collision",
+    description:
+      "Two disk galaxies on a collision course. Newtonian N-body, leapfrog in time. The tidal tails are gravity, not a painted spiral.",
+    eq: "a = Gm / (r²+ε²)",
+    blurb:
+      "Two disks of stars and a softened Newtonian force. Tidal tails grow because the orbits cannot all stay circular. Nothing here is drawn by hand.",
+    keywords: ["physics", "gravity", "interactive", "simulation"],
+    updated: "2026-12-02",
+    note: "galaxy-collision",
+  },
+  {
+    slug: "maxwell",
+    title: "Maxwell's demon",
+    description:
+      "A box of hard disks and a door with a preference. Gas entropy falls while the demon is on. Its memory is the part the second law keeps.",
+    eq: "S = −k Σ p ln p",
+    blurb:
+      "Elastic hard disks in a box. A door that sorts fast from slow makes the gas look like it beat the second law, until you count the demon's memory.",
+    keywords: ["physics", "thermodynamics", "interactive", "simulation"],
+    updated: "2026-12-02",
+    note: "maxwells-demon",
+  },
+  {
+    slug: "pendulum",
+    title: "Double pendulum",
+    description:
+      "Two joints and a chaotic trail. Drag a bob or change gravity. Deterministic motion, integrated with classical Runge-Kutta, that will not repeat.",
+    eq: "L(θ, θ̇)",
+    blurb:
+      "One pendulum keeps time. Hang a second bob from the first and the path forgets where it started. Drag it. The energy on the readout is the integrator's report card.",
+    keywords: ["math", "physics", "chaos", "interactive", "simulation"],
+    updated: "2026-12-02",
+    note: "double-pendulum",
+  },
 ] as const satisfies readonly Simulation[];
 
 export type SimSlug = (typeof simulations)[number]["slug"];
+
+// The home page opens on this sim, above the fold.
+export const heroSim = "lorenz" satisfies SimSlug;
 
 export const simHref = (slug: SimSlug): string => `/simulations/${slug}`;
