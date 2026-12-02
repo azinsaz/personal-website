@@ -598,6 +598,10 @@
     create(id) {
       return factories[id] && factories[id]();
     },
+    // sims.js (and anything loaded after this file) adds a demo here.
+    register(id, factory) {
+      factories[id] = factory;
+    },
   };
 
   /* ── Shared helpers exposed for page consumers ───── */
@@ -645,7 +649,9 @@
       return { restart };
     },
     setup(canvas) {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      // Phones composite a lot of canvases. Cap the backing store so a 3x display does not triple the fill cost.
+      const narrow = window.matchMedia("(max-width: 800px)").matches;
+      const dpr = Math.min(narrow ? 1.5 : 2, window.devicePixelRatio || 1);
       const r = canvas.getBoundingClientRect();
       const W = Math.floor(r.width);
       const H = Math.floor(r.height);
@@ -660,6 +666,12 @@
     buildSliders(host, demo, onChange) {
       host.innerHTML = "";
       if (!demo.paramSchema) return;
+      if (!demo.defaults) {
+        demo.defaults = {};
+        demo.paramSchema.forEach((spec) => {
+          demo.defaults[spec.key] = demo.params[spec.key];
+        });
+      }
       demo.paramSchema.forEach((spec) => {
         const wrap = document.createElement("label");
         wrap.className = "exp-control";
@@ -693,6 +705,18 @@
         wrap.appendChild(range);
         host.appendChild(wrap);
       });
+      const reset = document.createElement("button");
+      reset.type = "button";
+      reset.className = "exp-control-reset";
+      reset.textContent = "reset";
+      reset.addEventListener("click", () => {
+        Object.keys(demo.defaults).forEach((key) => {
+          demo.params[key] = demo.defaults[key];
+        });
+        window.PhysicsCanvas.buildSliders(host, demo, onChange);
+        if (onChange) onChange("reset");
+      });
+      host.appendChild(reset);
     },
   };
 
@@ -713,9 +737,10 @@
     if (!root || !canvas || !tabsEl || !panelEl) return;
 
     // Tab order is src/data/simulations.ts order, from the generated /js/data.js (loaded before this on the home page).
-    const order = DATA.sims;
-    // Pre-create all demos so switching tabs preserves param state.
-    const demos = Object.fromEntries(order.map((id) => [id, factories[id]()]));
+    // Factories for the newer sims are registered by sims.js, which is deferred after this file.
+    // Build the demos inside the animation frame so that registration has already run.
+    let order = [];
+    let demos = {};
     let active = null;
     let state = {};
     let canvasCtx = null,
@@ -802,14 +827,32 @@
       const ts = (8000 + Math.random() * 999).toFixed(3);
       if (typeof Sidebar !== "undefined")
         Sidebar.pushRaw(`[ ${ts}] physics: loaded ${d.name}`, "acc");
+      if (detachPointer) {
+        detachPointer();
+        detachPointer = null;
+      }
+      if (typeof d.pointer === "function") {
+        detachPointer = d.pointer(canvas, () => state, () => ({ W, H, ctx: canvasCtx })) || null;
+      }
       if (anim) anim.restart();
     }
 
     let anim = null;
+    let detachPointer = null;
 
     function start() {
+      const listed = DATA.sims;
+      const hero = DATA.heroSim && listed.includes(DATA.heroSim) ? DATA.heroSim : "lorenz";
+      order = listed.includes(hero) ? [hero, ...listed.filter((id) => id !== hero)] : listed.slice();
+      demos = {};
+      for (const id of order) {
+        if (typeof factories[id] !== "function") continue;
+        demos[id] = factories[id]();
+      }
+      order = order.filter((id) => demos[id]);
       buildTabs();
-      setDemo("lorenz");
+      if (demos[hero]) setDemo(hero);
+      else if (order[0]) setDemo(order[0]);
       anim = window.PhysicsCanvas.run(() => {
         if (!active || !canvasCtx) return;
         active.tick(canvasCtx, W, H, state);
@@ -830,5 +873,52 @@
     requestAnimationFrame(start);
   }
 
+  // Home hero: the Lorenz attractor, above the fold, independent of the tab strip.
+  function initHero() {
+    const canvas = document.getElementById("hero-canvas");
+    const metaEl = document.getElementById("hero-meta");
+    if (!canvas || !factories.lorenz) return;
+    const demo = factories.lorenz();
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", `${demo.name}, live simulation. ${demo.caption}`);
+    let ctx = null;
+    let W = 0;
+    let H = 0;
+    let state = {};
+    const boot = () => {
+      const r = window.PhysicsCanvas.setup(canvas);
+      ctx = r.ctx;
+      W = r.W;
+      H = r.H;
+      state = {};
+      if (W < 2 || H < 2) return;
+      demo.init(ctx, W, H, state);
+      if (metaEl) metaEl.textContent = demo.meta();
+    };
+    let anim = null;
+    requestAnimationFrame(() => {
+      boot();
+      // The first frame can land before the hero has a layout box. Try once more.
+      if (W < 2 || H < 2) requestAnimationFrame(boot);
+      anim = window.PhysicsCanvas.run(() => {
+        if (!ctx || W < 2) return;
+        demo.tick(ctx, W, H, state);
+        if (metaEl) {
+          const meta = demo.meta();
+          if (metaEl.textContent !== meta) metaEl.textContent = meta;
+        }
+      }, [canvas]);
+      let resizeRaf = 0;
+      window.addEventListener("resize", () => {
+        cancelAnimationFrame(resizeRaf);
+        resizeRaf = requestAnimationFrame(() => {
+          boot();
+          if (anim) anim.restart();
+        });
+      });
+    });
+  }
+
   initIndexSection();
+  initHero();
 })();

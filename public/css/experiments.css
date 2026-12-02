@@ -274,6 +274,23 @@
   overflow-y: hidden;
 }
 
+.sim-embed { margin: 8px 0 4px; }
+.sim-embed-more {
+  margin: 10px 0 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.sim-embed-more a { color: var(--accent-text); }
+.sim-note {
+  margin-top: 1.4rem;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  color: var(--moonlight);
+}
+.sim-note a { color: var(--accent-text); }
+
 .ex-foot {
   display: flex;
   justify-content: space-between;

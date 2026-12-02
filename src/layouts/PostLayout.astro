@@ -2,6 +2,7 @@
 // A field note: today's .pg-article markup, a Related block from its `related` and `sims`, prev/next by date
 // (prev = newer), and its BlogPosting + BreadcrumbList graph.
 import type { BlogPosting, BreadcrumbList } from "schema-dts";
+import SimEmbed from "../components/SimEmbed.astro";
 import PgFooter from "../components/PgFooter.astro";
 import PgNav from "../components/PgNav.astro";
 import { site } from "../data/site";
@@ -85,6 +86,7 @@ const breadcrumbs: BreadcrumbList = {
   next={next && postHref(next)}
   article={{ published: data.date, modified: data.updated, tags: data.tags }}
   graph={[posting, breadcrumbs]}
+  experimentsCss={sims.length > 0}
 >
   <main id="main" class="pg-page">
 
@@ -108,6 +110,13 @@ const breadcrumbs: BreadcrumbList = {
 
       <div class="pg-article-body">
         <slot />
+        {sims.length > 0 && (
+          <div class="sim-embeds">
+            {sims.map((sim) => (
+              <SimEmbed slug={sim.slug} />
+            ))}
+          </div>
+        )}
       </div>
       {disclosure !== undefined && (
         <p class="pg-article-disclosure">
@@ -159,4 +168,11 @@ const breadcrumbs: BreadcrumbList = {
     <PgFooter />
 
   </main>
+  {sims.length > 0 && (
+    <>
+      <script is:inline defer src="/js/physics.js"></script>
+      <script is:inline defer src="/js/sims.js"></script>
+      <script is:inline defer src="/js/experiments.js"></script>
+    </>
+  )}
 </Base>

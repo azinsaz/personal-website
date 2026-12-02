@@ -3,7 +3,7 @@
 // show. The home page's lists are rendered by src/pages/index.astro.
 import type { APIRoute } from "astro";
 import { careerYears, site } from "../../data/site";
-import { simulations } from "../../data/simulations";
+import { heroSim, simHref, simulations } from "../../data/simulations";
 import { getPosts, monthLabel, postHref } from "../../lib/posts";
 
 // "https://www.linkedin.com/in/ali-zinsaz/" → "linkedin.com/in/ali-zinsaz" (terminal display; links prefix https://).
@@ -42,6 +42,8 @@ export const GET: APIRoute = async () => {
     beliefs: site.beliefs,
     // Simulation slugs in src/data/simulations.ts order: the home demo tabs (physics.js).
     sims: simulations.map((sim) => sim.slug),
+    // The home hero canvas and the tab that is selected on load.
+    heroSim,
     boot: site.boot,
     bootEasterEggs: site.bootEasterEggs,
     quips: site.quips,
@@ -78,6 +80,13 @@ export const GET: APIRoute = async () => {
         meta: "/simulations",
         href: "/simulations/",
       },
+      ...simulations.map((sim) => ({
+        group: "pages",
+        icon: "/",
+        label: sim.title,
+        meta: simHref(sim.slug),
+        href: simHref(sim.slug),
+      })),
       {
         group: "pages",
         icon: "/",

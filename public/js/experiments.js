@@ -42,24 +42,29 @@
         H = r.H;
       let state = {};
       demo.init(ctx, W, H, state);
+      let inst = null;
+
+      const reinit = () => {
+        state = {};
+        demo.init(ctx, W, H, state);
+        if (inst) inst.state = state;
+      };
 
       if (ctrlHost) {
         window.PhysicsCanvas.buildSliders(ctrlHost, demo, (key) => {
-          if (
+          const structural =
+            key === "reset" ||
             (id === "golden" && key === "count") ||
-            (id === "lissajous" && (key === "aFreq" || key === "bFreq"))
-          ) {
-            state = {};
-            demo.init(ctx, W, H, state);
-            instances.find((i) => i.demo === demo).state = state;
-          }
+            (id === "lissajous" && (key === "aFreq" || key === "bFreq")) ||
+            (demo.reinitKeys && demo.reinitKeys.indexOf(key) !== -1);
+          if (structural) reinit();
           if (metaEl) metaEl.textContent = demo.meta();
           // A still canvas has no loop to pick the new parameter up, so repaint it.
-          if (reduceMotion.matches) anim.restart();
+          if (reduceMotion.matches && anim) anim.restart();
         });
       }
 
-      instances.push({
+      inst = {
         demo,
         canvas,
         getCtx: () => ctx,
@@ -75,7 +80,11 @@
           demo.init(ctx, W, H, state);
           this.state = state;
         },
-      });
+      };
+      instances.push(inst);
+      if (typeof demo.pointer === "function") {
+        demo.pointer(canvas, () => inst.state, () => ({ W, H, ctx }));
+      }
     });
     anim = window.PhysicsCanvas.run(() => {
       for (const inst of instances) {

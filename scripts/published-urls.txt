@@ -19,3 +19,7 @@
 /simulations/golden
 /simulations/gabriel
 /simulations/lissajous
+/simulations/black-hole
+/simulations/galaxies
+/simulations/maxwell
+/simulations/pendulum
