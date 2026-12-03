@@ -14,8 +14,8 @@ export type Simulation = {
   keywords: readonly string[];
   // Last content change (ISO date): the sitemap lastmod.
   updated: string;
-  // The sim's field note: the note whose first `sims` entry is this sim, which embeds it under its lede
-  // (getPosts checks both directions). Drafts are not linked in production (they have no page).
+  // The sim's canonical field note, linked from its page and its gallery card. That note must list this sim first in
+  // `sims`, which embeds it under the note's lede (getPosts checks). Drafts are not linked in production (no page).
   note?: string;
 };
 

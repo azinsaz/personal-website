@@ -89,8 +89,8 @@ export async function getPosts(): Promise<Post[]> {
       }
     }
   }
-  // A note's first sim is embedded under its lede and is that sim's canonical pair; simulations.ts `note` says the
-  // same from the sim's side. The two must agree.
+  // A note's first sim is embedded under its lede. A sim's canonical note (simulations.ts `note`, linked from the sim
+  // page and the gallery) must be one that embeds it that way. Other notes may embed the same sim too.
   for (const sim of simulations) {
     const note = "note" in sim ? byId.get(sim.note) : undefined;
     if ("note" in sim && note === undefined)
@@ -98,14 +98,6 @@ export async function getPosts(): Promise<Post[]> {
     else if (note !== undefined && note.data.sims[0] !== sim.slug)
       errors.push(
         `src/content/field-notes/${note.id}.md: is ${sim.slug}'s note in simulations.ts, so its first sim must be "${sim.slug}"`,
-      );
-  }
-  for (const post of all) {
-    const [first] = post.data.sims;
-    const sim = simulations.find((entry) => entry.slug === first);
-    if (sim !== undefined && (!("note" in sim) || sim.note !== post.id))
-      errors.push(
-        `src/content/field-notes/${post.id}.md: its first sim "${first}" is embedded as its pair, so set note: "${post.id}" on ${first} in src/data/simulations.ts`,
       );
   }
   // PRD-02 rate limit: at most 2 published posts in any rolling 7 days, by `date`. Each run of 3 or more posts that
