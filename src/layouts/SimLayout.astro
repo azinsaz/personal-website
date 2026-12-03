@@ -69,7 +69,7 @@ const breadcrumbs: BreadcrumbList = {
 ---
 
 <Base
-  title={`${sim.title} — Simulations — ${site.name}`}
+  title={`${sim.title} · Simulations · ${site.name}`}
   description={sim.description}
   path={path}
   ogType="article"
@@ -99,7 +99,7 @@ const breadcrumbs: BreadcrumbList = {
             {noteLive ? (
               <a href={postHref(noteEntry)}>Field note: {noteEntry.data.title}</a>
             ) : (
-              <>Field note: {noteEntry.data.title}. Draft for Ali to write. It is not published yet.</>
+              <>Field note: {noteEntry.data.title}. In progress, not published yet.</>
             )}
           </p>
         )}

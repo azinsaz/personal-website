@@ -553,6 +553,7 @@
   margin: 0 auto;
 }
 .pg-simcard {
+  position: relative; /* the title link stretches over the card; the note link sits above it */
   display: block;
   padding: var(--gap-l);
   background: var(--bg-1);
@@ -567,6 +568,25 @@
   transform: translateY(-2px);
 }
 .pg-simcard:hover .pg-simcard-h { color: var(--accent-text); }
+.pg-simcard-link { color: inherit; text-decoration: none; }
+.pg-simcard-link::after { content: ""; position: absolute; inset: 0; }
+.pg-simcard-link:focus-visible { outline: none; }
+.pg-simcard:has(.pg-simcard-link:focus-visible) { outline: 2px solid var(--photon); outline-offset: 2px; }
+.pg-simcard-note {
+  position: relative;
+  margin: var(--gap-s) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.03em;
+}
+.pg-simcard-note a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent-text);
+  text-decoration: underline dashed var(--accent-d);
+  text-underline-offset: 4px;
+}
 .pg-simcard-eq {
   font-family: var(--font-mono);
   font-size: 0.72rem;
@@ -629,8 +649,16 @@ footer .foot-contact:hover { color: var(--accent-text); border-bottom-color: var
 .fn-tag-filter {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--gap-xs);
   margin: var(--gap-l) 0 var(--gap-xl);
+}
+.fn-tag-label {
+  margin-right: var(--gap-s);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.06em;
+  color: var(--fg-4);
 }
 .fn-tag-btn {
   font-family: var(--font-mono);
