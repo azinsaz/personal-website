@@ -1,0 +1,18 @@
+---
+// /making/<slug>: one CAD or 3D-printing entry of src/content/work (none yet; the shelf shows a placeholder).
+import type { GetStaticPaths } from "astro";
+import WorkLayout from "../../layouts/WorkLayout.astro";
+import { getWork, type WorkEntry } from "../../lib/work";
+
+export const getStaticPaths = (async () =>
+  (await getWork("making")).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }))) satisfies GetStaticPaths;
+
+type Props = { entry: WorkEntry };
+
+const { entry } = Astro.props;
+---
+
+<WorkLayout entry={entry} />

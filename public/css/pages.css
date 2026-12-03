@@ -69,6 +69,7 @@
   transition: color 0.15s, border-color 0.15s;
 }
 .pg-worlds a:hover { color: var(--fg); border-color: var(--rule-2); }
+.pg-worlds .nav-short { display: none; }
 .pg-worlds a.active { color: var(--accent-text); border-color: var(--accent); }
 
 .pg-nav-right {
@@ -118,6 +119,8 @@
   border: 1px solid var(--rule);
 }
 .pg-hero .ac { color: var(--accent-text); }
+.pg-hero-lede a { color: var(--accent-text); text-decoration: underline; text-decoration-color: var(--accent-d); text-underline-offset: 3px; }
+.pg-hero-lede a:hover { text-decoration-color: var(--accent); }
 .pg-hero-lede {
   font-family: var(--font-serif);
   font-size: 1.05rem;
@@ -485,6 +488,62 @@
   transition: transform 0.2s var(--ease), color 0.15s;
 }
 
+/* ══ Work and making — cards and entry pages ════════════ */
+/* The post-card rhythm, but an <article>: the title link stretches over the card, the outbound links sit above it. */
+.pg-worklist {
+  display: flex;
+  flex-direction: column;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.pg-workcard {
+  position: relative;
+  padding: var(--gap-xl) 0;
+  border-bottom: 1px solid var(--rule);
+  transition: padding-left 0.2s var(--ease);
+}
+.pg-workcard:first-child { padding-top: 0; }
+.pg-workcard:last-child { border-bottom: none; }
+.pg-workcard:not(.pg-workcard-empty):hover { padding-left: 8px; }
+.pg-workcard:hover .pg-postcard-h { color: var(--accent-text); }
+.pg-workcard-link { color: inherit; text-decoration: none; }
+.pg-workcard-link::after { content: ""; position: absolute; inset: 0; }
+.pg-workcard-link:focus-visible { outline: none; }
+.pg-workcard:has(.pg-workcard-link:focus-visible) { outline: 2px solid var(--photon); outline-offset: 4px; }
+.pg-workcard.pg-workcard-empty {
+  padding: var(--gap-l);
+  border: 1px dashed var(--rule-2);
+  border-radius: 4px;
+}
+.pg-worklinks {
+  position: relative; /* above the stretched title link */
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-m);
+  margin: var(--gap-s) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.03em;
+}
+.pg-worklinks a { color: var(--accent-text); text-decoration: none; border-bottom: 1px solid var(--accent-d); }
+.pg-worklinks a:hover { border-bottom-color: var(--accent); }
+.pg-article .pg-worklinks { margin: 0 0 var(--gap-xl); }
+.pg-workphotos { display: grid; gap: var(--gap-m); margin: var(--gap-xl) 0; }
+.pg-workphotos img { display: block; width: 100%; height: auto; border: 1px solid var(--rule-2); border-radius: 4px; }
+/* "Details to come": a labeled gap, so a missing story never reads as finished copy. */
+.pg-placeholder {
+  margin: var(--gap-xl) 0 0;
+  padding: var(--gap-m) var(--gap-l);
+  border-left: 2px solid var(--accent-d);
+  background: var(--bg-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  color: var(--fg-3);
+}
+.pg-placeholder .tag { color: var(--accent-text); margin-right: var(--gap-s); }
+
 /* ══ Sim grid ════════════════════════════════════════════ */
 .pg-simgrid {
   display: grid;
@@ -561,14 +620,10 @@
 .pg-footer a { color: var(--fg-3); text-decoration: none; }
 .pg-footer a:hover { color: var(--fg); }
 .pg-footer-links { display: flex; align-items: center; gap: var(--gap-m); }
+/* Contact, in words, on every footer (the nav no longer carries it). */
+footer .foot-contact { color: var(--fg-2); border-bottom: 1px dashed var(--rule-2); }
+footer .foot-contact:hover { color: var(--accent-text); border-bottom-color: var(--accent); }
 .pg-footer-links a { display: inline-flex; align-items: center; }
-
-/* Contact link in worlds nav — subtle accent variant */
-.pg-worlds-contact {
-  border-color: var(--rule-2) !important;
-  color: var(--fg-3);
-}
-.pg-worlds-contact:hover { color: var(--accent-text); border-color: var(--accent-d) !important; }
 
 /* ══ Tag filter (field-notes index) ═════════════════════ */
 .fn-tag-filter {
@@ -619,8 +674,8 @@
   .pg-footer-links { flex-wrap: wrap; gap: 0; }
 
   /* One-row header (home topbar and inner-page nav): host or back arrow on the left, the five links in a
-     horizontal strip that scrolls, search icon on the right. ~/contact is pinned to the strip's right edge so it
-     is always visible and one tap away. The breadcrumb text is dropped: the page title says where you are. */
+     horizontal strip that scrolls, search icon on the right. The breadcrumb text is dropped: the page title says
+     where you are. */
   .topbar, .pg-nav {
     flex-direction: row;
     flex-wrap: nowrap;
@@ -632,7 +687,8 @@
   .topbar { padding: 9px var(--gap-m); }
   .pg-nav { margin-bottom: var(--gap-xl); }
   .pg-breadcrumb > :not(.pg-back, .pb-host) { display: none; }
-  .pg-nav .pb-host { display: none; }
+  /* The back arrow and the host go to / like the home link, so on a phone they give their width to the links. */
+  .pg-nav .pb-host, .pg-nav .pg-back { display: none; }
   .pg-nav > .pg-breadcrumb { overflow: visible; }
   .topbar .pg-nav-right, .pg-nav-right { display: contents; }
   .pg-nav-right .pg-worlds {
@@ -644,13 +700,12 @@
   }
   .pg-worlds::-webkit-scrollbar { display: none; }
   .pg-worlds a { flex-shrink: 0; white-space: nowrap; border-color: transparent; }
+  /* Beats the 900px touch-target padding below (same 44px height, narrower sides). */
+  .pg-nav-right .pg-worlds a { padding-left: 6px; padding-right: 6px; }
+  /* Five links must fit one thumb-width row: drop the ~/ prefix and use the short labels. */
+  .pg-worlds .nav-tilde, .pg-worlds .nav-long { display: none; }
+  .pg-worlds .nav-short { display: inline; }
   .pg-worlds a.active { border-color: var(--accent); }
-  .pg-worlds a.pg-worlds-contact {
-    position: sticky;
-    right: 0;
-    background: var(--bg);
-    box-shadow: -10px 0 8px var(--bg);
-  }
 }
 
 /* Touch-target sizing — every interactive element should be at least 44px tall
@@ -667,6 +722,7 @@
     min-height: 44px;
   }
   .pg-footer-links a { min-width: 44px; min-height: 44px; justify-content: center; }
+  footer .foot-contact { display: inline-block; padding: 12px 0; border-bottom: 0; text-decoration: underline dashed var(--rule-2); text-underline-offset: 4px; }
   .pg-postcard-arrow,
   .pg-article-nav a {
     min-height: 44px;

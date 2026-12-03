@@ -1,5 +1,5 @@
 ---
-// The one site footer: the name, then every profile plus email as icons. "home" is the home page's
+// The one site footer: the name and a visible contact link, then every profile plus email as icons. "home" is the home page's
 // full-width footer; "page" is the in-column footer of the inner pages.
 import { site } from "../data/site";
 
@@ -21,7 +21,7 @@ const isHome = variant === "home";
 ---
 
 <footer class={isHome ? "foot" : "pg-footer"}>
-  <span>{site.name} · made by hand, mostly</span>
+  <span>{site.name} · made by hand, mostly · <a class="foot-contact" href={`mailto:${contacts.email}`}>contact</a></span>
   <nav aria-label="social" class={isHome ? "foot-links foot-icons" : "pg-footer-links"}>
     {icons.map(({ label, href, title, size, path }) => (
       <a href={href} target={href.startsWith("mailto:") ? undefined : "_blank"} rel={href.startsWith("mailto:") ? "me" : "noopener me"} aria-label={label} title={title}>

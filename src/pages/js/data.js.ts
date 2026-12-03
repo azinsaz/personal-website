@@ -4,6 +4,7 @@ import type { APIRoute } from "astro";
 import { careerYears, site } from "../../data/site";
 import { heroSim, simHref, simulations } from "../../data/simulations";
 import { getPosts, monthLabel, postHref } from "../../lib/posts";
+import { getWork, workHref } from "../../lib/work";
 
 // "https://www.linkedin.com/in/ali-zinsaz/" → "linkedin.com/in/ali-zinsaz" (terminal display; links prefix https://).
 const display = (url: string): string =>
@@ -11,6 +12,7 @@ const display = (url: string): string =>
 
 export const GET: APIRoute = async () => {
   const posts = await getPosts();
+  const work = [...(await getWork("software")), ...(await getWork("making"))];
   const essays = posts.map((post) => ({
     date: monthLabel(post.data.date),
     title: post.data.title,
@@ -52,17 +54,31 @@ export const GET: APIRoute = async () => {
         meta: `${monthLabel(post.data.date)} · ${post.data.tags[0]}`,
         href: postHref(post),
       })),
-      ...projects.map((p) => ({
+      ...work.map((entry) => ({
         group: "work",
         icon: "P",
-        label: `${p.slug} — ${p.role}`,
-        meta: p.year,
-        href: p.href,
+        label: entry.data.title,
+        meta: workHref(entry),
+        href: workHref(entry),
       })),
       {
         group: "pages",
         icon: "/",
-        label: "Simulations — physics & math",
+        label: "Work · software and AI",
+        meta: "/work",
+        href: "/work/",
+      },
+      {
+        group: "pages",
+        icon: "/",
+        label: "Making · CAD and 3D prints",
+        meta: "/making",
+        href: "/making/",
+      },
+      {
+        group: "pages",
+        icon: "/",
+        label: "Simulations · physics & math",
         meta: "/simulations",
         href: "/simulations/",
       },
@@ -76,14 +92,14 @@ export const GET: APIRoute = async () => {
       {
         group: "pages",
         icon: "/",
-        label: `About — who is ${site.name}`,
+        label: `About · who is ${site.name}`,
         meta: "/about",
         href: "/about",
       },
       {
         group: "pages",
         icon: "/",
-        label: "Field Notes — philosophy & essays",
+        label: "Field notes · philosophy & essays",
         meta: "/field-notes",
         href: "/field-notes/",
       },

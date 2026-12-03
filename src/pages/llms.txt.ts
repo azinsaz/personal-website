@@ -1,13 +1,19 @@
 // Generated /llms.txt (https://llmstxt.org/): a Markdown index of the site for LLMs, built from site.ts,
-// simulations.ts and the field-notes collection (each post's `summary`).
+// simulations.ts, and the field-notes (each post's `summary`) and work collections.
 import type { APIRoute } from "astro";
 import { careerYears, site } from "../data/site";
 import { simHref, simulations } from "../data/simulations";
 import { cap, lede } from "../lib/entity";
 import { getPosts, postHref } from "../lib/posts";
+import { getWork, workHref, type WorkEntry } from "../lib/work";
 
 export const GET: APIRoute = async () => {
   const posts = await getPosts();
+  const software = await getWork("software");
+  const making = await getWork("making");
+  // Repos stay out until public, as on the pages.
+  const workLine = (entry: WorkEntry): string =>
+    `- [${entry.data.title}](${site.origin}${workHref(entry)}): ${entry.data.summary}${entry.data.links.map((link) => ` · [${link.label}](${link.url})`).join("")}`;
 
   const text = `# ${site.name}
 
@@ -18,17 +24,30 @@ Personal site at ${site.origin}: a portfolio of software, AI, and things made at
 live physics simulations, and field notes on philosophy, AI, physics, and cosmology.
 Based in ${site.location.full}.
 
-The site has three main sections: a brief identity surface (home), long-form essays
-(field notes), and live interactive simulations (simulations). Pages are static HTML
-built from Markdown with Astro; the terminal and the simulations are hand-written JavaScript.
+The site has four main sections: work (software and AI, and making: CAD and 3D
+printing), live interactive simulations, field notes (essays), and about. Pages are
+static HTML built from Markdown with Astro; the simulations and the /about shell are
+hand-written JavaScript.
 
 ## About
 
-- [Home](${site.origin}/): identity, career, and a kernel-style terminal you can type into
-- [About](${site.origin}/about): ${lede}
+- [Home](${site.origin}/): a live simulation and the doors to work, simulations, and field notes
+- [About](${site.origin}/about): ${lede} Career, calibrated guesses, and a shell you can type into.
 - [Contact](mailto:${site.contacts.email})
 - [GitHub](${site.profiles.github})
 - [LinkedIn](${site.profiles.linkedin})
+
+## Work
+
+Software and AI I have made, and the questions that came with them.
+
+${software.map(workLine).join("\n")}
+
+## Making
+
+CAD and prints, often with a model in the loop.
+
+${making.length === 0 ? "No projects published yet; objects and process photos will be added as they exist." : making.map(workLine).join("\n")}
 
 ## Field notes (essays)
 

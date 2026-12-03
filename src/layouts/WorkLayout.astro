@@ -1,0 +1,113 @@
+---
+// One work or making entry (/work/<slug>, /making/<slug>): title, summary as the lede, visitor-facing links, the story
+// (Markdown body) and photos when they exist, a labeled "details to come" line while `placeholder` is true, and the
+// paired field note. A repo link appears only once the repo is public. CreativeWork + BreadcrumbList graph.
+import type { BreadcrumbList, CreativeWork } from "schema-dts";
+import { getCollection, render } from "astro:content";
+import PgFooter from "../components/PgFooter.astro";
+import PgNav from "../components/PgNav.astro";
+import { site } from "../data/site";
+import { postHref } from "../lib/posts";
+import { shelfPath, workHref, type WorkEntry } from "../lib/work";
+import Base from "./Base.astro";
+
+type Props = { entry: WorkEntry };
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const hasStory = (entry.body ?? "").trim() !== "";
+const note =
+  data.relatedNote === undefined
+    ? undefined
+    : (await getCollection("field-notes")).find((post) => post.id === data.relatedNote);
+const shelf = data.kind === "software" ? "work" : "making";
+const shelfName = data.kind === "software" ? "Work" : "Making";
+const path = workHref(entry);
+const url = `${site.origin}${path}`;
+
+const work: CreativeWork = {
+  "@type": "CreativeWork",
+  name: data.title,
+  description: data.description,
+  url,
+  author: { "@id": `${site.origin}/#person` },
+  image: `${site.origin}${site.ogImage}`,
+  isPartOf: { "@id": `${site.origin}${shelfPath[data.kind]}#collection` },
+  ...(data.year === undefined ? {} : { dateCreated: String(data.year) }),
+  inLanguage: "en",
+};
+const breadcrumbs: BreadcrumbList = {
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: `${site.origin}/` },
+    { "@type": "ListItem", position: 2, name: shelfName, item: `${site.origin}${shelfPath[data.kind]}` },
+    { "@type": "ListItem", position: 3, name: data.title, item: url },
+  ],
+};
+---
+
+<Base
+  title={`${data.title} · ${shelfName} · ${site.name}`}
+  description={data.description}
+  path={path}
+  ogType="article"
+  ogTitle={data.title}
+  graph={[work, breadcrumbs]}
+>
+  <main id="main" class="pg-page">
+    <PgNav section={shelf} slug={entry.id} />
+
+    <article class="pg-article">
+      <div class="pg-article-meta">
+        {data.year !== undefined && <span>since {data.year}</span>}
+        <span class="tag">#{data.kind}</span>
+      </div>
+      <h1 class="pg-article-h1">{data.title}</h1>
+      <p class="pg-article-lede">{data.summary}</p>
+
+      {(data.links.length > 0 || data.repo?.public === true) && (
+        <p class="pg-worklinks">
+          {data.links.map((link) => (
+            <a href={link.url} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>
+          ))}
+          {data.repo?.public === true && (
+            <a href={data.repo.url} target="_blank" rel="noopener noreferrer">source ↗</a>
+          )}
+        </p>
+      )}
+
+      {hasStory && (
+        <div class="pg-article-body">
+          <Content />
+        </div>
+      )}
+
+      {data.photos.length > 0 && (
+        <div class="pg-workphotos">
+          {data.photos.map((photo) => <img src={photo.src} alt={photo.alt} loading="lazy" />)}
+        </div>
+      )}
+
+      {data.placeholder && (
+        <p class="pg-placeholder">
+          <span class="tag">details to come</span> Screenshots and the longer story are not written up yet.
+          Nothing here is filled in ahead of them.
+        </p>
+      )}
+
+      {note !== undefined && (note.data.status === "published" || !import.meta.env.PROD) && (
+        <p class="sim-note">
+          <a href={postHref(note)}>Field note: {note.data.title}</a>
+        </p>
+      )}
+    </article>
+
+    <nav class="pg-article-nav" aria-label="work navigation">
+      <a href={shelfPath[data.kind]}>← all {shelf}</a>
+    </nav>
+
+    <PgFooter />
+
+  </main>
+</Base>

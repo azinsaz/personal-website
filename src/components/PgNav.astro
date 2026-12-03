@@ -1,13 +1,12 @@
 ---
-// The one site nav: the same five links, labels and active state on every page.
+// The one site nav: the same five links (home, work, simulations, field notes, about), labels and active state on
+// every page. Contact lives in the footer; Making is reached from home and from /work/, and marks Work active.
 // - variant "top" is the home page's sticky full-width topbar (brand + links + ⌘K search).
 // - variant "page" (default) is the in-column nav of the inner pages. A leaf page (post, simulation) shows its
 //   breadcrumb back to the section and no search; a top-level page (index, 404, about) shows `path` and the ⌘K
 //   search button.
-import { site } from "../data/site";
-
-type Section = "field-notes" | "simulations";
-type Active = Section | "about" | "home";
+type Section = "field-notes" | "simulations" | "work" | "making";
+type Active = Exclude<Section, "making"> | "about" | "home";
 type Props =
   | { variant: "top" }
   | { section: Section; slug: string }
@@ -16,9 +15,25 @@ type Props =
 const props = Astro.props;
 const isTop = "variant" in props;
 const isLeaf = "slug" in props;
-const active = "active" in props ? props.active : isTop ? "home" : undefined;
+// A leaf page marks its section (a making entry, Work), so phones, which hide the breadcrumb, still say where you are.
+const active: Active | undefined =
+  "active" in props
+    ? props.active
+    : isTop
+      ? "home"
+      : "section" in props
+        ? props.section === "making" ? "work" : props.section
+        : undefined;
 const activeClass = (link: Active): string | undefined => (link === active ? "active" : undefined);
 const Root = isTop ? "header" : "div";
+// Phones show the short label and no ~/ prefix (pages.css), so all five fit one row.
+const links: readonly { key: Active; href: string; label: string; short?: string }[] = [
+  { key: "home", href: "/", label: "home" },
+  { key: "work", href: "/work/", label: "work" },
+  { key: "simulations", href: "/simulations/", label: "simulations", short: "sims" },
+  { key: "field-notes", href: "/field-notes/", label: "field-notes", short: "notes" },
+  { key: "about", href: "/about", label: "about" },
+];
 ---
 
 <Root class={isTop ? "topbar" : "pg-nav"}>
@@ -45,11 +60,13 @@ const Root = isTop ? "header" : "div";
   {isTop && <span class="topbar-spacer"></span>}
   <div class="pg-nav-right">
     <nav class="pg-worlds" aria-label="site sections">
-      <a href="/" class={activeClass("home")}>~/home</a>
-      <a href="/field-notes/" class={activeClass("field-notes")}>~/field-notes</a>
-      <a href="/simulations/" class={activeClass("simulations")}>~/simulations</a>
-      <a href="/about" class={activeClass("about")}>~/about</a>
-      <a href={`mailto:${site.contacts.email}`} class="pg-worlds-contact">~/contact</a>
+      {links.map((link) => (
+        <a href={link.href} class={activeClass(link.key)}>
+          <span class="nav-tilde">~/</span>{link.short === undefined ? link.label : (
+            <><span class="nav-long">{link.label}</span><span class="nav-short">{link.short}</span></>
+          )}
+        </a>
+      ))}
     </nav>
     {!isLeaf && (
       <button class="topbar-search" id="top-search" aria-label="search everything… ⌘ K" aria-keyshortcuts="Control+K Meta+K">

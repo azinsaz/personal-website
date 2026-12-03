@@ -121,4 +121,49 @@ const fieldNotes = defineCollection({
     }),
 });
 
-export const collections = { "field-notes": fieldNotes };
+// Work and making (/work/<slug>, /making/<slug>): only what can be said now. Body rules (raw HTML, employer, slugs,
+// related note) are enforced in src/lib/work.ts.
+const https = z.url({ protocol: /^https$/, error: "must be an https URL" });
+const work = defineCollection({
+  loader: glob({
+    pattern: "*.md",
+    base: "src/content/work",
+    generateId: ({ entry }) => entry.replace(/\.md$/, ""),
+  }),
+  schema: z.strictObject({
+    title: text.min(1).max(70),
+    // Card text and the page lede.
+    summary: text.min(1),
+    // Meta and Open Graph description.
+    description: text.min(50).max(160),
+    // software: /work/ · making: /making/ (CAD and 3D printing).
+    kind: z.enum(["software", "making"]),
+    // Same draft/published pattern as field notes, without the review fields or the rate limit.
+    status: z.enum(["draft", "published"]),
+    // Position in its list, ascending.
+    order: z.number().int(),
+    // Year it started, when known.
+    year: z.number().int().optional(),
+    // Last content change: the sitemap lastmod.
+    updated: isoDate,
+    // True while the story or photos are missing: the page says so instead of inventing them.
+    placeholder: z.boolean(),
+    // Published photos, site-absolute; empty until provided. Never stock images.
+    photos: z
+      .array(
+        z.strictObject({
+          src: z.string().regex(/^\/\S+$/, "must be a site-absolute path"),
+          alt: text.min(1),
+        }),
+      )
+      .default([]),
+    // Visitor-facing links: official sites, public demos.
+    links: z.array(z.strictObject({ label: text.min(1), url: https })).default([]),
+    // Source repository. Linked only once public: a private repo would 404 or ask visitors to sign in.
+    repo: z.strictObject({ url: https, public: z.boolean() }).optional(),
+    // A field note that pairs with this entry.
+    relatedNote: slug.optional(),
+  }),
+});
+
+export const collections = { "field-notes": fieldNotes, work };
