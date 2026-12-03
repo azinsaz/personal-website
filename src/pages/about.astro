@@ -12,6 +12,8 @@ import Base from "../layouts/Base.astro";
 import { lede, person, personId, ventureEntries, ventures } from "../lib/entity";
 
 const employment = site.career.filter((entry) => entry.relation === "employment");
+const sideProjects = site.projects.filter((project) => project.kind === "software");
+const making = site.projects.filter((project) => project.kind === "making");
 const url = `${site.origin}/about`;
 const page: ProfilePage = {
   "@type": "ProfilePage",
@@ -96,7 +98,7 @@ const chips = ["whoami", "projects", "writing", "beliefs", "contact", "ls", "hel
     <section class="pg-section" id="work" aria-labelledby="work-h">
       <div class="sec-hd">
         <h2 id="work-h">Work</h2>
-        <div class="sec-meta">software and AI</div>
+        <div class="sec-meta">ventures · side projects</div>
       </div>
       <div class="pg-worklist">
         {ventureEntries.map((entry) => (
@@ -108,19 +110,58 @@ const chips = ["whoami", "projects", "writing", "beliefs", "contact", "ls", "hel
             <h3 class="pg-postcard-h">{entry.name}</h3>
             <p class="pg-postcard-excerpt">{entry.blurb}</p>
             <p class="pg-worklinks">
+              {entry.story !== undefined && <a href={`/work/${entry.story}`}>read the story →</a>}
               <a href={entry.url} target="_blank" rel="noopener noreferrer">{display(entry.url)} ↗</a>
             </p>
           </article>
         ))}
-        {site.projects.map((project) => (
+        {sideProjects.map((project) => (
           <article class="pg-workcard">
-            <div class="pg-postcard-meta"><span class="tag">proof of concept</span></div>
+            <div class="pg-postcard-meta">
+              <span>{project.year}</span>
+              <span class="tag">side project</span>
+            </div>
             <h3 class="pg-postcard-h">{project.name}</h3>
             <p class="pg-postcard-excerpt">{project.summary}</p>
           </article>
         ))}
       </div>
     </section>
+
+    {making.length > 0 && (
+      <section class="pg-section" id="making" aria-labelledby="making-h">
+        <div class="sec-hd">
+          <h2 id="making-h">Making</h2>
+          <div class="sec-meta">CAD · 3D printing · AI</div>
+        </div>
+        <p class="pg-section-intro">
+          I do all sorts of fun things, and use AI, CAD tools and 3D printers to bring ideas to life.
+        </p>
+        <div class="pg-worklist">
+          {making.map((project) => (
+            <article class="pg-workcard">
+              <div class="pg-postcard-meta">
+                <span>{project.year}</span>
+                <span class="tag">making</span>
+              </div>
+              <h3 class="pg-postcard-h">{project.name}</h3>
+              <p class="pg-postcard-excerpt">{project.summary}</p>
+              {project.image !== undefined && (
+                <img
+                  class="pg-workimg"
+                  src={project.image.src}
+                  width={project.image.width}
+                  height={project.image.height}
+                  alt={project.image.alt}
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
 
     <section class="pg-section" aria-labelledby="career-h">
       <div class="sec-hd">
@@ -174,6 +215,10 @@ const chips = ["whoami", "projects", "writing", "beliefs", "contact", "ls", "hel
       <a class="work" href={`mailto:${site.contacts.email}`} rel="me">
         <span class="work-slug">email</span>
         <span class="work-role">{site.contacts.email}</span>
+      </a>
+      <a class="work" href={site.contacts.discord} target="_blank" rel="noopener me">
+        <span class="work-slug">discord</span>
+        <span class="work-role">direct message</span>
       </a>
     </section>
 

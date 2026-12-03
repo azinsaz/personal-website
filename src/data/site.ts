@@ -10,12 +10,18 @@ export type CareerEntry = {
   end?: number;
   url: string;
   blurb: string;
+  // The long write-up at /work/<story> (src/content/work/<story>.md), linked from the /about card.
+  story?: string;
 };
 
-// Built outside a venture: /about's Work section lists these after the ventures. No link until the code is public.
+// Side projects (software) and things made with CAD and a 3D printer (making), listed on /about after the ventures.
+// No link until the code is public. An image is a render or photo of the real thing, never stock.
 export type Project = {
   name: string;
+  kind: "software" | "making";
+  year: number;
   summary: string;
+  image?: { src: string; width: number; height: number; alt: string };
 };
 
 export type Headshot = {
@@ -44,8 +50,9 @@ const career: readonly CareerEntry[] = [
     role: "co-founder & CTO",
     start: 2025,
     url: "https://propilot.tech",
+    story: "propilot",
     blurb:
-      "AI operating system for property management. Autonomous screening, compliance, communication.",
+      "AI property manager for small operators. It does the prep on leasing, screening, inspections and maintenance; the operator makes the call.",
   },
   {
     name: "Eigen FinTech",
@@ -53,8 +60,9 @@ const career: readonly CareerEntry[] = [
     role: "founder & CEO",
     start: 2021,
     url: "https://eigenfintech.com",
-    // Plain on purpose: no strategy counts, returns or performance claims until EFT Lead approves a line.
-    blurb: "Algorithmic quantitative trading platform.",
+    story: "eigen",
+    // A fund: public copy covers what it is and the engineering, never returns, AUM, strategy logic or an offer.
+    blurb: "Algorithmic quantitative trading firm. Systematic strategies, researched and run live on a platform built in-house.",
   },
   {
     name: "Autodesk",
@@ -109,7 +117,8 @@ export const site: {
   >;
   career: readonly CareerEntry[];
   projects: readonly Project[];
-  contacts: { email: string; note: string };
+  // Discord is a direct-message link (its user page shows no public profile), so it is not a JSON-LD sameAs.
+  contacts: { email: string; discord: string; note: string };
   beliefs: readonly { title: string; body: string }[];
   whoami: readonly { k: string; v: string; acc?: true }[];
   knowsAbout: readonly string[];
@@ -136,18 +145,36 @@ export const site: {
   career,
   projects: [
     {
-      name: "Satellite image AI analysis",
+      name: "terra-gpt",
+      kind: "software",
+      year: 2025,
       summary:
-        "A multi-agent proof of concept for asking questions about places on Earth and analyzing satellite imagery, with a Google Earth Engine data path. The stack is a Python FastAPI backend (data, orchestrator, and vision agents, plus FastMCP and LLM providers) and a React, TypeScript, and Vite frontend.",
+        "A side project for asking questions about any place on Earth. An orchestrator agent routes each question to a data agent or a vision agent, each behind its own MCP server, with pluggable LLM providers (OpenAI, Anthropic, Google, xAI, Ollama). The orchestrator and shared core are built; wiring in satellite imagery from Sentinel, Landsat and MODIS through Google Earth Engine was the next phase. FastAPI backend; React, TypeScript and Vite frontend with a map.",
     },
     {
-      name: "AI material takeoff",
+      name: "Blueprintron",
+      kind: "software",
+      year: 2025,
       summary:
-        "A Python proof of concept that uploads a blueprint PDF to the OpenAI API and extracts material quantities, writing a TSV summary and a JSON audit of the calculations. It uses python-dotenv, the official OpenAI client, and pandas.",
+        "A side project for construction material takeoff: upload a blueprint PDF, pick the materials, get quantities back. The PDF goes to the OpenAI Responses API with a strict prompt that returns a tab-separated summary plus a JSON audit of every calculation: the steps, the source snippet, and a confidence score per line that stays low whenever something is assumed. Streamlit UI, a CLI, and Docker.",
+    },
+    {
+      name: "Gridfinity tool drawers",
+      kind: "making",
+      year: 2026,
+      summary:
+        "A modular storage system for a tool chest on the 42 mm Gridfinity grid: baseplates split into pieces that fit the print bed, custom bins modeled in SolidCraft, and two-colour labels for every hardware and cable drawer. A small Python generator lays out each label's text and icon, writes a SolidCraft batch file for it, and renders a preview sheet. Printed on a Bambu Lab X2D, with AI in the loop from design to CAD scripting.",
+      image: {
+        src: "/images/making/gridfinity-cable-labels.png",
+        width: 1200,
+        height: 690,
+        alt: "Render of thirteen cable-drawer labels for HDMI, DisplayPort, USB, MagSafe, power and audio cables, each with an icon and bold lettering.",
+      },
     },
   ],
   contacts: {
     email: "azinsaz@gmail.com",
+    discord: "https://discord.com/users/710936839640449075",
     note: 'Replies within 72h for real things. Cold outreach about physics, cosmology, or "the weird idea you had in the shower" jumps the queue.',
   },
   beliefs: [

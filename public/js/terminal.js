@@ -194,6 +194,7 @@ const Terminal = (() => {
         <div class="t-kv"><span class="k">x</span><span class="v"><a href="https://${c.x}" target="_blank" rel="noopener">${c.x}</a></span></div>
         <div class="t-kv"><span class="k">linkedin</span><span class="v"><a href="https://${c.linkedin}" target="_blank" rel="noopener">${c.linkedin}</a></span></div>
         <div class="t-kv"><span class="k">instagram</span><span class="v"><a href="https://${c.instagram}" target="_blank" rel="noopener">${c.instagram}</a></span></div>
+        <div class="t-kv"><span class="k">discord</span><span class="v"><a href="https://${c.discord}" target="_blank" rel="noopener">${c.discord}</a></span></div>
       `);
       addLine(c.note, "mute");
     },

@@ -35,8 +35,14 @@ JavaScript.
 
 Software and AI, on [/about](${site.origin}/about#work).
 
-${ventureEntries.map((entry) => `- [${entry.name}](${entry.url}): ${entry.relation === "co-founder" ? "co-founded" : "founded"} ${entry.start}. ${entry.blurb}`).join("\n")}
-${site.projects.map((project) => `- ${project.name} (proof of concept): ${project.summary}`).join("\n")}
+${ventureEntries.map((entry) => `- [${entry.name}](${entry.story === undefined ? entry.url : `${site.origin}/work/${entry.story}`}): ${entry.relation === "co-founder" ? "co-founded" : "founded"} ${entry.start}. ${entry.blurb} Site: ${entry.url}`).join("\n")}
+${site.projects.filter((project) => project.kind === "software").map((project) => `- ${project.name} (side project, ${project.year}): ${project.summary}`).join("\n")}
+
+## Making
+
+CAD, 3D printing and AI, on [/about](${site.origin}/about#making).
+
+${site.projects.filter((project) => project.kind === "making").map((project) => `- ${project.name} (${project.year}): ${project.summary}`).join("\n")}
 
 ## Field notes (essays)
 

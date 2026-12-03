@@ -1,12 +1,13 @@
 ---
 // The one site nav: the same four links (home, simulations, field notes, about), labels and active state on every
-// page. Work lives on /about; contact lives in the footer.
+// page. Work lives on /about (a /work/<slug> write-up is its leaf: crumb to /about#work, About active); contact lives
+// in the footer.
 // - variant "top" is the home page's sticky full-width topbar (brand + links + ⌘K search).
 // - variant "page" (default) is the in-column nav of the inner pages. A leaf page (post, simulation) shows its
 //   breadcrumb back to the section and no search; a top-level page (index, 404, about) shows `path` and the ⌘K
 //   search button.
-type Section = "field-notes" | "simulations";
-type Active = Section | "about" | "home";
+type Section = "field-notes" | "simulations" | "work";
+type Active = Exclude<Section, "work"> | "about" | "home";
 type Props =
   | { variant: "top" }
   | { section: Section; slug: string }
@@ -22,7 +23,7 @@ const active: Active | undefined =
     : isTop
       ? "home"
       : "section" in props
-        ? props.section
+        ? props.section === "work" ? "about" : props.section
         : undefined;
 const activeClass = (link: Active): string | undefined => (link === active ? "active" : undefined);
 const Root = isTop ? "header" : "div";
@@ -46,7 +47,7 @@ const links: readonly { key: Active; href: string; label: string; short?: string
         <span class="pb-sep">~</span><span class="pb-sep">/</span>
         {isLeaf ? (
           <>
-            <a href={`/${props.section}/`} class="pb-section">{props.section}</a>
+            <a href={props.section === "work" ? "/about#work" : `/${props.section}/`} class="pb-section">{props.section}</a>
             <span class="pb-sep">/</span>
             <span class="pb-path">{props.slug}</span>
           </>

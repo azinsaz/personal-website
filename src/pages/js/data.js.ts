@@ -12,7 +12,16 @@ const display = (url: string): string =>
 
 export const GET: APIRoute = async () => {
   const posts = await getPosts();
-  const work = [...ventureEntries.map((entry) => entry.name), ...site.projects.map((project) => project.name)];
+  const work = [
+    ...ventureEntries.map((entry) => ({
+      name: entry.name,
+      href: entry.story === undefined ? "/about#work" : `/work/${entry.story}`,
+    })),
+    ...site.projects.map((project) => ({
+      name: project.name,
+      href: project.kind === "making" ? "/about#making" : "/about#work",
+    })),
+  ];
   const essays = posts.map((post) => ({
     date: monthLabel(post.data.date),
     title: post.data.title,
@@ -32,6 +41,7 @@ export const GET: APIRoute = async () => {
     x: display(site.profiles.x),
     linkedin: display(site.profiles.linkedin),
     instagram: display(site.profiles.instagram),
+    discord: display(site.contacts.discord),
     note: site.contacts.note,
   };
 
@@ -50,12 +60,12 @@ export const GET: APIRoute = async () => {
         meta: `${monthLabel(post.data.date)} · ${post.data.tags[0]}`,
         href: postHref(post),
       })),
-      ...work.map((name) => ({
+      ...work.map((item) => ({
         group: "work",
         icon: "P",
-        label: name,
-        meta: "/about#work",
-        href: "/about#work",
+        label: item.name,
+        meta: item.href,
+        href: item.href,
       })),
       {
         group: "pages",

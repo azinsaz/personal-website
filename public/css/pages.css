@@ -383,6 +383,19 @@
 }
 .pg-article-body p { margin-bottom: 1.5em; }
 .pg-article-body p:last-child { margin-bottom: 0; }
+/* Lists: the calibrated-guesses marker (a short accent rule), hanging so wrapped lines align with the text. */
+.pg-article-body ul { margin: 0 0 1.5em; }
+.pg-article-body li { position: relative; padding-left: 24px; margin-bottom: 0.75em; }
+.pg-article-body li:last-child { margin-bottom: 0; }
+.pg-article-body li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.92em;
+  width: 12px;
+  height: 1px;
+  background: var(--accent);
+}
 .pg-article-body strong { color: var(--fg); font-weight: 600; }
 .pg-article-body em { font-style: italic; color: var(--fg-2); }
 .pg-article-body blockquote {
@@ -508,6 +521,25 @@
 }
 .pg-worklinks a { color: var(--accent-text); text-decoration: none; border-bottom: 1px solid var(--accent-d); }
 .pg-worklinks a:hover { border-bottom-color: var(--accent); }
+.pg-article .pg-worklinks { margin: 0 0 var(--gap-xl); }
+/* A render or photo of the made thing: full card width, hairline frame, no shadow. */
+.pg-workimg {
+  display: block;
+  width: 100%;
+  max-width: 620px;
+  height: auto;
+  margin-top: var(--gap-m);
+  border: 1px solid var(--rule-2);
+  border-radius: 4px;
+}
+.pg-section-intro {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--fg-2);
+  max-width: 620px;
+  margin: 0 0 var(--gap-xl);
+}
 
 /* ══ Sim grid ════════════════════════════════════════════ */
 .pg-simgrid {
