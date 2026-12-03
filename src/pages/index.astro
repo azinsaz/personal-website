@@ -1,6 +1,6 @@
 ---
-// Home: hero terminal, then Career, Living equations, Field notes and beliefs rendered at build time from
-// site.ts, simulations.ts and the collection. public/js adds the terminal, demos and ⌘K palette.
+// Home: hero, then Career, Living equations and Field notes rendered at build time from site.ts, simulations.ts
+// and the collection. public/js adds the demos and the ⌘K palette.
 import type { WebSite } from "schema-dts";
 import Palette from "../components/Palette.astro";
 import PgFooter from "../components/PgFooter.astro";
@@ -67,39 +67,6 @@ const website: WebSite = {
             </figcaption>
           </figure>
 
-          <div class="terminal" id="terminal">
-            <div class="terminal-bar">
-              <span class="t-pill" aria-label="live">
-                <span class="t-pill-dot" aria-hidden="true"></span>live
-              </span>
-              <span class="t-title" role="presentation">
-                <span class="t-at">ali</span>@localhost ~
-              </span>
-              <span class="t-shell">zsh</span>
-            </div>
-            <div class="terminal-body" id="term-body" role="log" aria-live="off"></div>
-            <div class="sr-only" id="term-live" role="status" aria-live="polite" aria-atomic="true"></div>
-          </div>
-
-          <nav class="chips" aria-label="quick commands" id="chips">
-            <button class="chip" data-cmd="whoami">whoami<kbd>W</kbd></button>
-            <button class="chip" data-cmd="projects">projects<kbd>P</kbd></button>
-            <button class="chip" data-cmd="writing">writing<kbd>R</kbd></button>
-            <button class="chip" data-cmd="beliefs">beliefs<kbd>B</kbd></button>
-            <button class="chip" data-cmd="contact">contact<kbd>C</kbd></button>
-            <button class="chip" data-cmd="ls">ls<kbd>L</kbd></button>
-            <button class="chip" data-cmd="help">help<kbd>?</kbd></button>
-          </nav>
-
-          <p class="hero-hint">
-            type anything above, or press <kbd>⌘K</kbd> for fuzzy search
-            <span class="hint-sep">·</span>
-            <kbd>↑</kbd><kbd>↓</kbd> history
-            <span class="hint-sep">·</span>
-            <kbd>tab</kbd> complete
-            <span class="hint-sep">·</span>
-            <kbd>⌘L</kbd> clear
-          </p>
         </section>
 
         <!-- Below-fold -->
@@ -167,35 +134,17 @@ const website: WebSite = {
             </div>
           </section>
 
-          <section class="sec" id="beliefs" data-section="beliefs">
-            <div class="sec-hd">
-              <h2>Calibrated guesses</h2>
-              <div class="sec-meta">held loosely · revised often</div>
-            </div>
-            <ul class="beliefs-list">
-              {site.beliefs.map((belief) => (
-                <>
-                  <li><strong>{belief.title}</strong> — {belief.body}</li>
-                </>
-              ))}
-            </ul>
-          </section>
-
         </div>
       </main>
 
       <PgFooter variant="home" />
     </div>
 
-    <Palette scripts={false} />
+    <Palette />
 
   </div>
 
   <!-- Scripts -->
-  <script is:inline defer src="/js/data.js"></script>
-  <script is:inline defer src="/js/terminal.js"></script>
-  <script is:inline defer src="/js/palette.js"></script>
-  <script is:inline defer src="/js/app.js"></script>
   <script is:inline defer src="/js/physics.js"></script>
   <script is:inline defer src="/js/sims.js"></script>
 </Base>

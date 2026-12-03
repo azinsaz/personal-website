@@ -10,23 +10,17 @@
 }
 .hero > .hero-id,
 .hero > .hero-h,
-.hero > .terminal,
-.hero > .chips,
-.hero > .hero-hint {
+.hero > .hero-sim {
   animation: heroReveal 700ms var(--ease) both;
 }
-.hero > .hero-id    { animation-delay:  40ms; }
-.hero > .hero-h     { animation-delay: 120ms; }
-.hero > .terminal   { animation-delay: 260ms; }
-.hero > .chips      { animation-delay: 420ms; }
-.hero > .hero-hint  { animation-delay: 540ms; }
+.hero > .hero-id  { animation-delay:  40ms; }
+.hero > .hero-h   { animation-delay: 120ms; }
+.hero > .hero-sim { animation-delay: 260ms; }
 
 @media (prefers-reduced-motion: reduce) {
   .hero > .hero-id,
   .hero > .hero-h,
-  .hero > .terminal,
-  .hero > .chips,
-  .hero > .hero-hint { animation: none; }
+  .hero > .hero-sim { animation: none; }
 }
 
 /* ── Vignette — pure radial dark, no corner tints, frames the starfield ── */

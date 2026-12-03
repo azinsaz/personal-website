@@ -1,15 +1,17 @@
 ---
-// /about: the entity page. A ProfilePage whose mainEntity is the site's Person (#person), with the bio, career
-// and rel=me links rendered from site.ts. The headshot <img> exists only once site.headshot is set.
+// /about: the quiet identity page and the entity page. A ProfilePage whose mainEntity is the site's Person (#person):
+// the lede (no employer, no title), ventures and work history, the Career list (the employer included: it is work
+// history, not a heading), calibrated guesses, the shell, and contact. The headshot <img> exists only once
+// site.headshot is set.
 import type { BreadcrumbList, ProfilePage } from "schema-dts";
 import Palette from "../components/Palette.astro";
 import PgFooter from "../components/PgFooter.astro";
 import PgNav from "../components/PgNav.astro";
 import { careerYears, site } from "../data/site";
 import Base from "../layouts/Base.astro";
-import { bio, person, personId, ventures } from "../lib/entity";
+import { bio, lede, person, personId, ventures } from "../lib/entity";
 
-const [intro = "", ...rest] = bio;
+const [, ...history] = bio;
 const url = `${site.origin}/about`;
 const page: ProfilePage = {
   "@type": "ProfilePage",
@@ -36,11 +38,13 @@ const elsewhere = [
   ["X", site.profiles.x],
   ["Instagram", site.profiles.instagram],
 ] as const;
+// The shell's quick commands (public/js/terminal.js types each one into the prompt).
+const chips = ["whoami", "projects", "writing", "beliefs", "contact", "ls", "help"] as const;
 ---
 
 <Base
   title={`About ${site.name} · ${site.location.city}`}
-  description={intro}
+  description={lede}
   path="/about"
   relMe
   graph={[page, person, ...ventures, breadcrumbs]}
@@ -61,7 +65,7 @@ const elsewhere = [
         />
       )}
       <h1>{site.name}</h1>
-      <p class="pg-hero-lede">{intro}</p>
+      <p class="pg-hero-lede">{lede}</p>
     </header>
 
     <section class="pg-section" aria-labelledby="bio-h">
@@ -69,7 +73,7 @@ const elsewhere = [
         <h2 id="bio-h">Ventures and history</h2>
       </div>
       <div class="pg-article-body">
-        {rest.map((paragraph) => <p>{paragraph}</p>)}
+        {history.map((paragraph) => <p>{paragraph}</p>)}
       </div>
     </section>
 
@@ -87,6 +91,43 @@ const elsewhere = [
           </a>
         </>
       ))}
+    </section>
+
+    <section class="pg-section" aria-labelledby="beliefs-h">
+      <div class="sec-hd">
+        <h2 id="beliefs-h">Calibrated guesses</h2>
+        <div class="sec-meta">held loosely · revised often</div>
+      </div>
+      <ul class="beliefs-list">
+        {site.beliefs.map((belief) => (
+          <>
+            <li><strong>{belief.title}.</strong> {belief.body}</li>
+          </>
+        ))}
+      </ul>
+    </section>
+
+    <section class="pg-section" aria-labelledby="shell-h">
+      <div class="sec-hd">
+        <h2 id="shell-h">Shell</h2>
+        <div class="sec-meta">type a command, or tap one below</div>
+      </div>
+      <div class="terminal" id="terminal">
+        <div class="terminal-bar">
+          <span class="t-pill" aria-label="live">
+            <span class="t-pill-dot" aria-hidden="true"></span>live
+          </span>
+          <span class="t-title" role="presentation">
+            <span class="t-at">ali</span>@localhost ~
+          </span>
+          <span class="t-shell">zsh</span>
+        </div>
+        <div class="terminal-body" id="term-body" role="log" aria-live="off"></div>
+        <div class="sr-only" id="term-live" role="status" aria-live="polite" aria-atomic="true"></div>
+      </div>
+      <nav class="chips" aria-label="quick commands">
+        {chips.map((cmd) => <button class="chip" data-cmd={cmd}>{cmd}</button>)}
+      </nav>
     </section>
 
     <section class="pg-section" aria-labelledby="elsewhere-h">
@@ -112,4 +153,10 @@ const elsewhere = [
 
   <Palette />
   </main>
+
+  <script is:inline defer src="/js/terminal.js"></script>
+  <script is:inline>
+    // terminal.js is deferred and runs before DOMContentLoaded; this inline script would run before it.
+    document.addEventListener("DOMContentLoaded", function () { Terminal.init(); });
+  </script>
 </Base>

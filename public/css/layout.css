@@ -398,40 +398,6 @@
   border-color: var(--accent);
   box-shadow: 0 0 16px var(--accent-d);
 }
-.chip kbd {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--fg-3);
-  background: var(--bg-2);
-  border: 1px solid var(--rule-2);
-  padding: 0 5px;
-  border-radius: 3px;
-}
-.chip:hover kbd,
-.chip:focus-visible kbd {
-  color: var(--accent);
-  border-color: var(--accent-d);
-}
-.chip.pressed kbd {
-  background: rgba(10, 5, 0, 0.25);
-  color: #0a0500;
-  border-color: transparent;
-}
-.chip-sep {
-  color: var(--rule-2);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  padding: 0 4px;
-}
-
-.hero-hint {
-  margin: 18px 0 0;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--fg-3);
-  letter-spacing: 0.04em;
-}
-.hero-hint .hint-sep { color: var(--fg-4); margin: 0 6px; }
 
 /* ══ Below fold ══════════════════════════════════════ */
 .below {
@@ -1010,14 +976,6 @@
     display: flex;
     flex-direction: column;
   }
-  /* On mobile the bright terminal dominates the hero; push it below
-     the headline + chips so the H1 lands first. */
-  .hero > .hero-id   { order: 0; }
-  .hero > .hero-h    { order: 1; }
-  .hero > .chips     { order: 2; margin-top: 8px; }
-  .hero > .hero-hint { order: 3; display: none; } /* keyboard hint isn't useful on touch */
-  .hero > .terminal  { order: 4; margin-top: 18px; }
-
   /* Home topbar: collapse search to icon, allow nav wrap. */
   .topbar { padding: 10px 16px; gap: 10px; flex-wrap: wrap; min-height: 0; }
   .topbar .topbar-spacer { display: none; }
@@ -1060,9 +1018,9 @@
   .sec-meta a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
-/* Touch devices have no keyboard: drop the key hints (chips, ⌘K labels, hero line). */
+/* Touch devices have no keyboard: drop the key hints (⌘K labels). */
 @media (pointer: coarse) {
-  kbd, .ts-key, .hero-hint { display: none; }
+  kbd, .ts-key { display: none; }
 }
 
 /* Terminal input has no ring of its own, so mark the card while it holds focus. */
