@@ -606,23 +606,25 @@
 
   /* ── Shared helpers exposed for page consumers ───── */
   window.PhysicsCanvas = {
-    // Drives step() once per animation frame while any of `targets` (elements, e.g. the canvases) is on screen and the
-    // tab is visible; the rAF loop is cancelled otherwise and resumes on its own. Under prefers-reduced-motion it runs
-    // STILL_TICKS steps once instead, so the canvas shows one settled static frame and no rAF loop stays alive.
-    // Reacts when the preference changes. Returns { restart }: call it after re-initialising demo state (tab switch,
-    // resize) to repaint or resume.
+    // Drives step() once per animation frame while any of `targets` (elements, e.g. the canvases) is on screen, the
+    // tab is visible and the reader has not paused it; the rAF loop is cancelled otherwise and resumes on its own.
+    // Still mode (prefers-reduced-motion, or paused): restart() runs STILL_TICKS steps once instead, so the canvas
+    // shows one settled static frame and no rAF loop stays alive. Reacts when the preference changes.
+    // Returns { restart, setPaused }: call restart() after re-initialising demo state or changing a parameter
+    // (resize, slider) to repaint or resume; setPaused(true) freezes the current frame, setPaused(false) resumes.
     run(step, targets) {
       const STILL_TICKS = 240;
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
       const watched = Array.from(targets);
       const onScreen = new Set();
+      let paused = false;
       let raf = 0;
       const loop = () => {
         raf = requestAnimationFrame(loop);
         step();
       };
       const sync = () => {
-        const shouldRun = !reduceMotion.matches && !document.hidden && onScreen.size > 0;
+        const shouldRun = !paused && !reduceMotion.matches && !document.hidden && onScreen.size > 0;
         if (shouldRun && raf === 0) raf = requestAnimationFrame(loop);
         else if (!shouldRun && raf !== 0) {
           cancelAnimationFrame(raf);
@@ -632,7 +634,7 @@
       const restart = () => {
         cancelAnimationFrame(raf);
         raf = 0;
-        if (reduceMotion.matches) for (let i = 0; i < STILL_TICKS; i++) step();
+        if (paused || reduceMotion.matches) for (let i = 0; i < STILL_TICKS; i++) step();
         else sync();
       };
       const observer = new IntersectionObserver((entries) => {
@@ -646,7 +648,13 @@
       document.addEventListener("visibilitychange", sync);
       reduceMotion.addEventListener("change", restart);
       restart();
-      return { restart };
+      return {
+        restart,
+        setPaused(value) {
+          paused = value;
+          sync();
+        },
+      };
     },
     setup(canvas) {
       // Phones composite a lot of canvases. Cap the backing store so a 3x display does not triple the fill cost.

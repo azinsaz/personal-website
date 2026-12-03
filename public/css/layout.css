@@ -700,8 +700,10 @@
 .exp-control-reset:hover { color: var(--accent); border-color: var(--accent-d); }
 .exp-control-reset:focus-visible { outline: 2px solid var(--photon); outline-offset: 2px; }
 
+/* Touch: sliders and the reset button reach the 44px minimum target. */
 @media (pointer: coarse) {
-  .exp-control-slider { height: 36px; }
+  .exp-control-slider { height: 44px; }
+  .exp-control-reset { min-height: 44px; }
   .exp-control-slider::-webkit-slider-thumb {
     width: 22px;
     height: 22px;

@@ -1,7 +1,8 @@
 ---
-// Live simulation: canvas, readout, sliders, reset. The page that renders this must load
-// /js/physics.js, then /js/sims.js, then /js/experiments.js (all defer, in that order),
-// and experiments.css. experiments.js binds every .ex-stage[data-demo].
+// Live simulation: canvas, readout, pause, sliders, reset. One mount for the sim page, the home hero and the
+// field-note embed. The page that renders this must load /js/physics.js, then /js/sims.js, then
+// /js/experiments.js (all defer, in that order), and experiments.css. experiments.js binds every
+// .ex-stage[data-demo] and unhides its pause button. Without JavaScript the stage shows the description and equation.
 import { simHref, simulations, type SimSlug } from "../data/simulations";
 
 interface Props {
@@ -23,6 +24,10 @@ if (sim === undefined) throw new Error(`SimEmbed: unknown sim "${slug}"`);
       <span class="r-name">{sim.title.toLowerCase()}</span>
       <span class="r-meta">{readout ?? sim.eq}</span>
     </div>
+    <button type="button" class="ex-pause" hidden>pause</button>
+    <noscript>
+      <p class="ex-noscript">{sim.description} <code>{sim.eq}</code></p>
+    </noscript>
   </div>
   <div class="ex-controls"></div>
   {linked && (
