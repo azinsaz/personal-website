@@ -5,13 +5,12 @@
 // DOM contract for public/js/experiments.js and physics.js: .ex-stage[data-demo] > canvas + .ex-readout (.r-name, .r-meta),
 // followed by a sibling .ex-controls where the sliders are built.
 import type { BreadcrumbList, CreativeWork } from "schema-dts";
-import { getCollection } from "astro:content";
 import SimEmbed from "../components/SimEmbed.astro";
 import PgFooter from "../components/PgFooter.astro";
 import PgNav from "../components/PgNav.astro";
 import { site } from "../data/site";
 import { simHref, simulations, type SimSlug } from "../data/simulations";
-import { postHref } from "../lib/posts";
+import { getPosts, postHref } from "../lib/posts";
 import Base from "./Base.astro";
 
 type Props = {
@@ -30,14 +29,8 @@ const sim = simulations[index];
 if (sim === undefined) throw new Error(`simulation "${slug}" is not in src/data/simulations.ts`);
 const prev = simulations[index - 1];
 const next = simulations[index + 1];
-const noteId = "note" in sim ? sim.note : undefined;
-const noteEntry =
-  noteId === undefined
-    ? undefined
-    : (await getCollection("field-notes")).find((post) => post.id === noteId);
-// Drafts are omitted from production builds, so a link to one would 404. Dev still has the page.
-const noteLive =
-  noteEntry !== undefined && (noteEntry.data.status === "published" || !import.meta.env.PROD);
+// The paired note is linked only once it has a page: getPosts drops drafts from production builds.
+const note = "note" in sim ? (await getPosts()).find((post) => post.id === sim.note) : undefined;
 const path = simHref(sim.slug);
 const url = `${site.origin}${path}`;
 
@@ -94,13 +87,9 @@ const breadcrumbs: BreadcrumbList = {
 
       <div class="pg-article-body" style="margin-top: 2rem;">
         <slot />
-        {noteEntry !== undefined && (
+        {note !== undefined && (
           <p class="sim-note">
-            {noteLive ? (
-              <a href={postHref(noteEntry)}>Field note: {noteEntry.data.title}</a>
-            ) : (
-              <>Field note: {noteEntry.data.title}. In progress, not published yet.</>
-            )}
+            <a href={postHref(note)}>Field note: {note.data.title}</a>
           </p>
         )}
       </div>
