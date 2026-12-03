@@ -9,274 +9,6 @@
   background: transparent;
 }
 
-/* ══ Kernel window — floating OS-style window ═══════════
-   Sits bottom-right with macOS-style traffic-light buttons. Three states:
-     default   — full window with title bar + log + uptime footer
-     .is-min   — minimized; only the title bar is visible
-     .is-closed — completely hidden (reopener button shown instead)
-     .is-max   — expanded to a larger size
-*/
-.kwin {
-  position: fixed;
-  bottom: 22px;
-  right: 22px;
-  z-index: 60;
-  width: 300px;
-  background: color-mix(in srgb, var(--bg-1) 95%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--rule-2);
-  border-radius: 8px;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.03) inset,
-    0 28px 60px -24px rgba(0, 0, 0, 0.75);
-  overflow: hidden;
-  font-family: var(--font-mono);
-  transition:
-    width 0.28s var(--ease),
-    height 0.28s var(--ease),
-    top 0.28s var(--ease),
-    left 0.28s var(--ease),
-    bottom 0.28s var(--ease),
-    right 0.28s var(--ease),
-    transform 0.28s var(--ease),
-    border-radius 0.28s var(--ease);
-  display: flex;
-  flex-direction: column;
-}
-.kwin.is-closed { display: none; }
-.kwin.is-min .kwin-body { display: none; }
-
-/* ── Backdrop ── shown only with the modal-expanded window */
-.kwin-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 65;
-  background: rgba(6, 6, 10, 0.55);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  animation: kwinBackdropIn 0.22s var(--ease);
-}
-.kwin-backdrop[hidden] { display: none; }
-@keyframes kwinBackdropIn { from { opacity: 0; } to { opacity: 1; } }
-
-/* ── Expanded modal state ── centered, larger fonts, more breathing room */
-.kwin.is-max {
-  top: 50%;
-  left: 50%;
-  bottom: auto;
-  right: auto;
-  transform: translate(-50%, -50%);
-  width: min(760px, calc(100vw - 48px));
-  z-index: 70;
-  border-radius: 10px;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.04) inset,
-    0 36px 100px rgba(0, 0, 0, 0.75),
-    0 0 0 1px rgba(255, 138, 60, 0.06);
-}
-.kwin.is-max .kwin-bar {
-  padding: 12px 18px;
-  gap: 16px;
-}
-.kwin.is-max .kw-light {
-  width: 14px; height: 14px;
-}
-.kwin.is-max .kw-light .kw-glyph { font-size: 11px; }
-.kwin.is-max .kwin-title { font-size: 12.5px; letter-spacing: 0.06em; }
-.kwin.is-max .kwin-status { font-size: 10px; }
-.kwin.is-max .kwin-log {
-  max-height: 62vh;
-  font-size: 14px;
-  line-height: 1.8;
-  padding: 22px 28px 18px;
-}
-.kwin.is-max .kwin-foot {
-  padding: 12px 28px 16px;
-  font-size: 12.5px;
-}
-.kwin.is-max .kwin-uptime::after {
-  font-size: 12px;
-}
-.kwin::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--accent-d), transparent);
-  pointer-events: none;
-  z-index: 2;
-}
-
-/* Title bar */
-.kwin-bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
-  background: color-mix(in srgb, var(--bg-2) 80%, transparent);
-  border-bottom: 1px solid var(--rule);
-  user-select: none;
-}
-.kwin.is-min .kwin-bar { border-bottom: 0; }
-
-/* Traffic-light buttons */
-.kwin-traffic {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-.kw-light {
-  width: 12px;
-  height: 12px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, 0.25);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: filter 0.12s var(--ease);
-  position: relative;
-  flex-shrink: 0;
-}
-.kw-light .kw-glyph {
-  font-size: 9.5px;
-  line-height: 1;
-  color: rgba(0, 0, 0, 0.55);
-  font-weight: 700;
-  opacity: 0;
-  transition: opacity 0.12s var(--ease);
-  pointer-events: none;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-}
-.kwin-traffic:hover .kw-light .kw-glyph,
-.kw-light:focus-visible .kw-glyph { opacity: 1; }
-.kw-close { background: #ff5f57; }
-.kw-min   { background: #febc2e; }
-.kw-max   { background: #28c840; }
-.kw-light:hover { filter: brightness(1.1); }
-.kw-light:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* Title text + status */
-.kwin-title {
-  flex: 1;
-  text-align: center;
-  color: var(--fg-2);
-  font-size: 10.5px;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.kwin-status {
-  flex-shrink: 0;
-  font-size: 9px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--fg-4);
-}
-.kwin-status:empty { display: none; }
-
-/* When minimized, dim the status and let the static title carry the bar. */
-.kwin.is-min .kwin-status { display: none; }
-.kwin.is-min .kwin-bar    { cursor: pointer; }
-/* Desktop: the minimized bar narrows to the margin beside the 860px column, so it never covers the terminal
-   (right edge at 50vw + main-w/2 - 36px hero padding; 22px inset + 8px gap). */
-@media (min-width: 1248px) {
-  .kwin.is-min { width: clamp(200px, calc(50vw - 424px), 300px); }
-}
-/* From 901px to 1247px even the 200px minimum overlaps the terminal, so app.js closes the window instead of
-   minimizing it (the reopen pill takes its place). */
-
-/* Body */
-.kwin-body {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-.kwin-log {
-  max-height: 240px;
-  overflow-y: auto;
-  scroll-behavior: smooth;
-  padding: 10px 14px 8px;
-  font-size: 10.5px;
-  line-height: 1.7;
-  color: var(--fg-3);
-  font-variant-numeric: tabular-nums;
-}
-.kwin.is-max .kwin-log { max-height: 380px; }
-.kwin-log::-webkit-scrollbar { width: 4px; }
-.kwin-log::-webkit-scrollbar-track { background: transparent; }
-.kwin-log::-webkit-scrollbar-thumb { background: var(--rule-2); border-radius: 2px; }
-
-.kwin-foot {
-  padding: 8px 14px 10px;
-  border-top: 1px solid var(--rule);
-  font-size: 10px;
-  color: var(--fg-3);
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  white-space: nowrap;
-  background: color-mix(in srgb, var(--bg-2) 35%, transparent);
-}
-.kwin-uptime { color: var(--fg-2); }
-.kwin-uptime::after {
-  content: ' · since the bang';
-  color: var(--fg-4);
-  letter-spacing: 0.02em;
-  margin-left: 2px;
-}
-
-/* Reopener button — only visible when window is closed */
-.kwin-reopen {
-  position: fixed;
-  bottom: 22px;
-  right: 22px;
-  z-index: 60;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  background: var(--bg-1);
-  border: 1px solid var(--rule-2);
-  border-radius: 999px;
-  color: var(--fg-2);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  text-transform: uppercase;
-  transition: border-color 0.15s var(--ease), color 0.15s var(--ease);
-}
-.kwin-reopen:hover,
-.kwin-reopen:focus-visible {
-  border-color: var(--accent);
-  color: var(--fg);
-}
-.kwin-reopen-dot {
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 6px var(--accent-d);
-  animation: pulse 2.4s var(--ease) infinite;
-}
-.kwin-reopen[hidden] { display: none; }
-
-/* sb-line classes still used by sidebar.js when injecting log entries */
-.sb-line { word-break: break-word; }
-.sb-line.acc  { color: var(--accent-text); }
-.sb-line.mute { color: var(--fg-4); }
-.sb-line.fg   { color: var(--fg-2); }
-.sb-line.ok   { color: var(--ok-text); }
-
 /* ══ Main column ════════════════════════════════════ */
 .main {
   position: relative;
@@ -1089,8 +821,7 @@
 .foot-links a:hover { color: var(--accent); }
 /* Icon-style footer */
 .foot-icons { display: flex; align-items: center; gap: 0; }
-.foot-icons a,
-.foot-icons .foot-discord {
+.foot-icons a {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -1101,7 +832,6 @@
   font-size: 0.68rem;
 }
 .foot-icons a:hover { color: var(--accent); }
-.foot-discord { color: var(--fg-4); cursor: default; }
 .foot-links a[aria-disabled="true"],
 .essay[aria-disabled="true"],
 .work[aria-disabled="true"] {
@@ -1316,10 +1046,9 @@
   .essay-tag { display: none; }
   .work { grid-template-columns: 130px 1fr; min-height: 44px; }
   .work-year { display: none; }
-  /* Topbar + kernel reopener + footer social icons: bump padding so each tap target
+  /* Topbar + footer social icons: bump padding so each tap target
      reaches the 44px minimum without changing visual density. */
   .topbar-search { min-height: 44px; padding: 10px 12px; }
-  .kwin-reopen { min-height: 44px; padding: 10px 14px; }
   .foot-icons a {
     padding: 15px 14px;
     margin-left: 0;
@@ -1329,34 +1058,6 @@
   }
   .exp-more { display: inline-flex; align-items: center; min-height: 44px; }
   .sec-meta a { display: inline-flex; align-items: center; min-height: 44px; }
-
-  .kwin {
-    bottom: 12px;
-    right: 12px;
-    width: calc(100vw - 24px);
-    max-width: 360px;
-  }
-  .kwin.is-max {
-    width: calc(100vw - 24px);
-    max-width: none;
-  }
-  .kwin.is-max .kwin-log { font-size: 13px; padding: 16px 18px; }
-  .kwin.is-max .kwin-foot { padding: 10px 18px 12px; font-size: 11.5px; }
-  .kwin-reopen { bottom: 12px; right: 12px; }
-  /* Traffic lights keep their 12px dot (14px expanded) inside a 44px hit box; the bar grows to fit it. */
-  .kwin-bar { padding: 0 12px; gap: 0; }
-  .kwin-title { padding-left: 12px; }
-  .kwin-traffic { gap: 0; }
-  .kwin .kw-light, .kwin.is-max .kw-light {
-    box-sizing: border-box;
-    width: 44px;
-    height: 44px;
-    padding: 16px;
-    border: 0;
-    background-clip: content-box;
-  }
-  .kwin.is-max .kw-light { padding: 15px; }
-  .kw-light:focus-visible { outline-offset: -4px; }
 }
 
 /* Touch devices have no keyboard: drop the key hints (chips, ⌘K labels, hero line). */

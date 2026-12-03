@@ -1,6 +1,6 @@
 ---
 // Home: hero terminal, then Career, Living equations, Field notes and beliefs rendered at build time from
-// site.ts, simulations.ts and the collection. public/js adds the terminal, kernel log, demos and ⌘K palette.
+// site.ts, simulations.ts and the collection. public/js adds the terminal, demos and ⌘K palette.
 import type { WebSite } from "schema-dts";
 import Palette from "../components/Palette.astro";
 import PgFooter from "../components/PgFooter.astro";
@@ -8,11 +8,10 @@ import PgNav from "../components/PgNav.astro";
 import { careerYears, site } from "../data/site";
 import { heroSim, simHref, simulations } from "../data/simulations";
 import Base from "../layouts/Base.astro";
-import { cap, person, ventures, venturesShortPhrase } from "../lib/entity";
+import { person, ventures } from "../lib/entity";
 import { getPosts, monthLabel, postHref } from "../lib/posts";
 
 const posts = await getPosts();
-const role = site.headline;
 
 const website: WebSite = {
   "@type": "WebSite",
@@ -28,10 +27,10 @@ const website: WebSite = {
 ---
 
 <Base
-  title={`${site.name} — ${role} · ${site.location.city}`}
-  description={`${role}, based in ${site.location.city}. Physics & engineering; building autonomous AI systems. ${cap(venturesShortPhrase)}.`}
+  title={`${site.name} · software, AI, physics, philosophy · ${site.location.city}`}
+  description={`${site.name} builds software and AI in ${site.location.city}, makes things with CAD and 3D printing, and writes field notes on physics and philosophy.`}
   path="/"
-  ogTitle={`${site.name} — in ${site.location.city}, of the universe`}
+  ogTitle={`${site.name} · in ${site.location.city}, of the universe`}
   alternates
   relMe
   graph={[person, ...ventures, website]}
@@ -44,47 +43,11 @@ const website: WebSite = {
 
       <PgNav variant="top" />
 
-      <!-- Backdrop shown only when the kernel window is expanded to modal -->
-      <div class="kwin-backdrop" id="kwin-backdrop" hidden></div>
-
-      <!-- ─── Kernel window (floating; OS-style traffic lights) ─── -->
-      <aside class="kwin" id="kwin" role="complementary" aria-label="kernel log">
-        <header class="kwin-bar">
-          <div class="kwin-traffic" aria-hidden="false">
-            <button class="kw-light kw-close" id="kw-close" aria-label="close kernel window" title="close">
-              <span class="kw-glyph" aria-hidden="true">×</span>
-            </button>
-            <button class="kw-light kw-min" id="kw-min" aria-label="minimize kernel window" title="minimize">
-              <span class="kw-glyph" aria-hidden="true">−</span>
-            </button>
-            <button class="kw-light kw-max" id="kw-max" aria-label="expand kernel window" title="expand">
-              <span class="kw-glyph" aria-hidden="true">+</span>
-            </button>
-          </div>
-          <span class="kwin-title">tty/milky-way · kernel 13.8</span>
-          <span class="kwin-status" id="sb-status">booting…</span>
-        </header>
-        <div class="kwin-body">
-          <div class="kwin-log" aria-live="off" aria-hidden="true" tabindex="-1">
-            <div class="sb-log-inner" id="sb-log"></div>
-          </div>
-          <footer class="kwin-foot">
-            <span class="kwin-uptime" id="sb-uptime">—</span>
-          </footer>
-        </div>
-      </aside>
-
-      <!-- Reopener — appears only when the window is closed -->
-      <button class="kwin-reopen" id="kwin-reopen" hidden aria-label="reopen kernel window">
-        <span class="kwin-reopen-dot" aria-hidden="true"></span>
-        kernel
-      </button>
-
       <main id="main" class="main-content">
 
         <!-- Hero -->
         <section class="hero" id="top">
-          <p class="hero-id">{site.name} · {site.headline} · {site.location.city}</p>
+          <p class="hero-id">{site.name} · {site.location.city}</p>
           <h1 class="hero-h">
             I build things <span class="ac">worth making</span>,
             and wonder about things <span class="ac">worth knowing</span>.
@@ -230,7 +193,6 @@ const website: WebSite = {
 
   <!-- Scripts -->
   <script is:inline defer src="/js/data.js"></script>
-  <script is:inline defer src="/js/sidebar.js"></script>
   <script is:inline defer src="/js/terminal.js"></script>
   <script is:inline defer src="/js/palette.js"></script>
   <script is:inline defer src="/js/app.js"></script>

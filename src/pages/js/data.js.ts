@@ -1,6 +1,5 @@
 // Generated /js/data.js: the classic-script globals DATA and PALETTE_GROUPS that public/js/*.js read,
-// built from site.ts and the field-notes collection. DATA holds what the terminal, kernel log and ⌘K palette
-// show. The home page's lists are rendered by src/pages/index.astro.
+// built from site.ts and the field-notes collection. DATA holds what the terminal and the ⌘K palette show. The home page's lists are rendered by src/pages/index.astro.
 import type { APIRoute } from "astro";
 import { careerYears, site } from "../../data/site";
 import { heroSim, simHref, simulations } from "../../data/simulations";
@@ -44,19 +43,6 @@ export const GET: APIRoute = async () => {
     sims: simulations.map((sim) => sim.slug),
     // The home hero canvas and the tab that is selected on load.
     heroSim,
-    boot: site.boot,
-    bootEasterEggs: site.bootEasterEggs,
-    quips: site.quips,
-    // Logged by app.js when the reader scrolls into a home section.
-    sectionMessages: {
-      projects: { t: `scandir ~/career — ${projects.length} entries`, c: "fg" },
-      writing: { t: `tail ~/field-notes — ${essays.length} recent`, c: "fg" },
-      experiments: {
-        t: `loaded physics.ko — ${simulations.length} equations live`,
-        c: "ok",
-      },
-      beliefs: { t: "cat ~/.priors · calibrated, revisable", c: "fg" },
-    },
     // ⌘K palette. Hrefs are absolute, so they work from any page depth.
     paletteItems: [
       ...posts.map((post) => ({

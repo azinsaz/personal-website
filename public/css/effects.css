@@ -44,7 +44,6 @@ body::after {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.35; }
 }
-.sb-dot,
 .brand-dot,
 .t-pill-dot,
 .palette-dot {
@@ -59,14 +58,6 @@ body::after {
 .t-prompt .caret {
   animation: blink 1.1s steps(1) infinite;
 }
-
-/* ── Sidebar line entrance (boot + dmesg) ── */
-@keyframes sbIn {
-  0%   { opacity: 0; transform: translateX(-4px); filter: blur(2px); letter-spacing: 0.12em; }
-  50%  { opacity: 1; filter: blur(0); letter-spacing: 0.02em; }
-  100% { opacity: 1; transform: translateX(0); letter-spacing: 0; }
-}
-.sb-line { animation: sbIn 360ms var(--ease) both; }
 
 /* ── Terminal line entrance (output) ── */
 @keyframes tLineIn {

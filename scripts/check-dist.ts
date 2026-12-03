@@ -10,9 +10,13 @@ const DIST = process.argv[2] ?? "dist";
 const ORIGIN = "https://alizinsaz.com";
 // @id of the Blog node on /field-notes/, which every post's BlogPosting isPartOf.
 const BLOG_ID = `${ORIGIN}/field-notes/#blog`;
-// Identity strings the home page must carry in static HTML (what AI crawlers that do not run JS read).
-// The hero names role, not employer; the employer must still reach crawlers via the static Career list.
-const HOME_IDENTITY = ["Ali Zinsaz", "AI Engineer & Founder", "Vancouver", "rescale"];
+// Identity strings the home page and /about must carry in static HTML (what AI crawlers that do not run JS read).
+// The employer is work history: it must reach crawlers via the /about Career list, never via a heading.
+const HOME_IDENTITY = ["Ali Zinsaz", "Vancouver"];
+const ABOUT_IDENTITY = ["Ali Zinsaz", "Vancouver", "Rescale"];
+// Heading surfaces (title, Open Graph and Twitter titles, h1, hero identity lines, and the home and /about meta
+// descriptions) name no employer and no job title. The employer and roles live in Career rows and JSON-LD only.
+const HEADING_BANNED = /\bRescale\b|\bCTO\b|\bCEO\b|\bfounder\b|\bSenior AI Engineer\b/i;
 const PERSON_ID = `${ORIGIN}/#person`;
 // Slug-immutability contract (committed, so the build needs no git history): every path listed
 // there must stay a page in dist/ or get a 301 in public/_redirects.
@@ -335,10 +339,26 @@ for (const [file, root] of pages) {
     if (!root.querySelector('.pg-article-meta a[rel="author"][href="/about"]'))
       fail(`${file}: no byline link <a rel="author" href="/about"> in .pg-article-meta`);
   }
+  const headings = [
+    ["<title>", root.querySelector("title")?.textContent],
+    ["og:title", metaContent('meta[property="og:title"]')],
+    ["twitter:title", metaContent('meta[name="twitter:title"]')],
+    ...root
+      .querySelectorAll("h1, .hero-id, .pg-hero-id")
+      .map((el) => [el.tagName === "H1" ? "h1" : `.${el.classList.value[0] ?? ""}`, el.textContent] as const),
+    ...(file === "index.html" || file === "about.html"
+      ? [["meta description", metaContent('meta[name="description"]')] as const]
+      : []),
+  ] as const;
+  for (const [where, text] of headings) {
+    const banned = text?.match(HEADING_BANNED);
+    if (banned) fail(`${file}: ${where} names "${banned[0]}"; employer and titles belong in work history, not headings`);
+  }
+  const identity = file === "index.html" ? HOME_IDENTITY : file === "about.html" ? ABOUT_IDENTITY : [];
+  const bodyText = root.querySelector("body")?.textContent ?? "";
+  for (const word of identity)
+    if (!bodyText.includes(word)) fail(`${file}: static HTML lacks "${word}"`);
   if (file === "index.html") {
-    const text = root.querySelector("body")?.textContent ?? "";
-    for (const word of HOME_IDENTITY)
-      if (!text.includes(word)) fail(`${file}: static HTML lacks "${word}"`);
     const venturesFounded = nodes.filter(
       (node) =>
         node["@type"] === "Organization" &&

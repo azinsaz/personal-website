@@ -1,27 +1,22 @@
 // Generated /llms.txt (https://llmstxt.org/): a Markdown index of the site for LLMs, built from site.ts,
 // simulations.ts and the field-notes collection (each post's `summary`).
 import type { APIRoute } from "astro";
-import { site } from "../data/site";
+import { careerYears, site } from "../data/site";
 import { simHref, simulations } from "../data/simulations";
-import { bio } from "../lib/entity";
+import { cap, lede } from "../lib/entity";
 import { getPosts, postHref } from "../lib/posts";
-
-const cap = (text: string): string =>
-  text.charAt(0).toUpperCase() + text.slice(1);
 
 export const GET: APIRoute = async () => {
   const posts = await getPosts();
-  const ventures = site.career.filter(
-    (entry) => entry.relation === "founder" && entry.end === undefined,
-  );
 
   const text = `# ${site.name}
 
-> ${site.jobTitle} at ${site.employer.name}. Physics & engineering. ${ventures.map((entry) => `${cap(entry.role)} of ${entry.name}.`).join(" ")}
+> ${lede}
 > I build things worth making, and wonder about things worth knowing.
 
-Personal site at ${site.origin} — a portfolio of work and a journal of essays
-on philosophy, AI, physics, and cosmology. Based in ${site.location.full}.
+Personal site at ${site.origin}: a portfolio of software, AI, and things made at the bench,
+live physics simulations, and field notes on philosophy, AI, physics, and cosmology.
+Based in ${site.location.full}.
 
 The site has three main sections: a brief identity surface (home), long-form essays
 (field notes), and live interactive simulations (simulations). Pages are static HTML
@@ -30,7 +25,7 @@ built from Markdown with Astro; the terminal and the simulations are hand-writte
 ## About
 
 - [Home](${site.origin}/): identity, career, and a kernel-style terminal you can type into
-- [About](${site.origin}/about): ${bio[0]}
+- [About](${site.origin}/about): ${lede}
 - [Contact](mailto:${site.contacts.email})
 - [GitHub](${site.profiles.github})
 - [LinkedIn](${site.profiles.linkedin})
@@ -38,7 +33,7 @@ built from Markdown with Astro; the terminal and the simulations are hand-writte
 ## Field notes (essays)
 
 Long-form writing on philosophy, AI, physics, and cosmology. Each essay is a
-working draft of an idea I'm still figuring out — not a finished position.
+working draft of an idea I'm still figuring out, not a finished position.
 
 ${posts.map((post) => `- [${post.data.title}](${site.origin}${postHref(post)}): ${post.data.summary} (${post.data.date.slice(0, 7)}, ${post.data.tags.join(", ")}) · [markdown](${site.origin}${postHref(post)}.md)`).join("\n")}
 
@@ -52,11 +47,13 @@ ${simulations.map((sim) => `- [${sim.title}](${site.origin}${simHref(sim.slug)})
 
 ## Calibrated guesses (held loosely, revised often)
 
-${site.beliefs.map((belief) => `- **${belief.title}** — ${belief.body}`).join("\n")}
+${site.beliefs.map((belief) => `- **${belief.title}**: ${belief.body}`).join("\n")}
 
 ## Career
 
-${site.career.map((entry) => `- ${entry.name} — ${entry === site.employer ? site.jobTitle : cap(entry.role)}, ${entry.start}–${entry.end ?? "present"}. ${entry.blurb}`).join("\n")}
+Work history, newest first.
+
+${site.career.map((entry) => `- ${entry.name}: ${entry === site.employer ? site.jobTitle : cap(entry.role)}, ${careerYears(entry)}. ${entry.blurb}`).join("\n")}
 
 ## For AI agents
 
