@@ -121,4 +121,23 @@ const fieldNotes = defineCollection({
     }),
 });
 
-export const collections = { "field-notes": fieldNotes };
+// Work write-ups (/work/<slug>): the long story of one venture. Its career entry in src/data/site.ts names the file
+// as `story` and gives the years and the official site; src/pages/work/[slug].astro checks the pairing.
+const work = defineCollection({
+  loader: glob({
+    pattern: "*.md",
+    base: "src/content/work",
+    generateId: ({ entry }) => entry.replace(/\.md$/, ""),
+  }),
+  schema: z.strictObject({
+    title: text.min(1).max(70),
+    // One or two sentences under the title.
+    lede: text.min(1),
+    // Meta and Open Graph description.
+    description: text.min(50).max(160),
+    // Last content change: the sitemap lastmod.
+    updated: isoDate,
+  }),
+});
+
+export const collections = { "field-notes": fieldNotes, work };

@@ -88,7 +88,7 @@ const jsonLd =
   {prev !== undefined && <link rel="prev" href={absolute(prev)} />}
   {next !== undefined && <link rel="next" href={absolute(next)} />}
   {pageUrl !== undefined && <link rel="canonical" href={pageUrl} />}
-  <link rel="alternate" type="application/rss+xml" title={`${site.name} — Field Notes (RSS)`} href="/feed.xml" />
+  <link rel="alternate" type="application/rss+xml" title={`${site.name} · Field notes (RSS)`} href="/feed.xml" />
   {alternates && (
     <>
       <link rel="alternate" type="text/markdown" title="LLM-friendly site index" href="/llms.txt" />

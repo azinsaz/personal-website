@@ -1,5 +1,6 @@
 ---
-// A field note: today's .pg-article markup, a Related block from its `related` and `sims`, prev/next by date
+// A field note: today's .pg-article markup, its first sim live under the lede (injected here from frontmatter, so the
+// body stays Markdown only), a Related block from its `related` and any further `sims`, prev/next by date
 // (prev = newer), and its BlogPosting + BreadcrumbList graph.
 import type { BlogPosting, BreadcrumbList } from "schema-dts";
 import SimEmbed from "../components/SimEmbed.astro";
@@ -38,6 +39,8 @@ const sims = data.sims.map((slug) => {
   if (sim === undefined) throw new Error(`${post.id}: sim "${slug}" is not in src/data/simulations.ts`);
   return sim;
 });
+// The first sim is this note's pair, embedded; the rest are Related links.
+const [embedded, ...relatedSims] = sims;
 
 // Words a reader sees in the article: the lede and the rendered body, tags stripped.
 const wordCount = `${data.lede} ${bodyHtml(post).replace(/<[^>]*>/g, " ")}`
@@ -74,7 +77,7 @@ const breadcrumbs: BreadcrumbList = {
 ---
 
 <Base
-  title={`${data.title} — ${site.name}`}
+  title={`${data.title} · ${site.name}`}
   description={data.description}
   path={path}
   canonical={data.canonical}
@@ -86,7 +89,7 @@ const breadcrumbs: BreadcrumbList = {
   next={next && postHref(next)}
   article={{ published: data.date, modified: data.updated, tags: data.tags }}
   graph={[posting, breadcrumbs]}
-  experimentsCss={sims.length > 0}
+  experimentsCss={embedded !== undefined}
 >
   <main id="main" class="pg-page">
 
@@ -108,15 +111,10 @@ const breadcrumbs: BreadcrumbList = {
       <h1 class="pg-article-h1">{data.shortTitle ?? data.title}</h1>
       <p class="pg-article-lede">{data.lede}</p>
 
+      {embedded !== undefined && <SimEmbed slug={embedded.slug} />}
+
       <div class="pg-article-body">
         <slot />
-        {sims.length > 0 && (
-          <div class="sim-embeds">
-            {sims.map((sim) => (
-              <SimEmbed slug={sim.slug} />
-            ))}
-          </div>
-        )}
       </div>
       {disclosure !== undefined && (
         <p class="pg-article-disclosure">
@@ -125,7 +123,7 @@ const breadcrumbs: BreadcrumbList = {
       )}
     </article>
 
-    {(related.length > 0 || sims.length > 0) && (
+    {(related.length > 0 || relatedSims.length > 0) && (
       <section class="pg-related" aria-labelledby="related-h">
         <div class="sec-hd">
           <h2 id="related-h">Related</h2>
@@ -140,7 +138,7 @@ const breadcrumbs: BreadcrumbList = {
             </a>
           </>
         ))}
-        {sims.map((sim) => (
+        {relatedSims.map((sim) => (
           <>
             <a class="essay" href={simHref(sim.slug)}>
               <span class="essay-d">simulation</span>
@@ -168,7 +166,7 @@ const breadcrumbs: BreadcrumbList = {
     <PgFooter />
 
   </main>
-  {sims.length > 0 && (
+  {embedded !== undefined && (
     <>
       <script is:inline defer src="/js/physics.js"></script>
       <script is:inline defer src="/js/sims.js"></script>

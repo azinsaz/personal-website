@@ -23,3 +23,5 @@
 /simulations/galaxies
 /simulations/maxwell
 /simulations/pendulum
+/work/propilot
+/work/eigen

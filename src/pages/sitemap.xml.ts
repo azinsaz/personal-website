@@ -5,6 +5,7 @@
 import type { APIRoute } from "astro";
 import { site } from "../data/site";
 import { simHref, simulations } from "../data/simulations";
+import { getCollection } from "astro:content";
 import { getPosts, latest, postHref } from "../lib/posts";
 
 export const GET: APIRoute = async () => {
@@ -36,6 +37,7 @@ export const GET: APIRoute = async () => {
     { path: "/about", lastmod: site.updated },
     ...postEntries,
     ...simEntries,
+    ...(await getCollection("work")).map((entry) => ({ path: `/work/${entry.id}`, lastmod: entry.data.updated })),
   ];
 
   const urls = entries.map(

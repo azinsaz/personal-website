@@ -14,7 +14,8 @@ import {
 } from "../../lib/posts";
 
 const posts = await getPosts();
-// Filter buttons: every tag in use, in order of first appearance (newest post first).
+// Theme filter: every tag in use, in order of first appearance (newest post first). The UI calls tags themes; a
+// filter is shareable as /field-notes/#<theme>.
 const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
 
 // The site's one Blog node; each post's BlogPosting is isPartOf this @id.
@@ -22,9 +23,9 @@ const blog: Blog = {
   "@type": "Blog",
   "@id": `${site.origin}/field-notes/#blog`,
   url: `${site.origin}/field-notes/`,
-  name: `Field Notes — ${site.name}`,
+  name: `Field notes · ${site.name}`,
   description:
-    "Essays on philosophy, AI, physics, cosmology, and the things I think about when I'm not building things.",
+    "Working drafts on philosophy, physics, AI, cosmology, and the places they bleed into each other.",
   inLanguage: "en",
   author,
   publisher: author,
@@ -45,8 +46,8 @@ const breadcrumbs: BreadcrumbList = {
 ---
 
 <Base
-  title={`Field Notes — ${site.name}`}
-  description="Essays on philosophy, AI, physics, and cosmology. Working drafts of ideas I'm still figuring out — the things I think about when I'm not building."
+  title={`Field notes · ${site.name}`}
+  description="Field notes by Ali Zinsaz: working drafts on philosophy, physics, AI, and cosmology, some with live simulations. Not finished positions."
   path="/field-notes/"
   alternates
   graph={[blog, breadcrumbs]}
@@ -57,15 +58,15 @@ const breadcrumbs: BreadcrumbList = {
 
     <header class="pg-hero">
       <p class="pg-hero-id">essays · notes · half-formed thoughts</p>
-      <h1>Things I think about when I'm <span class="ac">not building</span>.</h1>
+      <h1>Things I <span class="ac">think</span> about.</h1>
       <p class="pg-hero-lede">
-        Writing is how I think. These essays are working drafts of ideas I'm still figuring out —
-        not finished positions, but honest attempts at clarity on things that resist it.
-        Philosophy, cosmology, AI, and the places they bleed into each other.
+        Working drafts, not finished positions. Philosophy, physics, AI, cosmology,
+        and the places they bleed into each other.
       </p>
     </header>
 
-    <nav class="fn-tag-filter" id="tag-filter" aria-label="filter by tag">
+    <nav class="fn-tag-filter" id="tag-filter" aria-label="filter by theme">
+      <span class="fn-tag-label" aria-hidden="true">theme</span>
       <button data-tag="all" class="fn-tag-btn is-active" aria-pressed="true">all</button>
       {tags.map((tag) => (
         <>
@@ -102,29 +103,34 @@ const breadcrumbs: BreadcrumbList = {
   <script is:inline>
     (function () {
       const list = document.getElementById('postlist');
-
-      // Tag filter; a card's data-tag lists its tags, space-separated.
       const filter = document.getElementById('tag-filter');
-      const cards = () => list.querySelectorAll('.pg-postcard');
-      const applyTag = (tag) => {
-        cards().forEach(c => {
-          c.hidden = (tag !== 'all' && !c.dataset.tag.split(' ').includes(tag));
+      const themes = new Set(Array.from(filter.querySelectorAll('button[data-tag]'), (b) => b.dataset.tag));
+
+      // A card's data-tag lists its themes, space-separated. The URL hash carries the theme so a filter can be shared.
+      const applyTheme = (theme) => {
+        list.querySelectorAll('.pg-postcard').forEach((card) => {
+          card.hidden = theme !== 'all' && !card.dataset.tag.split(' ').includes(theme);
         });
-        filter.querySelectorAll('button').forEach(b => {
-          const on = b.dataset.tag === tag;
+        filter.querySelectorAll('button[data-tag]').forEach((b) => {
+          const on = b.dataset.tag === theme;
           b.classList.toggle('is-active', on);
           b.setAttribute('aria-pressed', String(on));
         });
-        const next = (tag === 'all') ? '#all' : `#tag=${tag}`;
-        if (location.hash !== next) history.replaceState(null, '', next);
+        const hash = theme === 'all' ? '' : `#${theme}`;
+        if (location.hash !== hash) history.replaceState(null, '', hash || location.pathname + location.search);
+      };
+      // Only a theme hash filters; any other hash (the skip link's #main) leaves the filter alone.
+      const fromHash = () => {
+        const theme = decodeURIComponent(location.hash.slice(1));
+        if (theme === '') applyTheme('all');
+        else if (themes.has(theme)) applyTheme(theme);
       };
       filter.addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-tag]');
-        if (btn) applyTag(btn.dataset.tag);
+        if (btn) applyTheme(btn.dataset.tag);
       });
-      // restore from hash
-      const m = location.hash.match(/^#tag=([\w-]+)/);
-      if (m) applyTag(m[1]);
+      window.addEventListener('hashchange', fromHash);
+      if (location.hash) fromHash();
     })();
   </script>
 </Base>

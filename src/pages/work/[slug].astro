@@ -1,0 +1,82 @@
+---
+// /work/<slug>: the long write-up of one venture (src/content/work/<slug>.md), linked from its card in /about's Work
+// section. Its career entry in src/data/site.ts (the one whose `story` is this slug) gives the years, the official
+// site and the Organization the page is about. There is no /work/ index: Work lives on /about.
+import type { GetStaticPaths } from "astro";
+import type { BreadcrumbList, CreativeWork } from "schema-dts";
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import PgFooter from "../../components/PgFooter.astro";
+import PgNav from "../../components/PgNav.astro";
+import { careerYears, site, type CareerEntry } from "../../data/site";
+import Base from "../../layouts/Base.astro";
+
+export const getStaticPaths = (async () =>
+  (await getCollection("work")).map((entry) => {
+    const career = site.career.find((candidate) => candidate.story === entry.id);
+    if (career === undefined)
+      throw new Error(`src/content/work/${entry.id}.md: no career entry in src/data/site.ts has story "${entry.id}"`);
+    return { params: { slug: entry.id }, props: { entry, career } };
+  })) satisfies GetStaticPaths;
+
+type Props = { entry: CollectionEntry<"work">; career: CareerEntry };
+
+const { entry, career } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const path = `/work/${entry.id}`;
+const url = `${site.origin}${path}`;
+const display = (href: string): string => href.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "");
+
+const page: CreativeWork = {
+  "@type": "CreativeWork",
+  name: data.title,
+  description: data.description,
+  url,
+  author: { "@id": `${site.origin}/#person` },
+  about: { "@id": `${site.origin}/#${career.name.toLowerCase().replace(/\s+/g, "-")}` },
+  dateModified: data.updated,
+  inLanguage: "en",
+};
+const breadcrumbs: BreadcrumbList = {
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: `${site.origin}/` },
+    { "@type": "ListItem", position: 2, name: "About", item: `${site.origin}/about` },
+    { "@type": "ListItem", position: 3, name: data.title, item: url },
+  ],
+};
+---
+
+<Base
+  title={`${data.title} · Work · ${site.name}`}
+  description={data.description}
+  path={path}
+  ogType="article"
+  ogTitle={data.title}
+  graph={[page, breadcrumbs]}
+>
+  <main id="main" class="pg-page">
+    <PgNav section="work" slug={entry.id} />
+
+    <article class="pg-article">
+      <div class="pg-article-meta">
+        <span>{careerYears(career)}</span>
+        <span class="tag">{career.relation === "co-founder" ? "co-founded" : "founded"}</span>
+      </div>
+      <h1 class="pg-article-h1">{data.title}</h1>
+      <p class="pg-article-lede">{data.lede}</p>
+      <p class="pg-worklinks">
+        <a href={career.url} target="_blank" rel="noopener noreferrer">{display(career.url)} ↗</a>
+      </p>
+      <div class="pg-article-body">
+        <Content />
+      </div>
+    </article>
+
+    <nav class="pg-article-nav" aria-label="work navigation">
+      <a href="/about#work">← all work</a>
+    </nav>
+
+    <PgFooter />
+  </main>
+</Base>

@@ -1,4 +1,4 @@
-// Build-time raster images: the per-post 1200×630 Open Graph card and the PNG/ICO favicons.
+// Build-time raster images: the site's default and per-post 1200×630 Open Graph cards and the PNG/ICO favicons.
 // satori lays out an element tree into an SVG (text as paths, so no system fonts are involved),
 // resvg rasterizes it. satori reads woff but not woff2, hence the @fontsource .woff files.
 import { readFileSync } from "node:fs";
@@ -91,24 +91,26 @@ const face = (
   pkg: "fraunces" | "geist-mono",
   name: string,
   weight: 400 | 500 | 700,
+  style: "normal" | "italic" = "normal",
 ): Face => {
   const fonts: Font[] = [];
   const codepoints = new Set<number>();
   for (const subset of SUBSETS) {
     const file = require.resolve(
-      `@fontsource/${pkg}/files/${pkg}-${subset}-${weight}-normal.woff`,
+      `@fontsource/${pkg}/files/${pkg}-${subset}-${weight}-${style}.woff`,
     );
     const data = readFileSync(file);
-    fonts.push({ name, weight, style: "normal", data });
+    fonts.push({ name, weight, style, data });
     for (const codepoint of codepointsOf(file, data)) codepoints.add(codepoint);
   }
-  return { label: `${name} ${weight} (${SUBSETS.join(", ")})`, fonts, codepoints };
+  return { label: `${name} ${weight} ${style} (${SUBSETS.join(", ")})`, fonts, codepoints };
 };
 const serif = face("fraunces", "Fraunces", 400);
+const serifItalic = face("fraunces", "Fraunces", 400, "italic");
 const serifMedium = face("fraunces", "Fraunces", 500);
 const mono = face("geist-mono", "Geist Mono", 400);
 const monoBold = face("geist-mono", "Geist Mono", 700);
-const fonts: Font[] = [serif, serifMedium, mono, monoBold].flatMap(
+const fonts: Font[] = [serif, serifItalic, serifMedium, mono, monoBold].flatMap(
   (entry) => entry.fonts,
 );
 
@@ -176,13 +178,17 @@ export const ogCardProblems = (card: CardText): string[] =>
       : [`${field} "${text}" has ${missing.join(", ")}, which ${face.label} cannot draw`];
   });
 
-// A post's share card in the language of public/og-default.png: a terminal path and the host over a rule,
-// the title in Fraunces, then the author over the date and tags in Geist Mono, and an amber dash.
-export const ogCard = (post: CardText): Promise<Uint8Array<ArrayBuffer>> => {
-  const problems = ogCardProblems(post);
-  if (problems.length > 0)
-    throw new Error(`share card: ${problems.join("; ")}`);
-  return png(
+// The share-card frame both cards use: a terminal path and the host over a rule, the title in Fraunces, then the
+// author over a mono meta row (Geist Mono), and an amber dash.
+const shareCard = (frame: {
+  path: string;
+  host: string;
+  title: Child;
+  titleSize: number;
+  author: string;
+  meta: Child[];
+}): Promise<Uint8Array<ArrayBuffer>> =>
+  png(
     h(
       "div",
       {
@@ -209,8 +215,8 @@ export const ogCard = (post: CardText): Promise<Uint8Array<ArrayBuffer>> => {
           fontSize: 20,
           color: MOONLIGHT,
         },
-        h("span", {}, `ali@localhost ~${post.path}`),
-        h("span", {}, post.host),
+        h("span", {}, `ali@localhost ~${frame.path}`),
+        h("span", {}, frame.host),
       ),
       h(
         "div",
@@ -218,12 +224,12 @@ export const ogCard = (post: CardText): Promise<Uint8Array<ArrayBuffer>> => {
           flexGrow: 1,
           display: "flex",
           alignItems: "center",
-          fontSize: post.title.length > 40 ? 68 : 84,
+          fontSize: frame.titleSize,
           lineHeight: 1.12,
           letterSpacing: "-0.01em",
           textWrap: "balance",
         },
-        post.title,
+        frame.title,
       ),
       h(
         "div",
@@ -235,7 +241,7 @@ export const ogCard = (post: CardText): Promise<Uint8Array<ArrayBuffer>> => {
         h(
           "div",
           { display: "flex", flexDirection: "column", gap: 12 },
-          h("span", { fontSize: 32, fontWeight: 500 }, post.author),
+          h("span", { fontSize: 32, fontWeight: 500 }, frame.author),
           h(
             "div",
             {
@@ -245,10 +251,7 @@ export const ogCard = (post: CardText): Promise<Uint8Array<ArrayBuffer>> => {
               fontSize: 20,
               color: MOONLIGHT,
             },
-            h("span", {}, post.date),
-            ...post.tags.map((tag) =>
-              h("span", { color: ACCENT_TEXT }, `#${tag}`),
-            ),
+            ...frame.meta,
           ),
         ),
         h("div", {
@@ -262,6 +265,50 @@ export const ogCard = (post: CardText): Promise<Uint8Array<ArrayBuffer>> => {
     { width: 1200, height: 630 },
     1200,
   );
+
+// A post's share card: its title, then the author over the date and tags.
+export const ogCard = (post: CardText): Promise<Uint8Array<ArrayBuffer>> => {
+  const problems = ogCardProblems(post);
+  if (problems.length > 0)
+    throw new Error(`share card: ${problems.join("; ")}`);
+  return shareCard({
+    path: post.path,
+    host: post.host,
+    title: post.title,
+    titleSize: post.title.length > 40 ? 68 : 84,
+    author: post.author,
+    meta: [
+      h("span", {}, post.date),
+      ...post.tags.map((tag) => h("span", { color: ACCENT_TEXT }, `#${tag}`)),
+    ],
+  });
+};
+
+// The site's default share card (/og-default.png): the home page's one-liner, with the accents of its h1 in
+// src/pages/index.astro, over the name and the city. Names no title and no employer.
+export const defaultCard = (who: {
+  name: string;
+  place: string;
+  host: string;
+}): Promise<Uint8Array<ArrayBuffer>> => {
+  const accent = (text: string): Element =>
+    h("span", { fontStyle: "italic", color: ACCENT }, text);
+  const line = (...parts: Child[]): Element =>
+    h("div", { display: "flex", whiteSpace: "pre" }, ...parts);
+  return shareCard({
+    path: " /",
+    host: who.host,
+    title: h(
+      "div",
+      { display: "flex", flexDirection: "column" },
+      line("I build things ", accent("worth making"), ","),
+      line("and wonder about things"),
+      line(accent("worth knowing"), "."),
+    ),
+    titleSize: 80,
+    author: who.name,
+    meta: [h("span", {}, who.place)],
+  });
 };
 
 // public/favicon.svg as a raster: the amber ">_" on a rounded void square, laid out on the SVG's 32-unit grid
