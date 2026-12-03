@@ -1,7 +1,7 @@
 ---
 // Home: one breath. Who this is (name and city only), the one-liner, one live simulation to touch (with its field
-// note and the gallery), then three equal doorways: Work (with Making under it), Simulations, Field notes.
-// The Career list, calibrated guesses and the shell live on /about.
+// note and the gallery), then three equal doorways: Work (on /about), Simulations, Field notes.
+// Work, the Career list, calibrated guesses and the shell live on /about.
 import type { WebSite } from "schema-dts";
 import Palette from "../components/Palette.astro";
 import PgFooter from "../components/PgFooter.astro";
@@ -10,12 +10,11 @@ import SimEmbed from "../components/SimEmbed.astro";
 import { site } from "../data/site";
 import { heroSim, simulations } from "../data/simulations";
 import Base from "../layouts/Base.astro";
-import { person, ventures } from "../lib/entity";
+import { person, ventureEntries, ventures } from "../lib/entity";
 import { getPosts, postHref } from "../lib/posts";
-import { getWork } from "../lib/work";
 
 const posts = await getPosts();
-const work = await getWork("software");
+const work = ventureEntries.length + site.projects.length;
 const sim = simulations.find((entry) => entry.slug === heroSim.slug);
 if (sim === undefined) throw new Error(`heroSim "${heroSim.slug}" is not in src/data/simulations.ts`);
 // The hero links its field note only once that note has a page (drafts have none in production).
@@ -23,11 +22,11 @@ const note = "note" in sim ? posts.find((post) => post.id === sim.note) : undefi
 
 const doors = [
   {
-    path: "~/work",
-    href: "/work/",
+    path: "~/about#work",
+    href: "/about#work",
     title: "Work",
-    body: "Software, AI, and things made at the bench.",
-    count: `${work.length} ${work.length === 1 ? "entry" : "entries"}`,
+    body: "Software and AI I have built, and the career around it.",
+    count: `${work} ${work === 1 ? "project" : "projects"}`,
   },
   {
     path: "~/simulations",
@@ -101,13 +100,6 @@ const website: WebSite = {
               <span class="door-path">{door.path}<span class="door-count">{door.count}</span></span>
               <h2 class="door-h"><a class="door-link" href={door.href}>{door.title}</a></h2>
               <p class="door-p">{door.body}</p>
-              {door.href === "/work/" && (
-                <p class="door-sub">
-                  <a href="/work/">Case studies</a>
-                  <span aria-hidden="true">·</span>
-                  <a href="/making/">Making</a>
-                </p>
-              )}
             </div>
           ))}
         </nav>

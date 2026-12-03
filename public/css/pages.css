@@ -488,35 +488,16 @@
   transition: transform 0.2s var(--ease), color 0.15s;
 }
 
-/* ══ Work and making — cards and entry pages ════════════ */
-/* The post-card rhythm, but an <article>: the title link stretches over the card, the outbound links sit above it. */
-.pg-worklist {
-  display: flex;
-  flex-direction: column;
-  max-width: 720px;
-  margin: 0 auto;
-}
+/* ══ Work (the /about section) ══════════════════════════ */
+/* The post-card rhythm as plain <article>s: meta, name, summary, then the outbound link. */
+.pg-worklist { display: flex; flex-direction: column; }
 .pg-workcard {
-  position: relative;
   padding: var(--gap-xl) 0;
   border-bottom: 1px solid var(--rule);
-  transition: padding-left 0.2s var(--ease);
 }
 .pg-workcard:first-child { padding-top: 0; }
 .pg-workcard:last-child { border-bottom: none; }
-.pg-workcard:not(.pg-workcard-empty):hover { padding-left: 8px; }
-.pg-workcard:hover .pg-postcard-h { color: var(--accent-text); }
-.pg-workcard-link { color: inherit; text-decoration: none; }
-.pg-workcard-link::after { content: ""; position: absolute; inset: 0; }
-.pg-workcard-link:focus-visible { outline: none; }
-.pg-workcard:has(.pg-workcard-link:focus-visible) { outline: 2px solid var(--photon); outline-offset: 4px; }
-.pg-workcard.pg-workcard-empty {
-  padding: var(--gap-l);
-  border: 1px dashed var(--rule-2);
-  border-radius: 4px;
-}
 .pg-worklinks {
-  position: relative; /* above the stretched title link */
   display: flex;
   flex-wrap: wrap;
   gap: var(--gap-m);
@@ -527,22 +508,6 @@
 }
 .pg-worklinks a { color: var(--accent-text); text-decoration: none; border-bottom: 1px solid var(--accent-d); }
 .pg-worklinks a:hover { border-bottom-color: var(--accent); }
-.pg-article .pg-worklinks { margin: 0 0 var(--gap-xl); }
-.pg-workphotos { display: grid; gap: var(--gap-m); margin: var(--gap-xl) 0; }
-.pg-workphotos img { display: block; width: 100%; height: auto; border: 1px solid var(--rule-2); border-radius: 4px; }
-/* "Details to come": a labeled gap, so a missing story never reads as finished copy. */
-.pg-placeholder {
-  margin: var(--gap-xl) 0 0;
-  padding: var(--gap-m) var(--gap-l);
-  border-left: 2px solid var(--accent-d);
-  background: var(--bg-1);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  line-height: 1.7;
-  letter-spacing: 0.02em;
-  color: var(--fg-3);
-}
-.pg-placeholder .tag { color: var(--accent-text); margin-right: var(--gap-s); }
 
 /* ══ Sim grid ════════════════════════════════════════════ */
 .pg-simgrid {

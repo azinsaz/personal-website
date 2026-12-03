@@ -12,6 +12,12 @@ export type CareerEntry = {
   blurb: string;
 };
 
+// Built outside a venture: /about's Work section lists these after the ventures. No link until the code is public.
+export type Project = {
+  name: string;
+  summary: string;
+};
+
 export type Headshot = {
   src: string;
   width: number;
@@ -97,8 +103,12 @@ export const site: {
   jobTitle: string;
   employer: CareerEntry;
   location: typeof location;
-  profiles: Record<"github" | "gitlab" | "x" | "linkedin" | "instagram", string>;
+  profiles: Record<
+    "github" | "gitlab" | "x" | "linkedin" | "instagram",
+    string
+  >;
   career: readonly CareerEntry[];
+  projects: readonly Project[];
   contacts: { email: string; note: string };
   beliefs: readonly { title: string; body: string }[];
   whoami: readonly { k: string; v: string; acc?: true }[];
@@ -124,6 +134,18 @@ export const site: {
     instagram: "https://www.instagram.com/ali_zinsaz",
   },
   career,
+  projects: [
+    {
+      name: "Satellite image AI analysis",
+      summary:
+        "A multi-agent proof of concept for asking questions about places on Earth and analyzing satellite imagery, with a Google Earth Engine data path. The stack is a Python FastAPI backend (data, orchestrator, and vision agents, plus FastMCP and LLM providers) and a React, TypeScript, and Vite frontend.",
+    },
+    {
+      name: "AI material takeoff",
+      summary:
+        "A Python proof of concept that uploads a blueprint PDF to the OpenAI API and extracts material quantities, writing a TSV summary and a JSON audit of the calculations. It uses python-dotenv, the official OpenAI client, and pandas.",
+    },
+  ],
   contacts: {
     email: "azinsaz@gmail.com",
     note: 'Replies within 72h for real things. Cold outreach about physics, cosmology, or "the weird idea you had in the shower" jumps the queue.',

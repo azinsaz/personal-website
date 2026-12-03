@@ -41,14 +41,12 @@ const TOP_LEVEL = new Set([
   "js",
   "llms-full.txt",
   "llms.txt",
-  "making",
   "og",
   "og-default.png",
   "robots.txt",
   "simulations",
   "site.webmanifest",
   "sitemap.xml",
-  "work",
 ]);
 const TEXT_EXTENSIONS = new Set([".html", ".xml", ".txt", ".md", ".webmanifest"]);
 

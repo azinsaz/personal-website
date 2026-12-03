@@ -23,9 +23,3 @@
 /simulations/galaxies
 /simulations/maxwell
 /simulations/pendulum
-/work/
-/making/
-/work/propilot
-/work/eigen
-/work/satellite-imagery
-/work/material-takeoff

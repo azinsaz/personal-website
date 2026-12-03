@@ -143,16 +143,15 @@
   color: var(--fg-3);
 }
 .hero-sim-links { display: inline-flex; gap: 18px; }
-.hero-sim-cap a, .door-sub a {
+.hero-sim-cap a {
   color: var(--fg-2);
   text-decoration: underline dashed var(--rule-2);
   text-underline-offset: 4px;
 }
-.hero-sim-cap a:hover, .door-sub a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+.hero-sim-cap a:hover { color: var(--accent); text-decoration-color: var(--accent); }
 
 /* ══ Doorways ═══════════════════════════════════════
-   Three equal columns ruled by hairlines, not cards. The title link stretches over its column; Work's sub-links
-   (case studies, making) sit above it. */
+   Three equal columns ruled by hairlines, not cards. The title link stretches over its column. */
 .doors {
   max-width: var(--main-w);
   margin: 0 auto;
@@ -210,15 +209,6 @@
   font-size: 15.5px;
   line-height: 1.55;
   color: var(--fg-2);
-}
-.door-sub {
-  position: relative; /* above the stretched title link */
-  display: flex;
-  gap: 8px;
-  margin: 14px 0 0;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--fg-4);
 }
 
 .hero-h .ac {
@@ -555,7 +545,6 @@
 .work-slug { color: var(--fg); letter-spacing: -0.003em; }
 .work:hover .work-slug { color: var(--accent); }
 .work-role { color: var(--fg-2); font-family: var(--font-ui); font-size: 14px; }
-.work-year { color: var(--fg-3); font-size: var(--fs-xs); letter-spacing: 0.03em; }
 
 /* ══ Simulation sliders (built by PhysicsCanvas.buildSliders) ═══ */
 .exp-control {
@@ -921,7 +910,6 @@
   .essay { grid-template-columns: 72px 1fr; min-height: 44px; }
   .essay-tag { display: none; }
   .work { grid-template-columns: 130px 1fr; min-height: 44px; }
-  .work-year { display: none; }
   /* Topbar + footer social icons: bump padding so each tap target
      reaches the 44px minimum without changing visual density. */
   .topbar-search { min-height: 44px; padding: 10px 12px; }
@@ -939,8 +927,6 @@
   .door, .door:first-child { border-left: 0; padding: 20px 0 22px; }
   .door:hover { background: none; }
   .door-h { font-size: 26px; margin-top: 12px; }
-  .door-sub a { display: inline-flex; align-items: center; min-height: 44px; }
-  .door-sub { margin-top: 4px; align-items: center; }
   .hero-sim-cap a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 

@@ -4,7 +4,7 @@ import type { APIRoute } from "astro";
 import { careerYears, site } from "../../data/site";
 import { simHref, simulations } from "../../data/simulations";
 import { getPosts, monthLabel, postHref } from "../../lib/posts";
-import { getWork, workHref } from "../../lib/work";
+import { ventureEntries } from "../../lib/entity";
 
 // "https://www.linkedin.com/in/ali-zinsaz/" → "linkedin.com/in/ali-zinsaz" (terminal display; links prefix https://).
 const display = (url: string): string =>
@@ -12,7 +12,7 @@ const display = (url: string): string =>
 
 export const GET: APIRoute = async () => {
   const posts = await getPosts();
-  const work = [...(await getWork("software")), ...(await getWork("making"))];
+  const work = [...ventureEntries.map((entry) => entry.name), ...site.projects.map((project) => project.name)];
   const essays = posts.map((post) => ({
     date: monthLabel(post.data.date),
     title: post.data.title,
@@ -50,27 +50,13 @@ export const GET: APIRoute = async () => {
         meta: `${monthLabel(post.data.date)} · ${post.data.tags[0]}`,
         href: postHref(post),
       })),
-      ...work.map((entry) => ({
+      ...work.map((name) => ({
         group: "work",
         icon: "P",
-        label: entry.data.title,
-        meta: workHref(entry),
-        href: workHref(entry),
+        label: name,
+        meta: "/about#work",
+        href: "/about#work",
       })),
-      {
-        group: "pages",
-        icon: "/",
-        label: "Work · software and AI",
-        meta: "/work",
-        href: "/work/",
-      },
-      {
-        group: "pages",
-        icon: "/",
-        label: "Making · CAD and 3D prints",
-        meta: "/making",
-        href: "/making/",
-      },
       {
         group: "pages",
         icon: "/",

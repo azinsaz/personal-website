@@ -1,19 +1,13 @@
 // Generated /llms.txt (https://llmstxt.org/): a Markdown index of the site for LLMs, built from site.ts,
-// simulations.ts, and the field-notes (each post's `summary`) and work collections.
+// simulations.ts, and the field-notes collection (each post's `summary`).
 import type { APIRoute } from "astro";
 import { careerYears, site } from "../data/site";
 import { simHref, simulations } from "../data/simulations";
-import { cap, lede } from "../lib/entity";
+import { cap, lede, ventureEntries } from "../lib/entity";
 import { getPosts, postHref } from "../lib/posts";
-import { getWork, workHref, type WorkEntry } from "../lib/work";
 
 export const GET: APIRoute = async () => {
   const posts = await getPosts();
-  const software = await getWork("software");
-  const making = await getWork("making");
-  // Repos stay out until public, as on the pages.
-  const workLine = (entry: WorkEntry): string =>
-    `- [${entry.data.title}](${site.origin}${workHref(entry)}): ${entry.data.summary}${entry.data.links.map((link) => ` · [${link.label}](${link.url})`).join("")}`;
 
   const text = `# ${site.name}
 
@@ -24,30 +18,25 @@ Personal site at ${site.origin}: a portfolio of software, AI, and things made at
 live physics simulations, and field notes on philosophy, AI, physics, and cosmology.
 Based in ${site.location.full}.
 
-The site has four main sections: work (software and AI, and making: CAD and 3D
-printing), live interactive simulations, field notes (essays), and about. Pages are
-static HTML built from Markdown with Astro; the simulations and the /about shell are
-hand-written JavaScript.
+The site has three main sections: live interactive simulations, field notes (essays),
+and about (work, career, and a shell you can type into). Pages are static HTML built
+from Markdown with Astro; the simulations and the /about shell are hand-written
+JavaScript.
 
 ## About
 
 - [Home](${site.origin}/): a live simulation and the doors to work, simulations, and field notes
-- [About](${site.origin}/about): ${lede} Career, calibrated guesses, and a shell you can type into.
+- [About](${site.origin}/about): ${lede} A shell you can type into, work, career, and calibrated guesses.
 - [Contact](mailto:${site.contacts.email})
 - [GitHub](${site.profiles.github})
 - [LinkedIn](${site.profiles.linkedin})
 
 ## Work
 
-Software and AI I have made, and the questions that came with them.
+Software and AI, on [/about](${site.origin}/about#work).
 
-${software.map(workLine).join("\n")}
-
-## Making
-
-CAD and prints, often with a model in the loop.
-
-${making.length === 0 ? "No projects published yet; objects and process photos will be added as they exist." : making.map(workLine).join("\n")}
+${ventureEntries.map((entry) => `- [${entry.name}](${entry.url}): ${entry.relation === "co-founder" ? "co-founded" : "founded"} ${entry.start}. ${entry.blurb}`).join("\n")}
+${site.projects.map((project) => `- ${project.name} (proof of concept): ${project.summary}`).join("\n")}
 
 ## Field notes (essays)
 

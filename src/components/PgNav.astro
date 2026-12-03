@@ -1,12 +1,12 @@
 ---
-// The one site nav: the same five links (home, work, simulations, field notes, about), labels and active state on
-// every page. Contact lives in the footer; Making is reached from home and from /work/, and marks Work active.
+// The one site nav: the same four links (home, simulations, field notes, about), labels and active state on every
+// page. Work lives on /about; contact lives in the footer.
 // - variant "top" is the home page's sticky full-width topbar (brand + links + ⌘K search).
 // - variant "page" (default) is the in-column nav of the inner pages. A leaf page (post, simulation) shows its
 //   breadcrumb back to the section and no search; a top-level page (index, 404, about) shows `path` and the ⌘K
 //   search button.
-type Section = "field-notes" | "simulations" | "work" | "making";
-type Active = Exclude<Section, "making"> | "about" | "home";
+type Section = "field-notes" | "simulations";
+type Active = Section | "about" | "home";
 type Props =
   | { variant: "top" }
   | { section: Section; slug: string }
@@ -15,21 +15,20 @@ type Props =
 const props = Astro.props;
 const isTop = "variant" in props;
 const isLeaf = "slug" in props;
-// A leaf page marks its section (a making entry, Work), so phones, which hide the breadcrumb, still say where you are.
+// A leaf page marks its section, so phones, which hide the breadcrumb, still say where you are.
 const active: Active | undefined =
   "active" in props
     ? props.active
     : isTop
       ? "home"
       : "section" in props
-        ? props.section === "making" ? "work" : props.section
+        ? props.section
         : undefined;
 const activeClass = (link: Active): string | undefined => (link === active ? "active" : undefined);
 const Root = isTop ? "header" : "div";
-// Phones show the short label and no ~/ prefix (pages.css), so all five fit one row.
+// Phones show the short label and no ~/ prefix (pages.css), so all four fit one row.
 const links: readonly { key: Active; href: string; label: string; short?: string }[] = [
   { key: "home", href: "/", label: "home" },
-  { key: "work", href: "/work/", label: "work" },
   { key: "simulations", href: "/simulations/", label: "simulations", short: "sims" },
   { key: "field-notes", href: "/field-notes/", label: "field-notes", short: "notes" },
   { key: "about", href: "/about", label: "about" },
