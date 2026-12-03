@@ -65,7 +65,7 @@ const Palette = (() => {
 
   function render() {
     if (!filtered.length) {
-      listEl.innerHTML = `<div class="p-empty" role="option" aria-disabled="true" aria-selected="false">no matches — try a different word</div>`;
+      listEl.innerHTML = `<div class="p-empty" role="option" aria-disabled="true" aria-selected="false">no matches · try a different word</div>`;
       count.textContent = "0";
       input.removeAttribute("aria-activedescendant");
       return;
