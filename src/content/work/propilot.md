@@ -47,4 +47,5 @@ prepare each decision, and the infrastructure they run on.
 
 ## Recognition
 
-In September 2026, Propilot was named to ALL IN's Top 100 AI Startups 2026.
+Propilot went through the NextAI program and graduated in the top 10 of its cohort. In September
+2026, ALL IN named it to its Top 100 AI Startups 2026, where it placed in the top 20.
