@@ -126,7 +126,10 @@ export const simulations = [
 
 export type SimSlug = (typeof simulations)[number]["slug"];
 
-// The home page opens on this sim, above the fold.
-export const heroSim = "lorenz" satisfies SimSlug;
+// The home page opens on this sim, above the fold, with this caption. One constant, so there is only ever one hero.
+export const heroSim = {
+  slug: "pendulum",
+  caption: "Double pendulum. Two joints, no noise, and a path that never repeats.",
+} as const satisfies { slug: SimSlug; caption: string };
 
 export const simHref = (slug: SimSlug): string => `/simulations/${slug}`;

@@ -1,17 +1,49 @@
 ---
-// Home: hero, then Career, Living equations and Field notes rendered at build time from site.ts, simulations.ts
-// and the collection. public/js adds the demos and the ⌘K palette.
+// Home: one breath. Who this is (name and city only), the one-liner, one live simulation to touch (with its field
+// note and the gallery), then three equal doorways: Work (with Making under it), Simulations, Field notes.
+// The Career list, calibrated guesses and the shell live on /about.
 import type { WebSite } from "schema-dts";
 import Palette from "../components/Palette.astro";
 import PgFooter from "../components/PgFooter.astro";
 import PgNav from "../components/PgNav.astro";
-import { careerYears, site } from "../data/site";
-import { heroSim, simHref, simulations } from "../data/simulations";
+import SimEmbed from "../components/SimEmbed.astro";
+import { site } from "../data/site";
+import { heroSim, simulations } from "../data/simulations";
 import Base from "../layouts/Base.astro";
 import { person, ventures } from "../lib/entity";
-import { getPosts, monthLabel, postHref } from "../lib/posts";
+import { getPosts, postHref } from "../lib/posts";
+import { getWork } from "../lib/work";
 
 const posts = await getPosts();
+const work = await getWork("software");
+const sim = simulations.find((entry) => entry.slug === heroSim.slug);
+if (sim === undefined) throw new Error(`heroSim "${heroSim.slug}" is not in src/data/simulations.ts`);
+// The hero links its field note only once that note has a page (drafts have none in production).
+const note = "note" in sim ? posts.find((post) => post.id === sim.note) : undefined;
+
+const doors = [
+  {
+    path: "~/work",
+    href: "/work/",
+    title: "Work",
+    body: "Software, AI, and things made at the bench.",
+    count: `${work.length} ${work.length === 1 ? "entry" : "entries"}`,
+  },
+  {
+    path: "~/simulations",
+    href: "/simulations/",
+    title: "Simulations",
+    body: "Live physics you can tune, with the story behind each one.",
+    count: `${simulations.length} live`,
+  },
+  {
+    path: "~/field-notes",
+    href: "/field-notes/",
+    title: "Field notes",
+    body: "Working drafts of things I think about: physics, philosophy, and the rest.",
+    count: `${posts.length} ${posts.length === 1 ? "note" : "notes"}`,
+  },
+] as const;
 
 const website: WebSite = {
   "@type": "WebSite",
@@ -19,7 +51,7 @@ const website: WebSite = {
   url: `${site.origin}/`,
   name: site.name,
   description:
-    "Physics & engineering. Building autonomous AI systems, quantitative models, and wondering about the void.",
+    "Software and AI, things made at the bench, live physics simulations, and field notes on physics and philosophy.",
   inLanguage: "en",
   author: { "@id": `${site.origin}/#person` },
   publisher: { "@id": `${site.origin}/#person` },
@@ -33,19 +65,17 @@ const website: WebSite = {
   ogTitle={`${site.name} · in ${site.location.city}, of the universe`}
   alternates
   relMe
+  experimentsCss
   graph={[person, ...ventures, website]}
 >
 
   <div class="page">
-
-    <!-- ─── MAIN ─── -->
     <div class="main">
 
       <PgNav variant="top" />
 
       <main id="main" class="main-content">
 
-        <!-- Hero -->
         <section class="hero" id="top">
           <p class="hero-id">{site.name} · {site.location.city}</p>
           <h1 class="hero-h">
@@ -54,97 +84,43 @@ const website: WebSite = {
           </h1>
 
           <figure class="hero-sim">
-            <div class="hero-sim-stage">
-              <canvas id="hero-canvas"></canvas>
-              <div class="exp-readout" aria-hidden="true">
-                <span class="exp-readout-name">lorenz attractor</span>
-                <span class="exp-readout-meta" id="hero-meta">σ=10 · ρ=28 · β=8/3</span>
-              </div>
-            </div>
+            <SimEmbed slug={sim.slug} linked={false} />
             <figcaption class="hero-sim-cap">
-              <a href={simHref(heroSim)}>Lorenz attractor</a>
-              <span>live, the hero simulation</span>
+              <span>{heroSim.caption}</span>
+              <span class="hero-sim-links">
+                {note !== undefined && <a href={postHref(note)}>Read the note</a>}
+                <a href="/simulations/">All simulations</a>
+              </span>
             </figcaption>
           </figure>
-
         </section>
 
-        <!-- Below-fold -->
-        <div class="below">
-
-          <section class="sec" id="projects" data-section="projects">
-            <div class="sec-hd">
-              <h2>Career</h2>
-              <div class="sec-meta">since {Math.min(...site.career.map((entry) => entry.start))}</div>
+        <nav class="doors" aria-label="sections">
+          {doors.map((door) => (
+            <div class="door">
+              <span class="door-path">{door.path}<span class="door-count">{door.count}</span></span>
+              <h2 class="door-h"><a class="door-link" href={door.href}>{door.title}</a></h2>
+              <p class="door-p">{door.body}</p>
+              {door.href === "/work/" && (
+                <p class="door-sub">
+                  <a href="/work/">Case studies</a>
+                  <span aria-hidden="true">·</span>
+                  <a href="/making/">Making</a>
+                </p>
+              )}
             </div>
-            <div id="below-work">
-              {site.career.map((entry) => (
-                <>
-                  <a class="work" href={entry.url} target="_blank" rel="noopener noreferrer">
-                    <span class="work-slug">{entry.name.toLowerCase()}</span>
-                    <span class="work-role">{entry.role}</span>
-                    <span class="work-year">{careerYears(entry)}</span>
-                  </a>
-                </>
-              ))}
-            </div>
-          </section>
+          ))}
+        </nav>
 
-          <section class="sec sec-exp" id="experiments" data-section="experiments">
-            <div class="sec-hd">
-              <h2>Living equations</h2>
-              <div class="sec-meta">animated · interactive · <a href="/simulations/">all {simulations.length} →</a></div>
-            </div>
-
-            <div class="exp">
-              <div class="exp-tabs" role="tablist" aria-label="simulations" id="exp-tabs"></div>
-
-              <div class="exp-panel" id="exp-panel" role="tabpanel">
-                <div class="exp-stage">
-                  <div class="exp-readout" id="exp-readout" aria-hidden="true">
-                    <span class="exp-readout-name" id="exp-name">—</span>
-                    <span class="exp-readout-meta" id="exp-meta"></span>
-                  </div>
-                  <canvas id="exp-canvas" role="img" aria-label="physics demo"></canvas>
-                </div>
-
-                <div class="exp-foot">
-                  <p class="exp-cap" id="exp-cap"></p>
-                  <a class="exp-more" id="exp-more" href={simHref(heroSim)}>tune it · read the full story →</a>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section class="sec" id="writing" data-section="writing">
-            <div class="sec-hd">
-              <h2>Field notes</h2>
-              <div class="sec-meta"><a href="/field-notes/">all entries →</a></div>
-            </div>
-            <div id="below-essays">
-              {posts.map((post) => (
-                <>
-                  <a class="essay" href={postHref(post)}>
-                    <span class="essay-d">{monthLabel(post.data.date)}</span>
-                    <span class="essay-t">{post.data.title}</span>
-                    <span class="essay-tag">#{post.data.tags[0]}</span>
-                  </a>
-                </>
-              ))}
-            </div>
-          </section>
-
-        </div>
       </main>
 
       <PgFooter variant="home" />
     </div>
 
     <Palette />
-
   </div>
 
-  <!-- Scripts -->
   <script is:inline defer src="/js/physics.js"></script>
   <script is:inline defer src="/js/sims.js"></script>
+  <script is:inline defer src="/js/experiments.js"></script>
 </Base>

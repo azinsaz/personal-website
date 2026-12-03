@@ -2,7 +2,7 @@
 // built from site.ts and the field-notes collection. DATA holds what the terminal and the ⌘K palette show. The home page's lists are rendered by src/pages/index.astro.
 import type { APIRoute } from "astro";
 import { careerYears, site } from "../../data/site";
-import { heroSim, simHref, simulations } from "../../data/simulations";
+import { simHref, simulations } from "../../data/simulations";
 import { getPosts, monthLabel, postHref } from "../../lib/posts";
 import { getWork, workHref } from "../../lib/work";
 
@@ -41,10 +41,6 @@ export const GET: APIRoute = async () => {
     projects,
     essays,
     beliefs: site.beliefs,
-    // Simulation slugs in src/data/simulations.ts order: the home demo tabs (physics.js).
-    sims: simulations.map((sim) => sim.slug),
-    // The home hero canvas and the tab that is selected on load.
-    heroSim,
     // ⌘K palette. Hrefs are absolute, so they work from any page depth.
     paletteItems: [
       ...posts.map((post) => ({
