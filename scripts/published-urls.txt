@@ -14,6 +14,12 @@
 /field-notes/joy-of-finding-out
 /field-notes/algorithmic-anxiety
 /field-notes/cosmic-ocean
+/field-notes/the-test-the-test-taker-can-edit
+/field-notes/one-version-of-the-truth
+/field-notes/learning-your-shape-from-the-inside
+/field-notes/easy-to-point-at
+/field-notes/the-same-patch-of-sky
+/field-notes/thinking-again-not-growing
 /simulations/higgs
 /simulations/lorenz
 /simulations/golden
