@@ -3,12 +3,25 @@
 
 export type CareerEntry = {
   name: string;
-  relation: "employment" | "founder";
+  // A venture (founder or co-founder, no end) is an Organization the Person founded; employment is work history.
+  relation: "employment" | "founder" | "co-founder";
   role: string;
   start: number;
   end?: number;
   url: string;
   blurb: string;
+  // The long write-up at /work/<story> (src/content/work/<story>.md), linked from the /about card.
+  story?: string;
+};
+
+// Side projects (software) and things made with CAD and a 3D printer (making), listed on /about after the ventures.
+// No link until the code is public. An image is a render or photo of the real thing, never stock.
+export type Project = {
+  name: string;
+  kind: "software" | "making";
+  year: number;
+  summary: string;
+  image?: { src: string; width: number; height: number; alt: string };
 };
 
 export type Headshot = {
@@ -17,9 +30,6 @@ export type Headshot = {
   height: number;
   alt: string;
 };
-
-// Kernel-log line: text plus a CSS class (ok, acc, mute or "").
-export type LogLine = { t: string; c: "" | "ok" | "acc" | "mute" };
 
 const rescale: CareerEntry = {
   name: "Rescale",
@@ -35,13 +45,14 @@ const rescale: CareerEntry = {
 const career: readonly CareerEntry[] = [
   rescale,
   {
-    name: "ProPilot",
-    relation: "founder",
+    name: "Propilot",
+    relation: "co-founder",
     role: "co-founder & CTO",
     start: 2025,
     url: "https://propilot.tech",
+    story: "propilot",
     blurb:
-      "AI operating system for property management. Autonomous screening, compliance, communication.",
+      "AI property manager for small operators. It does the prep on leasing, screening, inspections and maintenance; the operator makes the call.",
   },
   {
     name: "Eigen FinTech",
@@ -49,8 +60,9 @@ const career: readonly CareerEntry[] = [
     role: "founder & CEO",
     start: 2021,
     url: "https://eigenfintech.com",
-    blurb:
-      "Algorithmic quantitative trading platform. 26+ ML strategies. Built on 30 years of trading intuition.",
+    story: "eigen",
+    // A fund: public copy covers what it is and the engineering, never returns, AUM, strategy logic or an offer.
+    blurb: "Algorithmic quantitative trading firm. Systematic strategies, researched and run live on a platform built in-house.",
   },
   {
     name: "Autodesk",
@@ -77,7 +89,6 @@ const career: readonly CareerEntry[] = [
 const location = {
   city: "Vancouver",
   full: "Vancouver, British Columbia, Canada",
-  latitude: 49.3,
 };
 
 const givenName = "Ali";
@@ -95,59 +106,85 @@ export const site: {
   name: string;
   givenName: string;
   familyName: string;
-  // Public-facing role line (hero label, home <title>, meta description, whoami). Deliberately names no
-  // employer; jobTitle/employer stay in the Person schema, /about and the Career list.
-  headline: string;
+  // Work history only: the Person schema's jobTitle/worksFor, the Career list, the terminal's `projects` and the
+  // llms.txt Career section. Never in a hero, heading, <title> or Open Graph title (scripts/check-dist.ts enforces it).
   jobTitle: string;
   employer: CareerEntry;
   location: typeof location;
-  profiles: Record<"github" | "gitlab" | "x" | "linkedin" | "instagram", string> & {
-    // A Discord user URL shows no name, so the handle is kept for display.
-    discord: { url: string; handle: string };
-  };
+  profiles: Record<
+    "github" | "gitlab" | "x" | "linkedin" | "instagram",
+    string
+  >;
   career: readonly CareerEntry[];
-  contacts: { email: string; note: string };
+  projects: readonly Project[];
+  // Discord is a direct-message link (its user page shows no public profile), so it is not a JSON-LD sameAs.
+  contacts: { email: string; discord: string; note: string };
   beliefs: readonly { title: string; body: string }[];
   whoami: readonly { k: string; v: string; acc?: true }[];
-  boot: readonly LogLine[];
-  bootEasterEggs: readonly (readonly LogLine[])[];
-  quips: readonly string[];
   knowsAbout: readonly string[];
   headshot?: Headshot;
 } = {
   origin: "https://alizinsaz.com",
   ogImage: "/og-default.png",
   created: "2026-11-29",
-  updated: "2026-11-29",
+  updated: "2026-12-02",
   name,
   givenName,
   familyName,
-  headline: "AI Engineer & Founder",
   jobTitle: "Senior AI Engineer",
   employer: rescale,
   location,
-  // All are rel=me links in the home footer. All but Discord are the Person's JSON-LD sameAs, in this order.
+  // Each is a rel=me link in the footer and on /about, and the Person's JSON-LD sameAs, in this order.
   profiles: {
     github: "https://github.com/azinsaz",
     gitlab: "https://gitlab.com/azinsaz",
     x: "https://x.com/azinsaz",
     linkedin: "https://www.linkedin.com/in/ali-zinsaz/",
     instagram: "https://www.instagram.com/ali_zinsaz",
-    discord: { url: "https://discord.com/users/azinsaz", handle: "azinsaz" },
   },
   career,
+  projects: [
+    {
+      name: "terra-gpt",
+      kind: "software",
+      year: 2025,
+      summary:
+        "A side project for asking questions about any place on Earth. An orchestrator agent routes each question to a data agent or a vision agent, each behind its own MCP server, with pluggable LLM providers (OpenAI, Anthropic, Google, xAI, Ollama). The orchestrator and shared core are built; wiring in satellite imagery from Sentinel, Landsat and MODIS through Google Earth Engine was the next phase. FastAPI backend; React, TypeScript and Vite frontend with a map.",
+    },
+    {
+      name: "Blueprintron",
+      kind: "software",
+      year: 2025,
+      summary:
+        "A side project for construction material takeoff: upload a blueprint PDF, pick the materials, get quantities back. The PDF goes to the OpenAI Responses API with a strict prompt that returns a tab-separated summary plus a JSON audit of every calculation: the steps, the source snippet, and a confidence score per line that stays low whenever something is assumed. Streamlit UI, a CLI, and Docker.",
+    },
+    {
+      name: "Gridfinity tool drawers",
+      kind: "making",
+      year: 2026,
+      summary:
+        "A modular storage system for a tool chest on the 42 mm Gridfinity grid: baseplates split into pieces that fit the print bed, custom bins modeled in SolidCraft, and two-colour labels for every hardware and cable drawer. A small Python generator lays out each label's text and icon, writes a SolidCraft batch file for it, and renders a preview sheet. Printed on a Bambu Lab X2D, with AI in the loop from design to CAD scripting.",
+      image: {
+        src: "/images/making/gridfinity-cable-labels.png",
+        width: 1200,
+        height: 690,
+        alt: "Render of thirteen cable-drawer labels for HDMI, DisplayPort, USB, MagSafe, power and audio cables, each with an icon and bold lettering.",
+      },
+    },
+  ],
   contacts: {
     email: "azinsaz@gmail.com",
+    discord: "https://discord.com/users/710936839640449075",
     note: 'Replies within 72h for real things. Cold outreach about physics, cosmology, or "the weird idea you had in the shower" jumps the queue.',
   },
   beliefs: [
     {
       title: "Agnostic Autonomy",
-      body: "Nationalism is an outdated protocol; borders are violent fictions. I don't know if a prime mover exists, but I am certain the universe has no designated jurisdictions. Code transcends geography — so should human movement.",
+      body: "Nationalism is an outdated protocol; borders are violent fictions. I don't know if a prime mover exists, but I am certain the universe has no designated jurisdictions. Code transcends geography; so should human movement.",
     },
     {
       title: "Optimistic Nihilism",
-      body: "The cosmos owes us no meaning, and it is wildly liberating to compile our own. Memento mori isn't morbid; it is the ultimate compiler warning. We are briefly coherent stardust building things that won't last — which is precisely why we must build them beautifully.",
+      body: "The cosmos owes us no meaning, and it is wildly liberating to compile our own. Memento mori isn't morbid; it is the ultimate compiler warning. We are briefly coherent stardust building things that won't last, which is precisely why we must build them beautifully.",
     },
     {
       title: "Scientific Rigor",
@@ -165,13 +202,13 @@ export const site: {
   whoami: [
     { k: "name", v: name, acc: true },
     {
-      k: "role",
-      v: "ai engineer & founder",
+      k: "makes",
+      v: "software & AI · CAD & 3D prints · physics simulations",
       acc: true,
     },
     {
       k: "training",
-      v: "physics & engineering — kept both, regretted neither",
+      v: "physics & engineering; kept both, regretted neither",
     },
     {
       k: "doing",
@@ -191,85 +228,6 @@ export const site: {
       acc: true,
     },
   ],
-  boot: [
-    { t: "// cosmos bios · rev 13.8 · booted from tty/milky-way", c: "mute" },
-    { t: "", c: "" },
-    { t: "[    0.000012] probing spacetime curvature", c: "" },
-    { t: "[    0.000047]   curvature ok · loading /universe", c: "ok" },
-    { t: "[    0.000121] loading physics.ko", c: "" },
-    { t: "[    0.000304]   general relativity             ok", c: "ok" },
-    { t: "[    0.000587]   quantum field theory           ok", c: "ok" },
-    { t: "[    0.001102] loading automation.ko", c: "" },
-    { t: "[    0.001402]   multi-agent systems            ok", c: "ok" },
-    { t: "[    0.001688]   llm observability              ok", c: "ok" },
-    { t: "[    0.001888] loading fintech.ko", c: "" },
-    { t: "[    0.002014]   eigen auto-traders             ok", c: "ok" },
-    { t: "[    0.002200] loading proptech.ko", c: "" },
-    { t: "[    0.002401]   propilot mvp                   ok", c: "ok" },
-    { t: "[    0.002688] loading philosophy.ko", c: "" },
-    { t: "[    0.003014]   agnostic autonomy              ok", c: "ok" },
-    { t: "[    0.003501]   optimistic nihilism            ok", c: "ok" },
-    { t: "[    0.003990]   free will                      ??", c: "acc" },
-    { t: "[    0.004412]   (see: bugs section of man curious)", c: "mute" },
-    { t: "[    0.005914] mounting ~/ventures (readonly)", c: "" },
-    { t: "[    0.006388] starting d(a)emon: curiosity ... ok", c: "ok" },
-    {
-      t: `[    0.006902] network: ${location.latitude}° N / 13.8 Gyr from bang`,
-      c: "",
-    },
-    { t: "[    0.007021] ready.", c: "ok" },
-    { t: "", c: "" },
-    { t: "last login: 13.8 Gyr ago, on tty/milky-way", c: "mute" },
-  ],
-  // Rare boot lines; sidebar.js splices one pair in on about 1 in 5 boots.
-  bootEasterEggs: [
-    [
-      {
-        t: "[    0.005450]   warning: observer effect detected in ~/inbox",
-        c: "acc",
-      },
-      { t: "[    0.005523]   (collapsing wavefunction quietly)", c: "mute" },
-    ],
-    [
-      { t: "[    0.005450]   kernel panic: reality divided by zero", c: "acc" },
-      {
-        t: "[    0.005541]   recovering · consensus narrative restored",
-        c: "mute",
-      },
-    ],
-    [
-      { t: "[    0.005450]   anomaly: cat in box · state unread", c: "acc" },
-      { t: "[    0.005516]   deferring to qm/copenhagen.ko", c: "mute" },
-    ],
-    [
-      {
-        t: "[    0.005450]   ntp drift: 42 ms behind the arrow of time",
-        c: "acc",
-      },
-      { t: "[    0.005538]   (close enough · continuing)", c: "mute" },
-    ],
-    [
-      {
-        t: "[    0.005450]   heisenberg.ko: uncertain whether to load",
-        c: "acc",
-      },
-      { t: "[    0.005541]   loaded anyway · observationally ok", c: "ok" },
-    ],
-  ],
-  quips: [
-    "curiosityd: still wondering",
-    "gc: freed 0.03 MB of outdated beliefs",
-    'cron: essay scheduled — due "when ready"',
-    `net: ${location.latitude}°N · still receiving signal from the early universe`,
-    "propilot.ko: 47 tenants screened overnight",
-    "eigen.ko: signal generated · position held",
-    "cosmology.ko: dark matter still missing",
-    "d(a)emon curiosityd: new question queued",
-    "mem: 2.7 GB of unfinished ideas",
-    'thought: "what if time is just memory with vibes"',
-    "idle: staring at the sky again",
-    "rng: observed a strange coincidence — flagged",
-  ],
   knowsAbout: [
     "physics",
     "quantum mechanics",
@@ -282,9 +240,11 @@ export const site: {
     "cosmology",
     "game theory",
     "automation",
+    "computer-aided design",
+    "3D printing",
   ],
 };
 
-// Display year range: "2026—" while ongoing, "2024–2026" once ended.
+// Display year range: "2026–now" while ongoing, "2024–2026" once ended.
 export const careerYears = (entry: CareerEntry): string =>
-  entry.end === undefined ? `${entry.start}—` : `${entry.start}–${entry.end}`;
+  `${entry.start}–${entry.end ?? "now"}`;

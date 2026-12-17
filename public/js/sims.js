@@ -22,9 +22,11 @@
   const alpha = (template, a) => template.replace("ALPHA", a);
   const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 
-  const phone = () =>
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(max-width: 800px)").matches;
+  // Lighter work on a phone-width screen or when the reader asked to save data (Save-Data).
+  const lowBudget = () =>
+    (typeof window.matchMedia === "function" &&
+      window.matchMedia("(max-width: 800px)").matches) ||
+    Boolean(window.navigator && window.navigator.connection && window.navigator.connection.saveData);
 
   function mulberry32(seed) {
     let a = seed >>> 0;
@@ -514,7 +516,7 @@
       init(ctx, W, H, s) {
         fillBg(ctx, W, H);
         const small = Math.min(W, H) < 220;
-        const coarse = phone();
+        const coarse = lowBudget();
         const nDisk = small ? 48 : coarse ? 70 : 110;
         const bodies = buildGalaxies({
           seed: 20261202 + Math.round(params.ratio * 10) * 17 + Math.round(params.impact * 100) + Math.round(params.speed * 50),

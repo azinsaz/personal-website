@@ -1,9 +1,13 @@
 /* ─────────────────────────────────────────────────────
-   experiments.js — runs each demo on experiments.html.
+   experiments.js — the one mount for every live simulation:
+   the sim page, the home hero and the field-note embed
+   (src/components/SimEmbed.astro renders the markup).
 
-   Iterates over `.ex-stage[data-demo]`, instantiates the
-   matching PhysicsDemos factory, builds sliders next to
-   the stage, and animates each independently.
+   Binds each `.ex-stage[data-demo]`: instantiates the matching
+   PhysicsDemos factory, builds sliders in the sibling
+   `.ex-controls`, wires the pause button, and runs each canvas
+   on its own loop (pauses off-screen, in a hidden tab, or when
+   the reader presses pause; a settled still under reduced motion).
 ───────────────────────────────────────────────────── */
 
 (function () {
@@ -12,105 +16,102 @@
   if (!stages.length) return;
 
   const instances = [];
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let anim = null;
 
-  function setup() {
-    stages.forEach((stage) => {
-      const id = stage.dataset.demo;
-      const demo = window.PhysicsDemos.create(id);
-      if (!demo) return;
+  function mount(stage) {
+    const id = stage.dataset.demo;
+    const demo = window.PhysicsDemos.create(id);
+    if (!demo) return;
 
-      const canvas = stage.querySelector("canvas");
-      const article = stage.closest(".ex");
-      const ctrlHost = article
-        ? article.querySelector(".ex-controls")
-        : stage.parentElement &&
-          stage.parentElement.querySelector(".ex-controls");
-      const readout = stage.querySelector(".ex-readout");
-      const nameEl = readout && readout.querySelector(".r-name");
-      const metaEl = readout && readout.querySelector(".r-meta");
+    const canvas = stage.querySelector("canvas");
+    const host = stage.closest(".sim-embed");
+    const ctrlHost = host && host.querySelector(".ex-controls");
+    const pauseBtn = stage.querySelector(".ex-pause");
+    const nameEl = stage.querySelector(".ex-readout .r-name");
+    const metaEl = stage.querySelector(".ex-readout .r-meta");
 
-      canvas.setAttribute("role", "img");
-      canvas.setAttribute("aria-label", `${demo.name}, live simulation`);
-      if (nameEl) nameEl.textContent = demo.name;
-      if (metaEl) metaEl.textContent = demo.meta();
+    // The accessible name carries the current parameters; it changes on input, not every frame.
+    const label = () =>
+      canvas.setAttribute(
+        "aria-label",
+        `${demo.name}, live simulation. ${demo.meta()}`,
+      );
+    canvas.setAttribute("role", "img");
+    if (nameEl) nameEl.textContent = demo.name;
+    if (metaEl) metaEl.textContent = demo.meta();
+    label();
 
-      const r = window.PhysicsCanvas.setup(canvas);
-      let ctx = r.ctx,
-        W = r.W,
-        H = r.H;
-      let state = {};
+    let { ctx, W, H } = window.PhysicsCanvas.setup(canvas);
+    let state = {};
+    demo.init(ctx, W, H, state);
+    const reinit = () => {
+      state = {};
       demo.init(ctx, W, H, state);
-      let inst = null;
+    };
 
-      const reinit = () => {
-        state = {};
-        demo.init(ctx, W, H, state);
-        if (inst) inst.state = state;
-      };
-
-      if (ctrlHost) {
-        window.PhysicsCanvas.buildSliders(ctrlHost, demo, (key) => {
-          const structural =
-            key === "reset" ||
-            (id === "golden" && key === "count") ||
-            (id === "lissajous" && (key === "aFreq" || key === "bFreq")) ||
-            (demo.reinitKeys && demo.reinitKeys.indexOf(key) !== -1);
-          if (structural) reinit();
-          if (metaEl) metaEl.textContent = demo.meta();
-          // A still canvas has no loop to pick the new parameter up, so repaint it.
-          if (reduceMotion.matches && anim) anim.restart();
-        });
+    const anim = window.PhysicsCanvas.run(() => {
+      demo.tick(ctx, W, H, state);
+      if (metaEl) {
+        const meta = demo.meta();
+        if (metaEl.textContent !== meta) metaEl.textContent = meta;
       }
+    }, [canvas]);
 
-      inst = {
-        demo,
+    if (ctrlHost) {
+      window.PhysicsCanvas.buildSliders(ctrlHost, demo, (key) => {
+        const structural =
+          key === "reset" ||
+          (id === "golden" && key === "count") ||
+          (id === "lissajous" && (key === "aFreq" || key === "bFreq")) ||
+          (demo.reinitKeys && demo.reinitKeys.indexOf(key) !== -1);
+        if (structural) reinit();
+        if (metaEl) metaEl.textContent = demo.meta();
+        label();
+        // A still canvas (reduced motion, or paused) has no loop to pick the change up, so this repaints it.
+        anim.restart();
+      });
+    }
+
+    if (pauseBtn) {
+      let paused = false;
+      pauseBtn.hidden = false;
+      pauseBtn.addEventListener("click", () => {
+        paused = !paused;
+        pauseBtn.textContent = paused ? "play" : "pause";
+        pauseBtn.classList.toggle("is-paused", paused);
+        anim.setPaused(paused);
+      });
+    }
+
+    if (typeof demo.pointer === "function") {
+      demo.pointer(
         canvas,
-        getCtx: () => ctx,
-        getDims: () => ({ W, H }),
-        state,
-        metaEl,
-        resize() {
-          const r = window.PhysicsCanvas.setup(canvas);
-          ctx = r.ctx;
-          W = r.W;
-          H = r.H;
-          state = {};
-          demo.init(ctx, W, H, state);
-          this.state = state;
-        },
-      };
-      instances.push(inst);
-      if (typeof demo.pointer === "function") {
-        demo.pointer(canvas, () => inst.state, () => ({ W, H, ctx }));
-      }
+        () => state,
+        () => ({ W, H, ctx }),
+      );
+    }
+
+    instances.push({
+      resize() {
+        ({ ctx, W, H } = window.PhysicsCanvas.setup(canvas));
+        reinit();
+        anim.restart();
+      },
     });
-    anim = window.PhysicsCanvas.run(() => {
-      for (const inst of instances) {
-        const { W, H } = inst.getDims();
-        inst.demo.tick(inst.getCtx(), W, H, inst.state);
-        if (inst.metaEl) {
-          const meta = inst.demo.meta();
-          if (inst.metaEl.textContent !== meta) inst.metaEl.textContent = meta;
-        }
-      }
-    }, instances.map((inst) => inst.canvas));
   }
 
-  // Defer to next frame so flex layout has measured the canvases.
-  requestAnimationFrame(setup);
+  // Defer to the next frame so layout has measured the canvases.
+  requestAnimationFrame(() => stages.forEach(mount));
 
   let resizeRaf = 0;
   window.addEventListener("resize", () => {
     cancelAnimationFrame(resizeRaf);
-    resizeRaf = requestAnimationFrame(() => {
-      instances.forEach((i) => i.resize());
-      if (anim) anim.restart();
-    });
+    resizeRaf = requestAnimationFrame(() =>
+      instances.forEach((inst) => inst.resize()),
+    );
   });
 
   // Smooth scroll for in-page anchors (TOC links). The skip link keeps its native jump so focus lands on <main>.
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   document.querySelectorAll('a[href^="#"]:not(.skip-link)').forEach((a) => {
     a.addEventListener("click", (e) => {
       const id = a.getAttribute("href").slice(1);

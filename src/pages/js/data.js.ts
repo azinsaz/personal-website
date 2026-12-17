@@ -1,10 +1,10 @@
 // Generated /js/data.js: the classic-script globals DATA and PALETTE_GROUPS that public/js/*.js read,
-// built from site.ts and the field-notes collection. DATA holds what the terminal, kernel log and ⌘K palette
-// show. The home page's lists are rendered by src/pages/index.astro.
+// built from site.ts and the field-notes collection. DATA holds what the terminal and the ⌘K palette show. The home page's lists are rendered by src/pages/index.astro.
 import type { APIRoute } from "astro";
 import { careerYears, site } from "../../data/site";
-import { heroSim, simHref, simulations } from "../../data/simulations";
+import { simHref, simulations } from "../../data/simulations";
 import { getPosts, monthLabel, postHref } from "../../lib/posts";
+import { ventureEntries } from "../../lib/entity";
 
 // "https://www.linkedin.com/in/ali-zinsaz/" → "linkedin.com/in/ali-zinsaz" (terminal display; links prefix https://).
 const display = (url: string): string =>
@@ -12,6 +12,16 @@ const display = (url: string): string =>
 
 export const GET: APIRoute = async () => {
   const posts = await getPosts();
+  const work = [
+    ...ventureEntries.map((entry) => ({
+      name: entry.name,
+      href: entry.story === undefined ? "/about#work" : `/work/${entry.story}`,
+    })),
+    ...site.projects.map((project) => ({
+      name: project.name,
+      href: project.kind === "making" ? "/about#making" : "/about#work",
+    })),
+  ];
   const essays = posts.map((post) => ({
     date: monthLabel(post.data.date),
     title: post.data.title,
@@ -31,6 +41,7 @@ export const GET: APIRoute = async () => {
     x: display(site.profiles.x),
     linkedin: display(site.profiles.linkedin),
     instagram: display(site.profiles.instagram),
+    discord: display(site.contacts.discord),
     note: site.contacts.note,
   };
 
@@ -40,23 +51,6 @@ export const GET: APIRoute = async () => {
     projects,
     essays,
     beliefs: site.beliefs,
-    // Simulation slugs in src/data/simulations.ts order: the home demo tabs (physics.js).
-    sims: simulations.map((sim) => sim.slug),
-    // The home hero canvas and the tab that is selected on load.
-    heroSim,
-    boot: site.boot,
-    bootEasterEggs: site.bootEasterEggs,
-    quips: site.quips,
-    // Logged by app.js when the reader scrolls into a home section.
-    sectionMessages: {
-      projects: { t: `scandir ~/career — ${projects.length} entries`, c: "fg" },
-      writing: { t: `tail ~/field-notes — ${essays.length} recent`, c: "fg" },
-      experiments: {
-        t: `loaded physics.ko — ${simulations.length} equations live`,
-        c: "ok",
-      },
-      beliefs: { t: "cat ~/.priors · calibrated, revisable", c: "fg" },
-    },
     // ⌘K palette. Hrefs are absolute, so they work from any page depth.
     paletteItems: [
       ...posts.map((post) => ({
@@ -66,17 +60,17 @@ export const GET: APIRoute = async () => {
         meta: `${monthLabel(post.data.date)} · ${post.data.tags[0]}`,
         href: postHref(post),
       })),
-      ...projects.map((p) => ({
+      ...work.map((item) => ({
         group: "work",
         icon: "P",
-        label: `${p.slug} — ${p.role}`,
-        meta: p.year,
-        href: p.href,
+        label: item.name,
+        meta: item.href,
+        href: item.href,
       })),
       {
         group: "pages",
         icon: "/",
-        label: "Simulations — physics & math",
+        label: "Simulations · physics & math",
         meta: "/simulations",
         href: "/simulations/",
       },
@@ -90,14 +84,14 @@ export const GET: APIRoute = async () => {
       {
         group: "pages",
         icon: "/",
-        label: `About — who is ${site.name}`,
+        label: `About · who is ${site.name}`,
         meta: "/about",
         href: "/about",
       },
       {
         group: "pages",
         icon: "/",
-        label: "Field Notes — philosophy & essays",
+        label: "Field notes · philosophy & essays",
         meta: "/field-notes",
         href: "/field-notes/",
       },

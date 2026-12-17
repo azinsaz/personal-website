@@ -69,6 +69,7 @@
   transition: color 0.15s, border-color 0.15s;
 }
 .pg-worlds a:hover { color: var(--fg); border-color: var(--rule-2); }
+.pg-worlds .nav-short { display: none; }
 .pg-worlds a.active { color: var(--accent-text); border-color: var(--accent); }
 
 .pg-nav-right {
@@ -118,6 +119,8 @@
   border: 1px solid var(--rule);
 }
 .pg-hero .ac { color: var(--accent-text); }
+.pg-hero-lede a { color: var(--accent-text); text-decoration: underline; text-decoration-color: var(--accent-d); text-underline-offset: 3px; }
+.pg-hero-lede a:hover { text-decoration-color: var(--accent); }
 .pg-hero-lede {
   font-family: var(--font-serif);
   font-size: 1.05rem;
@@ -380,6 +383,19 @@
 }
 .pg-article-body p { margin-bottom: 1.5em; }
 .pg-article-body p:last-child { margin-bottom: 0; }
+/* Lists: the calibrated-guesses marker (a short accent rule), hanging so wrapped lines align with the text. */
+.pg-article-body ul { margin: 0 0 1.5em; }
+.pg-article-body li { position: relative; padding-left: 24px; margin-bottom: 0.75em; }
+.pg-article-body li:last-child { margin-bottom: 0; }
+.pg-article-body li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.92em;
+  width: 12px;
+  height: 1px;
+  background: var(--accent);
+}
 .pg-article-body strong { color: var(--fg); font-weight: 600; }
 .pg-article-body em { font-style: italic; color: var(--fg-2); }
 .pg-article-body blockquote {
@@ -485,6 +501,46 @@
   transition: transform 0.2s var(--ease), color 0.15s;
 }
 
+/* ══ Work (the /about section) ══════════════════════════ */
+/* The post-card rhythm as plain <article>s: meta, name, summary, then the outbound link. */
+.pg-worklist { display: flex; flex-direction: column; }
+.pg-workcard {
+  padding: var(--gap-xl) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.pg-workcard:first-child { padding-top: 0; }
+.pg-workcard:last-child { border-bottom: none; }
+.pg-worklinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-m);
+  margin: var(--gap-s) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.03em;
+}
+.pg-worklinks a { color: var(--accent-text); text-decoration: none; border-bottom: 1px solid var(--accent-d); }
+.pg-worklinks a:hover { border-bottom-color: var(--accent); }
+.pg-article .pg-worklinks { margin: 0 0 var(--gap-xl); }
+/* A render or photo of the made thing: full card width, hairline frame, no shadow. */
+.pg-workimg {
+  display: block;
+  width: 100%;
+  max-width: 620px;
+  height: auto;
+  margin-top: var(--gap-m);
+  border: 1px solid var(--rule-2);
+  border-radius: 4px;
+}
+.pg-section-intro {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--fg-2);
+  max-width: 620px;
+  margin: 0 0 var(--gap-xl);
+}
+
 /* ══ Sim grid ════════════════════════════════════════════ */
 .pg-simgrid {
   display: grid;
@@ -494,6 +550,7 @@
   margin: 0 auto;
 }
 .pg-simcard {
+  position: relative; /* the title link stretches over the card; the note link sits above it */
   display: block;
   padding: var(--gap-l);
   background: var(--bg-1);
@@ -508,6 +565,25 @@
   transform: translateY(-2px);
 }
 .pg-simcard:hover .pg-simcard-h { color: var(--accent-text); }
+.pg-simcard-link { color: inherit; text-decoration: none; }
+.pg-simcard-link::after { content: ""; position: absolute; inset: 0; }
+.pg-simcard-link:focus-visible { outline: none; }
+.pg-simcard:has(.pg-simcard-link:focus-visible) { outline: 2px solid var(--photon); outline-offset: 2px; }
+.pg-simcard-note {
+  position: relative;
+  margin: var(--gap-s) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.03em;
+}
+.pg-simcard-note a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent-text);
+  text-decoration: underline dashed var(--accent-d);
+  text-underline-offset: 4px;
+}
 .pg-simcard-eq {
   font-family: var(--font-mono);
   font-size: 0.72rem;
@@ -561,21 +637,25 @@
 .pg-footer a { color: var(--fg-3); text-decoration: none; }
 .pg-footer a:hover { color: var(--fg); }
 .pg-footer-links { display: flex; align-items: center; gap: var(--gap-m); }
+/* Contact, in words, on every footer (the nav no longer carries it). */
+footer .foot-contact { color: var(--fg-2); border-bottom: 1px dashed var(--rule-2); }
+footer .foot-contact:hover { color: var(--accent-text); border-bottom-color: var(--accent); }
 .pg-footer-links a { display: inline-flex; align-items: center; }
-
-/* Contact link in worlds nav — subtle accent variant */
-.pg-worlds-contact {
-  border-color: var(--rule-2) !important;
-  color: var(--fg-3);
-}
-.pg-worlds-contact:hover { color: var(--accent-text); border-color: var(--accent-d) !important; }
 
 /* ══ Tag filter (field-notes index) ═════════════════════ */
 .fn-tag-filter {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--gap-xs);
   margin: var(--gap-l) 0 var(--gap-xl);
+}
+.fn-tag-label {
+  margin-right: var(--gap-s);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.06em;
+  color: var(--fg-4);
 }
 .fn-tag-btn {
   font-family: var(--font-mono);
@@ -619,8 +699,8 @@
   .pg-footer-links { flex-wrap: wrap; gap: 0; }
 
   /* One-row header (home topbar and inner-page nav): host or back arrow on the left, the five links in a
-     horizontal strip that scrolls, search icon on the right. ~/contact is pinned to the strip's right edge so it
-     is always visible and one tap away. The breadcrumb text is dropped: the page title says where you are. */
+     horizontal strip that scrolls, search icon on the right. The breadcrumb text is dropped: the page title says
+     where you are. */
   .topbar, .pg-nav {
     flex-direction: row;
     flex-wrap: nowrap;
@@ -632,7 +712,8 @@
   .topbar { padding: 9px var(--gap-m); }
   .pg-nav { margin-bottom: var(--gap-xl); }
   .pg-breadcrumb > :not(.pg-back, .pb-host) { display: none; }
-  .pg-nav .pb-host { display: none; }
+  /* The back arrow and the host go to / like the home link, so on a phone they give their width to the links. */
+  .pg-nav .pb-host, .pg-nav .pg-back { display: none; }
   .pg-nav > .pg-breadcrumb { overflow: visible; }
   .topbar .pg-nav-right, .pg-nav-right { display: contents; }
   .pg-nav-right .pg-worlds {
@@ -644,13 +725,12 @@
   }
   .pg-worlds::-webkit-scrollbar { display: none; }
   .pg-worlds a { flex-shrink: 0; white-space: nowrap; border-color: transparent; }
+  /* Beats the 900px touch-target padding below (same 44px height, narrower sides). */
+  .pg-nav-right .pg-worlds a { padding-left: 6px; padding-right: 6px; }
+  /* Five links must fit one thumb-width row: drop the ~/ prefix and use the short labels. */
+  .pg-worlds .nav-tilde, .pg-worlds .nav-long { display: none; }
+  .pg-worlds .nav-short { display: inline; }
   .pg-worlds a.active { border-color: var(--accent); }
-  .pg-worlds a.pg-worlds-contact {
-    position: sticky;
-    right: 0;
-    background: var(--bg);
-    box-shadow: -10px 0 8px var(--bg);
-  }
 }
 
 /* Touch-target sizing — every interactive element should be at least 44px tall
@@ -667,6 +747,7 @@
     min-height: 44px;
   }
   .pg-footer-links a { min-width: 44px; min-height: 44px; justify-content: center; }
+  footer .foot-contact { display: inline-block; padding: 12px 0; border-bottom: 0; text-decoration: underline dashed var(--rule-2); text-underline-offset: 4px; }
   .pg-postcard-arrow,
   .pg-article-nav a {
     min-height: 44px;
