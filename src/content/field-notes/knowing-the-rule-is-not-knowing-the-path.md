@@ -4,10 +4,12 @@ navLabel: "knowing the rule"
 description: "Why is the three-body problem so hard? A December 2026 MIT preprint shows predicting three gravitating bodies is PSPACE-hard, so the rule is not the path."
 summary: "Two bodies follow a formula. Three bodies obey the same inverse-square law, yet a December 2026 MIT preprint shows that predicting their distances is PSPACE-hard. Knowing the rule is not knowing the path, and the only reliable way to find out where a plan goes is to run it and measure."
 lede: "Why is the three-body problem so hard? Three masses obey one simple law of gravity, yet predicting their distances is PSPACE-hard, according to a December 2026 MIT preprint. The law tells you the force at each moment, not where the bodies will be. Knowing the rule is not knowing the path."
-date: "2026-12-20"
-status: draft
+date: "2026-12-23"
+status: published
 tags: [physics, cosmology]
 author: "Ali Zinsaz"
+reviewed_by: "Ali Zinsaz"
+reviewed_at: "2026-12-23"
 ai_assistance: drafting
 employer_cleared: false
 related: [cosmic-ocean, learning-your-shape-from-the-inside]
