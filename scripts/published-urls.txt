@@ -20,6 +20,8 @@
 /field-notes/easy-to-point-at
 /field-notes/the-same-patch-of-sky
 /field-notes/thinking-again-not-growing
+/field-notes/from-miracle-to-census
+/field-notes/knowing-the-rule-is-not-knowing-the-path
 /simulations/higgs
 /simulations/lorenz
 /simulations/golden
