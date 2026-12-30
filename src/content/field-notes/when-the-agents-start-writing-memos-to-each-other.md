@@ -4,10 +4,12 @@ navLabel: "memos to each other"
 description: "Why do multi-agent systems fail to scale? Each added agent helps less than the last, as agents duplicate work, conflict, or spend more time coordinating."
 summary: "Parallel machines learned long ago that communication costs time. Anthropic's December 2026 report on agent teams finds the same diminishing returns: across 14 tests, each added agent helped, but on average less than the one before. The fix is a narrower interface between agents, not more agents."
 lede: "Why do multi-agent systems fail to scale well? Each added agent also adds messages, handoffs and chances to conflict. Anthropic's December 2026 report on agent teams finds that each added agent usually helps less than the one before, so much depends on how little the agents must say to each other."
-date: "2026-12-20"
-status: draft
+date: "2026-12-30"
+status: published
 tags: [ai, engineering]
 author: "Ali Zinsaz"
+reviewed_by: "Ali Zinsaz"
+reviewed_at: "2026-12-30"
 ai_assistance: drafting
 employer_cleared: false
 related: [thinking-again-not-growing, the-test-the-test-taker-can-edit]
