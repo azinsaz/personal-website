@@ -4,10 +4,12 @@ navLabel: "corroboration or echo"
 description: "Why does averaging reduce error? The error shrinks by the square root of N only when errors are independent. Five agents reading one source are one measurement."
 summary: "Averaging N measurements shrinks the error by the square root of N, but only if the errors are independent. When they share a source, the average stops improving. Five agents that agree after reading the same memory are one measurement repeated five times."
 lede: "Why does averaging reduce error? If you average N measurements with independent errors, the error of the average shrinks by the square root of N. When the errors share a cause, the gain shrinks too. Five agents that agree after reading the same source are one measurement, heard five times."
-date: "2026-12-27"
-status: draft
+date: "2026-12-30"
+status: published
 tags: [ai, physics]
 author: "Ali Zinsaz"
+reviewed_by: "Ali Zinsaz"
+reviewed_at: "2026-12-30"
 ai_assistance: drafting
 employer_cleared: false
 related: [the-test-the-test-taker-can-edit, easy-to-point-at, joy-of-finding-out]
