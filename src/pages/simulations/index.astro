@@ -1,5 +1,6 @@
 ---
-// /simulations/: one live mini-canvas card per entry of src/data/simulations.ts, in its order.
+// /simulations/: one live mini-canvas card per entry of src/data/simulations.ts, in its order, each linking its
+// sim page and, once published, its field note.
 import type { BreadcrumbList, CollectionPage } from "schema-dts";
 import Palette from "../../components/Palette.astro";
 import PgFooter from "../../components/PgFooter.astro";
@@ -7,9 +8,14 @@ import PgNav from "../../components/PgNav.astro";
 import { site } from "../../data/site";
 import { simHref, simulations } from "../../data/simulations";
 import Base from "../../layouts/Base.astro";
+import { getPosts, postHref } from "../../lib/posts";
 
-const title = `Simulations — ${site.name}`;
-const description = `${simulations.length} live physics and math simulations you can drag. Lorenz leads, with a black hole, colliding galaxies, Maxwell's demon, and a double pendulum.`;
+const title = `Simulations · ${site.name}`;
+const description = `${simulations.length} live physics and math simulations you can tune: a double pendulum, a black hole, colliding galaxies, Maxwell's demon, and more.`;
+// Published notes only: a draft has no page in production.
+const posts = await getPosts();
+const noteOf = (sim: (typeof simulations)[number]) =>
+  "note" in sim ? posts.find((post) => post.id === sim.note) : undefined;
 
 // Each simulation's CreativeWork is isPartOf this @id.
 const page: CollectionPage = {
@@ -59,16 +65,20 @@ const breadcrumbs: BreadcrumbList = {
     </header>
 
     <section class="pg-simgrid" aria-label="simulations">
-      {simulations.map((sim) => (
-        <>
-          <a class="pg-simcard" href={simHref(sim.slug)} data-demo={sim.slug}>
+      {simulations.map((sim) => {
+        const note = noteOf(sim);
+        return (
+          <article class="pg-simcard" data-demo={sim.slug}>
             <canvas class="pg-simcard-canvas" aria-hidden="true"></canvas>
             <span class="pg-simcard-eq">{sim.eq}</span>
-            <h2 class="pg-simcard-h">{sim.title}</h2>
+            <h2 class="pg-simcard-h"><a class="pg-simcard-link" href={simHref(sim.slug)}>{sim.title}</a></h2>
             <p class="pg-simcard-blurb">{sim.blurb}</p>
-          </a>
-        </>
-      ))}
+            {note !== undefined && (
+              <p class="pg-simcard-note"><a href={postHref(note)}>Read the note →</a></p>
+            )}
+          </article>
+        );
+      })}
     </section>
 
     <PgFooter />

@@ -4,6 +4,7 @@ import { getCollection, type CollectionEntry } from "astro:content";
 import type { BlogPosting } from "schema-dts";
 import { SLUG } from "../content.config";
 import { site } from "../data/site";
+import { simulations } from "../data/simulations";
 import { ogCardProblems, type CardText } from "./images";
 
 export type Post = CollectionEntry<"field-notes">;
@@ -87,6 +88,17 @@ export async function getPosts(): Promise<Post[]> {
         );
       }
     }
+  }
+  // A note's first sim is embedded under its lede. A sim's canonical note (simulations.ts `note`, linked from the sim
+  // page and the gallery) must be one that embeds it that way. Other notes may embed the same sim too.
+  for (const sim of simulations) {
+    const note = "note" in sim ? byId.get(sim.note) : undefined;
+    if ("note" in sim && note === undefined)
+      errors.push(`src/data/simulations.ts: ${sim.slug}'s note "${sim.note}" is not a field note`);
+    else if (note !== undefined && note.data.sims[0] !== sim.slug)
+      errors.push(
+        `src/content/field-notes/${note.id}.md: is ${sim.slug}'s note in simulations.ts, so its first sim must be "${sim.slug}"`,
+      );
   }
   // PRD-02 rate limit: at most 2 published posts in any rolling 7 days, by `date`. Each run of 3 or more posts that
   // fit in 7 days is reported once, by its longest stretch.

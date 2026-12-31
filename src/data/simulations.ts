@@ -14,7 +14,8 @@ export type Simulation = {
   keywords: readonly string[];
   // Last content change (ISO date): the sitemap lastmod.
   updated: string;
-  // Field note that explains the sim. Drafts are not linked in production (they have no page).
+  // The sim's canonical field note, linked from its page and its gallery card. That note must list this sim first in
+  // `sims`, which embeds it under the note's lede (getPosts checks). Drafts are not linked in production (no page).
   note?: string;
 };
 
@@ -29,6 +30,7 @@ export const simulations = [
       "Three ordinary differential equations. Nothing hidden, nothing random, nothing quantum. And, in practice, completely unforecastable. The first chaos.",
     keywords: ["math", "physics", "interactive", "simulation"],
     updated: "2026-04-26",
+    note: "game-theory-os",
   },
   {
     slug: "higgs",
@@ -40,6 +42,7 @@ export const simulations = [
       "CMS event display at √s = 13 TeV. Charged particles spiraling in a 3.8 T solenoid. The 125 GeV excess that took 50 years and 10,000 people to find.",
     keywords: ["physics", "interactive", "simulation"],
     updated: "2026-04-26",
+    note: "rocks-that-think",
   },
   {
     slug: "golden",
@@ -62,6 +65,7 @@ export const simulations = [
       'Finite volume. Infinite surface area. You can fill it with paint but you cannot paint the inside of it. The first time most students realize "infinite" comes in different sizes.',
     keywords: ["math", "physics", "interactive", "simulation"],
     updated: "2026-04-26",
+    note: "cosmic-ocean",
   },
   {
     slug: "lissajous",
@@ -73,6 +77,7 @@ export const simulations = [
       "Two perpendicular sine waves. Closed when the frequency ratio is rational. Phase drift turns the math into a movie. Pre-digital oscilloscopes used these to tune signals by eye.",
     keywords: ["math", "physics", "interactive", "simulation"],
     updated: "2026-04-26",
+    note: "joy-of-finding-out",
   },
   {
     slug: "black-hole",
@@ -126,7 +131,10 @@ export const simulations = [
 
 export type SimSlug = (typeof simulations)[number]["slug"];
 
-// The home page opens on this sim, above the fold.
-export const heroSim = "lorenz" satisfies SimSlug;
+// The home page opens on this sim, above the fold, with this caption. One constant, so there is only ever one hero.
+export const heroSim = {
+  slug: "pendulum",
+  caption: "Double pendulum. Two joints, no noise, and a path that never repeats.",
+} as const satisfies { slug: SimSlug; caption: string };
 
 export const simHref = (slug: SimSlug): string => `/simulations/${slug}`;

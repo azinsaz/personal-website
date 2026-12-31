@@ -154,6 +154,46 @@
   color: var(--moonlight);
 }
 .ex-readout .r-name { color: var(--starlight); }
+/* Pause / play: top-right of the stage, a 44px hit area around a small mono label. Hidden until experiments.js binds
+   the stage, and under reduced motion, where the canvas is already still. */
+.ex-pause {
+  position: absolute;
+  top: 0; right: 0;
+  z-index: 3;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--moonlight);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.ex-pause:hover, .ex-pause.is-paused { color: var(--accent-text); }
+.ex-pause:focus-visible { outline: 2px solid var(--photon); outline-offset: -6px; }
+.ex-pause[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ex-pause { display: none; }
+}
+/* Without JavaScript the stage is not a blank box: it says what would run here. */
+.ex-noscript {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 40px 28px 24px;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--fg-2);
+  text-align: center;
+}
+.ex-noscript code { font-family: var(--font-mono); font-size: 12px; color: var(--accent-text); margin-left: 6px; }
 .ex-readout .r-meta {
   font-size: 9px;
   letter-spacing: 0.06em;

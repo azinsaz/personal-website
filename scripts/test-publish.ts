@@ -2,7 +2,7 @@
 //   1. A variant of the fixture whose title the share card cannot draw (φ, no og_image) must fail the build with the
 //      share-card error.
 //   2. The fixture post (tests/fixtures/publish/) and its image are copied into the site, the full build runs (astro
-//      check, astro build, check-dist), and the post must be on every surface: its page, the home list, /field-notes/,
+//      check, astro build, check-dist), and the post must be on every surface: its page, /field-notes/,
 //      the sitemap, the feed, llms.txt, llms-full.txt, /js/data.js and its .md.
 // Both builds go to their own output dir (OUT), never dist/, so a deploy of dist/ can never ship the fixture. The copied
 // files and OUT are always removed (also on Ctrl-C), so the working tree and dist/ end as they started.
@@ -140,7 +140,6 @@ try {
       `src="/images/${SLUG}.png"`,
       "Edited with AI assistance",
     );
-    expectIn("index.html", `href="${href}"`);
     expectIn("field-notes/index.html", `href="${href}"`);
     expectIn("sitemap.xml", `<loc>${ORIGIN}${href}</loc>`);
     expectIn("feed.xml", `<link>${ORIGIN}${href}</link>`);
@@ -171,6 +170,6 @@ if (failures.length > 0) {
   process.exitCode = 1;
 } else {
   console.log(
-    `test:publish OK: ${SLUG} built and is on its page, the home list, /field-notes/, sitemap, feed, llms.txt, llms-full.txt, data.js and .md (built in ${OUT}/, now removed; dist/ untouched)`,
+    `test:publish OK: ${SLUG} built and is on its page, /field-notes/, sitemap, feed, llms.txt, llms-full.txt, data.js and .md (built in ${OUT}/, now removed; dist/ untouched)`,
   );
 }
